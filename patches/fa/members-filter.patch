@@ -227,7 +227,7 @@ index 0000000..0000000 100644
                  }
                  for (int a = 0; a < res.participants.size(); a++) {
                      TLRPC.TL_chatChannelParticipant participant = new TLRPC.TL_chatChannelParticipant();
-@@ -10811,42 +10825,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10818,42 +10832,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          return AndroidUtilities.calcBitmapColor(avatarImage.getImageReceiver().getBitmap());
      }
  
@@ -274,7 +274,7 @@ index 0000000..0000000 100644
                  sharedMediaLayout.setChatUsers(sortedUsers, chatInfo);
              }
          } else if (chatInfo instanceof TLRPC.TL_channelFull && chatInfo.participants_count > 200) {
-@@ -11093,6 +11082,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11100,6 +11089,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          membersHeaderRow = -1;
          membersStartRow = -1;
          membersEndRow = -1;
@@ -282,7 +282,7 @@ index 0000000..0000000 100644
          addMemberRow = -1;
          subscribersRow = -1;
          subscribersRequestsRow = -1;
-@@ -11523,13 +11513,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11530,13 +11520,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
  
              if (ChatObject.isChannel(currentChat)) {
@@ -302,7 +302,7 @@ index 0000000..0000000 100644
                              membersHeaderRow = rowCount++;
                          }
                          membersStartRow = rowCount;
-@@ -11545,11 +11538,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11552,11 +11545,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              sharedMediaLayout.setChatUsers(null, null);
                          }
                      } else {
@@ -316,7 +316,7 @@ index 0000000..0000000 100644
                                  usersForceShowingIn = 2;
                              }
                              sharedMediaLayout.setChatUsers(sortedUsers, chatInfo);
-@@ -11578,16 +11571,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11585,16 +11578,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              } else if (chatInfo != null) {
                  if (!isTopic && chatInfo.participants != null && chatInfo.participants.participants != null && !(chatInfo.participants instanceof TLRPC.TL_chatParticipantsForbidden)) {
@@ -339,7 +339,7 @@ index 0000000..0000000 100644
                          membersEndRow = rowCount;
                          membersSectionRow = rowCount++;
                          visibleChatParticipants.addAll(chatInfo.participants.participants);
-@@ -11598,7 +11594,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11605,7 +11601,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              sharedMediaLayout.setChatUsers(null, null);
                          }
                      } else {
@@ -348,7 +348,7 @@ index 0000000..0000000 100644
                              membersSectionRow = rowCount++;
                          }
                          if (sharedMediaLayout != null) {
-@@ -14238,6 +14234,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14245,6 +14241,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          } else {
                              textCell.setTextAndIcon(LocaleController.getString(R.string.ChannelBlacklist), R.drawable.msg_user_remove, position != membersSectionRow - 1);
                          }
@@ -363,7 +363,7 @@ index 0000000..0000000 100644
                      } else if (position == addMemberRow) {
                          textCell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
                          boolean isNextPositionMember = position + 1 >= membersStartRow && position + 1 < membersEndRow;
-@@ -14767,7 +14771,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14774,7 +14778,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  return VIEW_TYPE_ABOUT_LINK;
              } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
                      position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == blockedUsersRow ||
@@ -372,7 +372,7 @@ index 0000000..0000000 100644
                      position == sendMessageRow || position == notificationRow || position == privacyRow ||
                      position == languageRow || position == dataRow || position == chatRow ||
                      position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
-@@ -16029,16 +16033,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16038,16 +16042,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (oldItemPosition >= oldMembersStartRow && oldItemPosition < oldMembersEndRow) {
                      TLRPC.ChatParticipant oldItem;
                      TLRPC.ChatParticipant newItem;
@@ -404,7 +404,7 @@ index 0000000..0000000 100644
                      }
                      return oldItem.user_id == newItem.user_id;
                  }
-@@ -16124,6 +16137,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16136,6 +16149,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, settingsKeyRow, sparseIntArray);
              put(++pointer, secretSettingsSectionRow, sparseIntArray);
              put(++pointer, membersHeaderRow, sparseIntArray);

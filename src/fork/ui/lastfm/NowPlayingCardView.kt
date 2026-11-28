@@ -126,7 +126,7 @@ class NowPlayingCardView(context: Context) : FrameLayout(context) {
     private val pollRunnable = object : Runnable {
         override fun run() {
             if (pollingActive && currentUsername.isNotEmpty()) {
-                fetchTrack(false)
+                fetchTrack(forceRefresh = true)
                 AndroidUtilities.runOnUIThread(this, POLL_INTERVAL_MS)
             }
         }
@@ -291,6 +291,7 @@ class NowPlayingCardView(context: Context) : FrameLayout(context) {
         currentUsername = trimmed
         isSelfProfile = isSelf
 
+        android.util.Log.d("FAgramLastFm", "NowPlayingCardView.bind account=$account user=$trimmed isSelf=$isSelf changed=$usernameChanged")
         if (usernameChanged || currentTrack == null) {
             val cached = if (trimmed.isNotEmpty()) LastFmTrackCache.get(trimmed) else null
             if (cached != null) {
@@ -300,9 +301,11 @@ class NowPlayingCardView(context: Context) : FrameLayout(context) {
             }
             if (pollingActive && trimmed.isNotEmpty()) {
                 AndroidUtilities.cancelRunOnUIThread(pollRunnable)
-                fetchTrack(true)
+                fetchTrack(forceRefresh = true)
                 AndroidUtilities.runOnUIThread(pollRunnable, POLL_INTERVAL_MS)
             }
+        } else if (pollingActive && trimmed.isNotEmpty()) {
+            fetchTrack(forceRefresh = true)
         }
     }
 
@@ -310,11 +313,11 @@ class NowPlayingCardView(context: Context) : FrameLayout(context) {
         bind(UserConfig.selectedAccount, username, isSelf)
     }
 
-    private fun fetchTrack(immediate: Boolean) {
+    private fun fetchTrack(forceRefresh: Boolean) {
         if (currentUsername.isEmpty()) return
         val userToFetch = currentUsername
         val account = currentAccount
-        LastFmApiClient.fetchRecentTrack(account, userToFetch, isSelfProfile, object : LastFmApiClient.Callback {
+        LastFmApiClient.fetchRecentTrack(account, userToFetch, isSelfProfile, forceRefresh, object : LastFmApiClient.Callback {
             override fun onResult(track: LastFmTrack?) {
                 AndroidUtilities.runOnUIThread {
                     if (!TextUtils.equals(currentUsername, userToFetch)) return@runOnUIThread

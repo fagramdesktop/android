@@ -1,7 +1,9 @@
 package desu.inugram.helpers.lastfm
 
 import android.text.TextUtils
+import android.util.Log
 import android.util.SparseArray
+import desu.inugram.core.lastfm.LastFmCore
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -13,10 +15,11 @@ import org.telegram.tgnet.tl.TL_account
 
 object LastFmBioSyncHelper {
 
-    private val TAG_REGEX = Regex("""(?:^|\s+)#np:[a-zA-Z0-9_\-]+(?=\s|$)""")
+    private const val TAG = "FAgramLastFm"
     private const val DEBOUNCE_MS = 1000L
 
     private val syncRunnables = SparseArray<Runnable>()
+    private val pendingObservers = SparseArray<NotificationCenter.NotificationCenterDelegate>()
 
     /**
      * Called when the username setting changes.
@@ -24,6 +27,7 @@ object LastFmBioSyncHelper {
      */
     @JvmStatic
     fun onUsernameChanged(account: Int = UserConfig.selectedAccount) {
+        Log.d(TAG, "onUsernameChanged(account=$account)")
         val existing = syncRunnables.get(account)
         if (existing != null) {
             AndroidUtilities.cancelRunOnUIThread(existing)
@@ -42,6 +46,7 @@ object LastFmBioSyncHelper {
      */
     @JvmStatic
     fun onShowOnProfileToggled(account: Int = UserConfig.selectedAccount) {
+        Log.d(TAG, "onShowOnProfileToggled(account=$account)")
         val existing = syncRunnables.get(account)
         if (existing != null) {
             AndroidUtilities.cancelRunOnUIThread(existing)
@@ -50,66 +55,51 @@ object LastFmBioSyncHelper {
         syncNow(account)
     }
 
-    fun cleanBio(bio: String?): String {
-        if (bio.isNullOrEmpty()) return ""
-        return bio.replace(TAG_REGEX, " ").trim()
-    }
+    fun cleanBio(bio: String?): String = LastFmCore.cleanBio(bio)
 
-    private fun truncateToCodePoints(text: String, maxCodePoints: Int): String {
-        if (maxCodePoints <= 0) return ""
-        var codePoints = 0
-        var offset = 0
-        while (offset < text.length) {
-            val cp = text.codePointAt(offset)
-            codePoints++
-            if (codePoints > maxCodePoints) {
-                return text.substring(0, offset)
+    fun computeTargetBio(currentBio: String, username: String, showOnProfile: Boolean, limit: Int): String =
+        LastFmCore.computeTargetBio(currentBio, username, showOnProfile, limit)
+
+    private fun ensureUserFullAndRetry(account: Int, clientUserId: Long) {
+        val messagesController = MessagesController.getInstance(account)
+        val selfUser = UserConfig.getInstance(account).currentUser ?: messagesController.getUser(clientUserId)
+        if (selfUser == null) {
+            Log.w(TAG, "syncNow: cannot loadFullUser, selfUser is null for account=$account")
+            return
+        }
+        val nc = NotificationCenter.getInstance(account)
+        if (pendingObservers.get(account) == null) {
+            val delegate = object : NotificationCenter.NotificationCenterDelegate {
+                override fun didReceivedNotification(id: Int, acc: Int, vararg args: Any?) {
+                    if (id == NotificationCenter.userInfoDidLoad && args.isNotEmpty() && (args[0] as? Long) == clientUserId) {
+                        nc.removeObserver(this, NotificationCenter.userInfoDidLoad)
+                        pendingObservers.remove(account)
+                        Log.d(TAG, "userInfoDidLoad received for self account=$account; retrying bio sync")
+                        syncNow(account)
+                    }
+                }
             }
-            offset += Character.charCount(cp)
+            pendingObservers.put(account, delegate)
+            nc.addObserver(delegate, NotificationCenter.userInfoDidLoad)
         }
-        return text
-    }
-
-    private fun codePointCount(text: String): Int {
-        return Character.codePointCount(text, 0, text.length)
-    }
-
-    fun computeTargetBio(currentBio: String, username: String, showOnProfile: Boolean, limit: Int): String {
-        val cleaned = cleanBio(currentBio)
-        val trimmedUser = username.trim()
-
-        if (!showOnProfile || trimmedUser.isEmpty()) {
-            return cleaned
-        }
-
-        val tag = "#np:$trimmedUser"
-        if (cleaned.isEmpty()) {
-            return if (codePointCount(tag) <= limit) tag else truncateToCodePoints(tag, limit)
-        }
-
-        val candidate = "$cleaned $tag"
-        if (codePointCount(candidate) <= limit) {
-            return candidate
-        }
-
-        val tagLen = codePointCount(tag)
-        val availableForBio = limit - 1 - tagLen // 1 for space
-        if (availableForBio > 0) {
-            val truncatedBio = truncateToCodePoints(cleaned, availableForBio).trimEnd()
-            if (truncatedBio.isNotEmpty()) {
-                return "$truncatedBio $tag"
-            }
-        }
-        return truncateToCodePoints(tag, limit)
+        Log.d(TAG, "syncNow: userFull null for account=$account, requesting loadFullUser")
+        messagesController.loadFullUser(selfUser, 0, true)
     }
 
     @JvmStatic
     fun syncNow(account: Int = UserConfig.selectedAccount) {
         val clientUserId = UserConfig.getInstance(account).clientUserId
-        if (clientUserId == 0L) return
+        if (clientUserId == 0L) {
+            Log.d(TAG, "syncNow skipped: clientUserId=0 for account=$account")
+            return
+        }
 
         val messagesController = MessagesController.getInstance(account)
-        val userFull = messagesController.getUserFull(clientUserId) ?: return
+        val userFull = messagesController.getUserFull(clientUserId)
+        if (userFull == null) {
+            ensureUserFullAndRetry(account, clientUserId)
+            return
+        }
         val currentBio = userFull.about ?: ""
 
         val username = LastFmStorage.getUsername(account)
@@ -118,6 +108,7 @@ object LastFmBioSyncHelper {
 
         val targetBio = computeTargetBio(currentBio, username, showOnProfile, limit)
         if (TextUtils.equals(currentBio, targetBio)) {
+            Log.d(TAG, "syncNow: bio already up to date for account=$account show=$showOnProfile user=$username")
             return
         }
 
@@ -126,8 +117,10 @@ object LastFmBioSyncHelper {
             flags = flags or 4
         }
 
+        Log.d(TAG, "syncNow: sending TL_account.updateProfile account=$account show=$showOnProfile user=$username targetLen=${targetBio.length}")
         ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
             if (error == null && response is TLRPC.User) {
+                Log.d(TAG, "syncNow: updateProfile succeeded for account=$account")
                 AndroidUtilities.runOnUIThread {
                     userFull.about = targetBio
                     NotificationCenter.getInstance(account).postNotificationName(
@@ -137,6 +130,8 @@ object LastFmBioSyncHelper {
                     messagesController.putUsers(users, false)
                     MessagesStorage.getInstance(account).putUsersAndChats(users, null, true, true)
                 }
+            } else {
+                Log.w(TAG, "syncNow: updateProfile failed account=$account code=${error?.code} text=${error?.text}")
             }
         }
     }

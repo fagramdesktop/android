@@ -143,7 +143,7 @@ class InuSettingsActivity : SettingsPageActivity() {
             BUTTON_CHATS -> presentFragment(ChatsSettingsActivity())
             BUTTON_MESSAGES -> presentFragment(MessagesSettingsActivity())
             BUTTON_DIALOGS -> presentFragment(DialogsSettingsActivity())
-            BUTTON_USER_PROFILE -> presentFragment(UserProfileSettingsActivity())
+            BUTTON_USER_PROFILE -> presentFragment(UserProfileSettingsActivity(currentAccount))
             BUTTON_ANNOYANCES -> presentFragment(AnnoyancesSettingsActivity())
             BUTTON_BEHAVIOR -> presentFragment(BehaviorSettingsActivity())
             BUTTON_TRANSLATOR -> presentFragment(TranslatorSettingsActivity())

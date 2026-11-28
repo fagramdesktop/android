@@ -1,9 +1,8 @@
 package desu.inugram.helpers.lastfm
 
-import android.net.Uri
 import android.util.Log
-import org.json.JSONArray
-import org.json.JSONObject
+import desu.inugram.core.lastfm.LastFmCore
+import desu.inugram.core.lastfm.LastFmParseResult
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
@@ -21,13 +20,12 @@ data class LastFmTrack(
 )
 
 object LastFmApiClient {
-    private const val TAG = "LastFmApiClient"
-    private const val BASE_URL = "https://ws.audioscrobbler.com/2.0/"
+    private const val TAG = "FAgramLastFm"
     private const val CACHE_TTL_MS = 15_000L
 
     private data class CacheEntry(
         val timestamp: Long,
-        val track: LastFmTrack?
+        val track: LastFmTrack
     )
 
     private val cache = ConcurrentHashMap<String, CacheEntry>()
@@ -36,58 +34,71 @@ object LastFmApiClient {
         fun onResult(track: LastFmTrack?)
     }
 
+    @JvmStatic
+    fun clearCache() {
+        cache.clear()
+        Log.d(TAG, "API cache cleared")
+    }
+
     /**
      * Fetches current/recent track for [username].
-     * Uses in-memory cache if queried within 15s TTL.
+     * Uses in-memory cache if queried within 15s TTL unless [forceRefresh] is true.
      */
     @JvmStatic
-    fun fetchRecentTrack(account: Int, username: String, isSelf: Boolean, callback: Callback) {
+    fun fetchRecentTrack(account: Int, username: String, isSelf: Boolean, forceRefresh: Boolean, callback: Callback) {
         val trimmedUser = username.trim()
         if (trimmedUser.isEmpty()) {
+            Log.d(TAG, "fetchRecentTrack skipped: empty username")
             callback.onResult(null)
             return
         }
 
         val cacheKey = trimmedUser.lowercase()
-        val cached = cache[cacheKey]
-        val now = System.currentTimeMillis()
-        if (cached != null && (now - cached.timestamp) < CACHE_TTL_MS) {
-            callback.onResult(cached.track)
-            return
+        if (!forceRefresh) {
+            val cached = cache[cacheKey]
+            val now = System.currentTimeMillis()
+            if (cached != null && (now - cached.timestamp) < CACHE_TTL_MS) {
+                Log.d(TAG, "fetchRecentTrack cache hit user=$trimmedUser ageMs=${now - cached.timestamp}")
+                callback.onResult(cached.track)
+                return
+            }
         }
 
-        val apiKey = LastFmStorage.resolveApiKey(account, isSelf)
+        val (apiKey, keySource) = LastFmStorage.resolveApiKeyWithSource(account, isSelf)
         if (apiKey.isEmpty()) {
-            Log.w(TAG, "No Last.fm API key available for request")
+            Log.w(TAG, "fetchRecentTrack aborted: no Last.fm API key (account=$account, isSelf=$isSelf, source=$keySource)")
             callback.onResult(null)
             return
         }
 
+        Log.d(TAG, "fetchRecentTrack dispatch account=$account user=$trimmedUser isSelf=$isSelf force=$forceRefresh keySource=$keySource keyLen=${apiKey.length}")
         Utilities.globalQueue.postRunnable {
             val track = performFetch(trimmedUser, apiKey)
-            cache[cacheKey] = CacheEntry(System.currentTimeMillis(), track)
+            if (track != null) {
+                cache[cacheKey] = CacheEntry(System.currentTimeMillis(), track)
+            } else {
+                cache.remove(cacheKey)
+            }
             callback.onResult(track)
         }
     }
 
     @JvmStatic
+    fun fetchRecentTrack(account: Int, username: String, isSelf: Boolean, callback: Callback) {
+        fetchRecentTrack(account, username, isSelf, false, callback)
+    }
+
+    @JvmStatic
     fun fetchRecentTrack(username: String, isSelf: Boolean, callback: Callback) {
-        fetchRecentTrack(UserConfig.selectedAccount, username, isSelf, callback)
+        fetchRecentTrack(UserConfig.selectedAccount, username, isSelf, false, callback)
     }
 
     private fun performFetch(username: String, apiKey: String): LastFmTrack? {
         var conn: HttpURLConnection? = null
         try {
-            val urlString = Uri.parse(BASE_URL).buildUpon()
-                .appendQueryParameter("method", "user.getrecenttracks")
-                .appendQueryParameter("user", username)
-                .appendQueryParameter("api_key", apiKey)
-                .appendQueryParameter("format", "json")
-                .appendQueryParameter("limit", "1")
-                .build()
-                .toString()
-
-            val userAgent = "FAgramAndroid/" + BuildVars.BUILD_VERSION_STRING
+            val urlString = LastFmCore.buildRecentTracksUrl(username, apiKey)
+            val userAgent = LastFmCore.buildUserAgent(BuildVars.BUILD_VERSION_STRING)
+            Log.d(TAG, "HTTP GET ${LastFmCore.redactApiKey(urlString)} ua=$userAgent")
             conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 setRequestProperty("User-Agent", userAgent)
@@ -95,85 +106,47 @@ object LastFmApiClient {
                 readTimeout = 10_000
             }
 
-            if (conn.responseCode !in 200..299) {
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                val errSnippet = runCatching {
+                    conn.errorStream?.bufferedReader()?.use { it.readText() }?.take(200)
+                }.getOrNull()
+                Log.w(TAG, "HTTP error status=$code user=$username body=$errSnippet")
                 return null
             }
 
             val bodyString = conn.inputStream.bufferedReader().use { it.readText() }
-            return parseTrack(bodyString, username)
+            return when (val parsed = LastFmCore.parseRecentTracksResponse(bodyString, username)) {
+                is LastFmParseResult.Ok -> {
+                    val t = parsed.track
+                    Log.d(TAG, "HTTP OK user=$username title=${t.title} artist=${t.artist} nowPlaying=${t.isNowPlaying} hasCover=${!t.coverUrl.isNullOrEmpty()}")
+                    LastFmTrack(
+                        title = t.title,
+                        artist = t.artist,
+                        album = t.album,
+                        trackUrl = t.trackUrl,
+                        coverUrl = t.coverUrl,
+                        isNowPlaying = t.isNowPlaying
+                    )
+                }
+                is LastFmParseResult.ApiError -> {
+                    Log.w(TAG, "Last.fm API error code=${parsed.code} msg=${parsed.message}")
+                    null
+                }
+                LastFmParseResult.Empty -> {
+                    Log.d(TAG, "Last.fm empty recenttracks for user=$username")
+                    null
+                }
+                is LastFmParseResult.Invalid -> {
+                    Log.w(TAG, "Last.fm invalid JSON for user=$username reason=${parsed.reason}")
+                    null
+                }
+            }
         } catch (e: Exception) {
-            // Any network failure, malformed JSON -> treat as "no data", no retry, no user-facing error
+            Log.w(TAG, "HTTP request failed for user=$username: ${e.javaClass.simpleName}: ${e.message}")
             return null
         } finally {
             conn?.disconnect()
         }
-    }
-
-    private fun parseTrack(json: String, username: String): LastFmTrack? {
-        return try {
-            val root = JSONObject(json)
-            val recentTracks = root.optJSONObject("recenttracks") ?: return null
-            val trackField = recentTracks.opt("track") ?: return null
-
-            val trackObj = when (trackField) {
-                is JSONArray -> trackField.optJSONObject(0)
-                is JSONObject -> trackField
-                else -> null
-            } ?: return null
-
-            val attr = trackObj.optJSONObject("@attr")
-            val isNowPlaying = attr?.optString("nowplaying", "false") == "true"
-
-            val rawTitle = trackObj.optString("name", "").trim()
-            val title = if (rawTitle.isNotEmpty()) rawTitle else "Unknown Track"
-
-            val rawArtist = parseTextOrObject(trackObj.opt("artist"))
-            val artist = if (rawArtist.isNotEmpty()) rawArtist else "Unknown Artist"
-
-            val album = parseTextOrObject(trackObj.opt("album"))
-
-            val rawUrl = trackObj.optString("url", "").trim()
-            val trackUrl = if (rawUrl.isNotEmpty()) rawUrl else "https://www.last.fm/user/" + Uri.encode(username)
-
-            val coverUrl = selectCoverUrl(trackObj.optJSONArray("image"))
-
-            LastFmTrack(
-                title = title,
-                artist = artist,
-                album = album,
-                trackUrl = trackUrl,
-                coverUrl = coverUrl,
-                isNowPlaying = isNowPlaying
-            )
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun parseTextOrObject(obj: Any?): String {
-        return when (obj) {
-            is JSONObject -> obj.optString("#text", "").trim()
-            is String -> obj.trim()
-            else -> ""
-        }
-    }
-
-    private fun selectCoverUrl(images: JSONArray?): String? {
-        if (images == null) return null
-        var largeUrl: String? = null
-        var mediumUrl: String? = null
-        var firstNonEmptyUrl: String? = null
-
-        for (i in 0 until images.length()) {
-            val img = images.optJSONObject(i) ?: continue
-            val size = img.optString("size", "").trim()
-            val text = img.optString("#text", "").trim()
-            if (text.isNotEmpty()) {
-                if (firstNonEmptyUrl == null) firstNonEmptyUrl = text
-                if (size == "large" && largeUrl == null) largeUrl = text
-                if (size == "medium" && mediumUrl == null) mediumUrl = text
-            }
-        }
-        return largeUrl ?: mediumUrl ?: firstNonEmptyUrl
     }
 }

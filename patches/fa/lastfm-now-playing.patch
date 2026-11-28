@@ -4,10 +4,10 @@ Date: Sat, 28 Nov 2026 13:28:08 +0530
 Subject: Add Last.fm Now Playing profile card and settings
 
 ---
- TMessagesProj/build.gradle                    |  2 +
- .../java/org/telegram/ui/ProfileActivity.java | 37 ++++++++++++++++++-
- .../org/telegram/ui/SettingsActivity.java     |  7 +++-
- 3 files changed, 42 insertions(+), 4 deletions(-)
+ TMessagesProj/build.gradle                    | 10 ++++
+ .../java/org/telegram/ui/ProfileActivity.java | 51 +++++++++++++++++--
+ .../org/telegram/ui/SettingsActivity.java     |  7 ++-
+ 3 files changed, 63 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
@@ -21,11 +21,19 @@ index 0000000..0000000 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      androidTestImplementation 'androidx.test:runner:1.6.2'
-@@ -249,6 +250,7 @@ android {
+@@ -249,6 +250,15 @@ android {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
          testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
          testInstrumentationRunnerArguments package: "desu.inugram"
-+        buildConfigField "String", "LASTFM_API_KEY", "\"" + (getProps("lastfm.api_key") ?: (System.getenv("LASTFM_API_KEY") ?: "")) + "\""
++        def lastFmLocalPropsText = providers.fileContents(rootProject.layout.projectDirectory.file('local.properties')).asText.orNull
++        def lastFmPropKey = null
++        if (lastFmLocalPropsText) {
++            def p = new Properties()
++            p.load(new java.io.StringReader(lastFmLocalPropsText))
++            lastFmPropKey = p.getProperty('lastfm.api_key')
++        }
++        def lastFmApiKey = (lastFmPropKey ?: providers.environmentVariable('LASTFM_API_KEY').orNull ?: '').trim()
++        buildConfigField "String", "LASTFM_API_KEY", "\"${lastFmApiKey.replace('\\', '\\\\').replace('\"', '\\\"')}\""
          minSdkVersion 26
          targetSdkVersion 36
  
@@ -42,7 +50,30 @@ index 0000000..0000000 100644
      private int phoneSuggestionSectionRow;
      private int graceSuggestionRow;
      private int graceSuggestionSectionRow;
-@@ -11005,6 +11007,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9676,7 +9678,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     if (listAdapter != null && !TextUtils.equals(userInfo.about, currentBio)) {
+                         listAdapter.notifyItemChanged(bioRow);
+                     }
+-                    if (myProfile) {
++                    String resolvedLastFm = ProfileHelper.resolveLastFmUsername(currentAccount, userInfo != null ? userInfo.about : null, true);
++                    if (myProfile || !TextUtils.equals(resolvedLastFm, inu_lastFmUsername)) {
+                         updateListAnimated(false);
+                     }
+                 } else {
+@@ -9989,6 +9992,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (listAdapter != null) {
+             // saveScrollPosition();
+             firstLayout = true;
++            if (userId != 0 && UserObject.isUserSelf(getMessagesController().getUser(userId))) {
++                String resolvedLastFm = ProfileHelper.resolveLastFmUsername(currentAccount, userInfo != null ? userInfo.about : null, true);
++                if (!TextUtils.equals(resolvedLastFm, inu_lastFmUsername)) {
++                    updateRowsIds();
++                }
++            }
+             listAdapter.notifyDataSetChanged();
+         }
+         if (!parentLayout.isInPreviewMode() && blurredView != null && blurredView.getVisibility() == View.VISIBLE) {
+@@ -11005,6 +11014,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          setUsernameRow = -1;
          bioRow = -1;
          inu_idRow = -1;
@@ -51,7 +82,7 @@ index 0000000..0000000 100644
          channelRow = -1;
          channelDividerRow = -1;
          phoneSuggestionSectionRow = -1;
-@@ -11168,6 +11172,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11168,6 +11179,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      setAvatarRow = rowCount++;
                      setAvatarSectionRow = rowCount++;
                  }
@@ -62,7 +93,7 @@ index 0000000..0000000 100644
                  numberSectionRow = rowCount++;
                  numberRow = rowCount++;
                  setUsernameRow = rowCount++;
-@@ -11247,6 +11255,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11247,6 +11262,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      unofficialSecurityRiskDividerRow = rowCount++;
                  }
  
@@ -73,7 +104,7 @@ index 0000000..0000000 100644
                  if (userInfo != null && (userInfo.flags2 & 64) != 0 && (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty())) {
                      final TLRPC.Chat channel = getMessagesController().getChat(userInfo.personal_channel_id);
                      if (channel != null && (ChatObject.isPublic(channel) || !ChatObject.isNotInChat(channel))) {
-@@ -13510,7 +13522,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13510,7 +13529,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                  VIEW_TYPE_EMPTY2 = 31,
                  VIEW_TYPE_TEXT2 = 32,
@@ -83,7 +114,7 @@ index 0000000..0000000 100644
                          ;
  
          private Context mContext;
-@@ -13523,6 +13536,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13523,6 +13543,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
              View view;
              switch (viewType) {
@@ -95,7 +126,7 @@ index 0000000..0000000 100644
                  case VIEW_TYPE_HEADER: {
                      view = new HeaderCell(mContext, 18, resourcesProvider);
                      break;
-@@ -14047,6 +14065,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14047,6 +14072,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      detailCell.textView.setLoading(loadingSpan);
                      detailCell.valueTextView.setLoading(loadingSpan);
                      break;
@@ -113,7 +144,7 @@ index 0000000..0000000 100644
                  case VIEW_TYPE_ABOUT_LINK:
                      AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
                      if (position == userInfoRow) {
-@@ -14709,7 +14738,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14709,7 +14745,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              int type = holder.getItemViewType();
              return type != VIEW_TYPE_HEADER && type != VIEW_TYPE_DIVIDER && type != VIEW_TYPE_SHADOW &&
                      type != VIEW_TYPE_EMPTY && type != VIEW_TYPE_EMPTY2 && type != VIEW_TYPE_HEADER_EMPTY && type != VIEW_TYPE_BOTTOM_PADDING && type != VIEW_TYPE_SHARED_MEDIA &&
@@ -122,7 +153,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -14719,6 +14748,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14719,6 +14755,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public int getItemViewType(int position) {
@@ -132,7 +163,33 @@ index 0000000..0000000 100644
              if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                      position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                  return VIEW_TYPE_HEADER;
-@@ -16108,6 +16140,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15758,6 +15797,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         DiffCallback diffCallback = new DiffCallback();
+         diffCallback.oldRowCount = rowCount;
++        diffCallback.oldLastFmUsername = inu_lastFmUsername;
+         diffCallback.fillPositions(diffCallback.oldPositionToItem);
+         diffCallback.oldChatParticipant.clear();
+         diffCallback.oldChatParticipantSorted.clear();
+@@ -15977,6 +16017,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         ArrayList<Integer> oldChatParticipantSorted = new ArrayList<>();
+         int oldMembersStartRow;
+         int oldMembersEndRow;
++        String oldLastFmUsername;
+ 
+         @Override
+         public int getOldListSize() {
+@@ -16015,6 +16056,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         @Override
+         public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
++            if (newItemPosition == inu_nowPlayingRow && !TextUtils.equals(oldLastFmUsername, inu_lastFmUsername)) {
++                return false;
++            }
+             return areItemsTheSame(oldItemPosition, newItemPosition);
+         }
+ 
+@@ -16108,6 +16152,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, bizLocationRow, sparseIntArray);
              put(++pointer, birthdayRow, sparseIntArray);
              put(++pointer, inu_idRow, sparseIntArray);

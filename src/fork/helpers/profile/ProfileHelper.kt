@@ -592,19 +592,17 @@ object ProfileHelper {
         return true
     }
 
-    private val BIO_TAG_REGEX = Regex("""(?:^|\s)#np:([a-zA-Z0-9_\-]+)""")
-
     @JvmStatic
     fun resolveLastFmUsername(currentAccount: Int, about: String?, isSelf: Boolean): String? {
-        if (!about.isNullOrEmpty()) {
-            val match = BIO_TAG_REGEX.find(about)
-            if (match != null) {
-                return match.groupValues[1]
-            }
+        val fromBio = desu.inugram.core.lastfm.LastFmCore.parseBioTag(about)
+        if (fromBio != null) {
+            android.util.Log.d("FAgramLastFm", "resolveLastFmUsername: bio tag user=$fromBio (account=$currentAccount, isSelf=$isSelf)")
+            return fromBio
         }
         if (isSelf && desu.inugram.helpers.lastfm.LastFmStorage.isShowOnProfile(currentAccount)) {
             val stored = desu.inugram.helpers.lastfm.LastFmStorage.getUsername(currentAccount).trim()
             if (stored.isNotEmpty()) {
+                android.util.Log.d("FAgramLastFm", "resolveLastFmUsername: self storage fallback user=$stored (account=$currentAccount)")
                 return stored
             }
         }

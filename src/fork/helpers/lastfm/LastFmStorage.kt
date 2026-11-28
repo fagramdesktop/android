@@ -5,13 +5,14 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import desu.inugram.core.lastfm.LastFmCore
 import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.UserConfig
 
 object LastFmStorage {
-    private const val TAG = "LastFmStorage"
+    private const val TAG = "FAgramLastFm"
     private const val PREFS_FILE = "lastfm_secure_prefs"
     private const val FALLBACK_PREFS_FILE = "lastfm_plain_prefs"
 
@@ -61,13 +62,17 @@ object LastFmStorage {
         safePrefs(account).getString(KEY_USERNAME, "") ?: ""
 
     fun setUsername(account: Int, value: String) {
-        safePrefs(account).edit().putString(KEY_USERNAME, value.trim()).apply()
+        val trimmed = value.trim()
+        Log.d(TAG, "setUsername(account=$account, len=${trimmed.length})")
+        safePrefs(account).edit().putString(KEY_USERNAME, trimmed).apply()
+        LastFmApiClient.clearCache()
     }
 
     fun isShowOnProfile(account: Int): Boolean =
         safePrefs(account).getBoolean(KEY_SHOW_ON_PROFILE, true)
 
     fun setShowOnProfile(account: Int, value: Boolean) {
+        Log.d(TAG, "setShowOnProfile(account=$account, value=$value)")
         safePrefs(account).edit().putBoolean(KEY_SHOW_ON_PROFILE, value).apply()
     }
 
@@ -75,26 +80,32 @@ object LastFmStorage {
         safePrefs(account).getBoolean(KEY_USE_OWN_KEY, false)
 
     fun setUseOwnApiKey(account: Int, value: Boolean) {
+        Log.d(TAG, "setUseOwnApiKey(account=$account, value=$value)")
         safePrefs(account).edit().putBoolean(KEY_USE_OWN_KEY, value).apply()
+        LastFmApiClient.clearCache()
     }
 
     fun getPersonalApiKey(account: Int): String =
         safePrefs(account).getString(KEY_PERSONAL_API_KEY, "") ?: ""
 
     fun setPersonalApiKey(account: Int, value: String) {
-        safePrefs(account).edit().putString(KEY_PERSONAL_API_KEY, value.trim()).apply()
+        val trimmed = value.trim()
+        Log.d(TAG, "setPersonalApiKey(account=$account, len=${trimmed.length})")
+        safePrefs(account).edit().putString(KEY_PERSONAL_API_KEY, trimmed).apply()
+        LastFmApiClient.clearCache()
     }
 
     @JvmStatic
-    fun resolveApiKey(account: Int, isSelf: Boolean): String {
-        if (isSelf && isUseOwnApiKey(account)) {
-            val key = getPersonalApiKey(account).trim()
-            if (key.isNotEmpty()) {
-                return key
-            }
-        }
-        return BuildConfig.LASTFM_API_KEY ?: ""
+    fun resolveApiKeyWithSource(account: Int, isSelf: Boolean): Pair<String, String> {
+        val personal = getPersonalApiKey(account)
+        val useOwn = isUseOwnApiKey(account)
+        val shared = BuildConfig.LASTFM_API_KEY ?: ""
+        return LastFmCore.resolveApiKey(shared, personal, useOwn, isSelf)
     }
+
+    @JvmStatic
+    fun resolveApiKey(account: Int, isSelf: Boolean): String =
+        resolveApiKeyWithSource(account, isSelf).first
 
     // Overloads defaulting to UserConfig.selectedAccount
     var username: String
