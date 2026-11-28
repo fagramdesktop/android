@@ -1,24 +1,25 @@
-package xie.fa.gram
+package desu.inugram
 
 import android.content.Intent
-import xie.fa.gram.helpers.security.ParanoiaHelper
-import xie.fa.gram.ui.settings.AnnoyancesSettingsActivity
-import xie.fa.gram.ui.settings.AppearanceSettingsActivity
-import xie.fa.gram.ui.settings.BackupSettingsActivity
-import xie.fa.gram.ui.settings.BehaviorSettingsActivity
-import xie.fa.gram.ui.settings.ChatsSettingsActivity
-import xie.fa.gram.ui.settings.DialogsSettingsActivity
-import xie.fa.gram.ui.settings.InuSettingsActivity
-import xie.fa.gram.ui.settings.MessagesSettingsActivity
-import xie.fa.gram.ui.settings.PrivacySecurityActivity
-import xie.fa.gram.ui.settings.SettingsPageActivity
-import xie.fa.gram.ui.settings.TranslatorSettingsActivity
-import xie.fa.gram.ui.settings.UserProfileSettingsActivity
-import xie.fa.gram.ui.settings.fonts.FontStackActivity
-import xie.fa.gram.ui.settings.fonts.FontsSettingsActivity
+import desu.inugram.helpers.security.ParanoiaHelper
+import desu.inugram.ui.settings.AnnoyancesSettingsActivity
+import desu.inugram.ui.settings.AppearanceSettingsActivity
+import desu.inugram.ui.settings.BackupSettingsActivity
+import desu.inugram.ui.settings.BehaviorSettingsActivity
+import desu.inugram.ui.settings.ChatsSettingsActivity
+import desu.inugram.ui.settings.DialogsSettingsActivity
+import desu.inugram.ui.settings.InuSettingsActivity
+import desu.inugram.ui.settings.MessagesSettingsActivity
+import desu.inugram.ui.settings.PrivacySecurityActivity
+import desu.inugram.ui.settings.SettingsPageActivity
+import desu.inugram.ui.settings.TranslatorSettingsActivity
+import desu.inugram.ui.settings.UserProfileSettingsActivity
+import desu.inugram.ui.settings.fonts.FontStackActivity
+import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.ProfileActivity
 
@@ -66,6 +67,10 @@ object SearchRegistry {
                 for (entry in page.entries) add(entry.slug, Target(page, entry))
             }
         }
+    }
+
+    fun verifySlugs() {
+        targetBySlug
     }
 
     private val slugByItemId: Map<Int, String> by lazy {
@@ -131,7 +136,11 @@ object SearchRegistry {
         if (segs.size < 2 || (segs[0] != "fa" && segs[0] != "inu")) return false
         val slugIndex = if (segs.size > 2 && (segs[1] == "fa" || segs[1] == "inu")) 2 else 1
         if (segs.size < slugIndex + 1) return false
-        val target = targetBySlug[segs[slugIndex]] ?: return false
+        val target = targetBySlug[segs[slugIndex]]
+        if (target == null) {
+            BulletinFactory.global().createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.InuSettingNotFound)).show()
+            return true
+        }
         val fragment = target.page.factory()
         target.entry?.let { fragment.withHighlight(it.itemId) }
         activity.actionBarLayout.presentFragment(fragment)

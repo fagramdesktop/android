@@ -1,17 +1,18 @@
-package xie.fa.gram.helpers.security
+package desu.inugram.helpers.security
 
 import android.app.Activity
 import android.content.Context
 import androidx.core.content.edit
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_stars
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LauncherIconController
 import org.telegram.ui.LauncherIconController.LauncherIcon
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.helpers.InuUtils
 
 // "Hidden chats" aka "Paranoia mode": a per-account set of dialogs that vanishes from every surface while
 // paranoia mode is on. Secret (encrypted) chats are hidden unconditionally in that mode.
@@ -34,12 +35,17 @@ object ParanoiaHelper {
     @JvmStatic
     fun isHidden(account: Int, dialogId: Long): Boolean {
         if (!isParanoia()) return false
+        if (DialogObject.isFolderDialogId(dialogId)) return false
         if (DialogObject.isEncryptedDialog(dialogId)) return true
         // service notifications (login codes, etc.) — never hide, would lock user out
         if (dialogId == 777000L) return false
         val selected = getHidden(account).contains(dialogId)
         return if (whitelist) !selected else selected
     }
+
+    @JvmStatic
+    fun hidesArchiveFolder(account: Int, hasArchivedChats: Boolean): Boolean =
+        isParanoia() && !hasArchivedChats && !MessagesController.getInstance(account).getStoriesController().hasHiddenStories()
 
     fun getHidden(account: Int): Set<Long> {
         val cache = hiddenCache ?: loadAll().also { hiddenCache = it }

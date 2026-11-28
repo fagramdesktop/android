@@ -11,19 +11,19 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1509,6 +1509,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1551,6 +1551,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
      @SuppressLint("Range")
      private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
-+        if (xie.fa.gram.InuHooks.handleIntent(this, intent)) return true;
++        if (desu.inugram.InuHooks.handleIntent(this, intent, restore)) return true;
          if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
              return true;
          }
-@@ -7092,6 +7093,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
-         if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
+@@ -7220,6 +7221,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
              Theme.checkAutoNightThemeConditions();
          }
-+        xie.fa.gram.InuHooks.onResume(this);
+         LocationController.onAppResumed();
++        desu.inugram.InuHooks.onResume(this);
          checkWasMutedByAdmin(true);
          //FileLog.d("UI resume time = " + (SystemClock.elapsedRealtime() - ApplicationLoader.startTime));
          NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.startAllHeavyOperations, 4096);

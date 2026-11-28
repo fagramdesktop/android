@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.core.plugins.PluginWire.refuse
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.tl.TlHandles
+import desu.inugram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.tl.TlHandles
 import org.json.JSONObject
 import org.telegram.messenger.MessagesController
 

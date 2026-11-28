@@ -9,7 +9,7 @@ import {
 import { step, success, warn } from './lib.js'
 
 const themeOverrideDirName = 'theme-override'
-const themeReloadAction = 'xie.fa.gram.RELOAD_THEME'
+const themeReloadAction = 'desu.inugram.RELOAD_THEME'
 
 $.verbose = false
 

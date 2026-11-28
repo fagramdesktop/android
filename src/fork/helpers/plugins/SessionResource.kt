@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 interface SessionResource {
     /** on the plugin queue, before the engine closes */

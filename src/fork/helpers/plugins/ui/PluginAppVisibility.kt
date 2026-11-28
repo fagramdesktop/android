@@ -1,12 +1,12 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.EngineDispatch
 
 import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
-import xie.fa.gram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.PluginManager
 import org.telegram.messenger.AndroidUtilities
 
 object PluginAppVisibility {
@@ -55,6 +55,7 @@ object PluginAppVisibility {
             override fun onActivityResumed(activity: Activity) {
                 resumedActivities++
                 publish(MODE_RESUMED)
+                AndroidUtilities.runOnUIThread { PluginManager.announcePendingCrash() }
             }
 
             override fun onActivityPaused(activity: Activity) {

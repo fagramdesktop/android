@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.text.Spanned
-import xie.fa.gram.helpers.plugins.ui.PluginText
-import xie.fa.gram.helpers.plugins.ui.formatted
+import desu.inugram.helpers.plugins.ui.PluginText
+import desu.inugram.helpers.plugins.ui.formatted
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull

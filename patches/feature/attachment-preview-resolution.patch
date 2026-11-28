@@ -21,86 +21,86 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7806,8 +7806,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7805,8 +7805,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      containerView.requestLayout();
                  }
-                 xie.fa.gram.helpers.media.PhotoViewerHelper.updateHdrMode(this);
-+                xie.fa.gram.helpers.media.AttachmentPreviewHelper.onAttachmentPreviewLoaded(this);
+                 desu.inugram.helpers.media.PhotoViewerHelper.updateHdrMode(this);
++                desu.inugram.helpers.media.AttachmentPreviewHelper.onAttachmentPreviewLoaded(this);
              }
 -            if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
 +            if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER
-+                && !xie.fa.gram.helpers.media.AttachmentPreviewHelper.shouldKeepAttachmentZoom(this)) {
++                && !desu.inugram.helpers.media.AttachmentPreviewHelper.shouldKeepAttachmentZoom(this)) {
                  if (!wasLayout) {
                      dontResetZoomOnFirstLayout = true;
                  } else {
-@@ -12082,6 +12084,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12049,6 +12051,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (currentEditMode == mode || (isCurrentVideo && photoProgressViews[0].backgroundState != 3) && !isCurrentVideo && (centerImage.getBitmap() == null || photoProgressViews[0].backgroundState != -1) || changeModeAnimation != null || imageMoveAnimation != null || isCaptionOpen()) {
              return;
          }
-+        if (xie.fa.gram.helpers.media.AttachmentPreviewHelper.deferAttachmentEdit(this, mode, sendPhotoType)) {
++        if (desu.inugram.helpers.media.AttachmentPreviewHelper.deferAttachmentEdit(this, mode, sendPhotoType)) {
 +            return;
 +        }
          if (!isCurrentVideo && currentEditMode == EDIT_MODE_NONE && mode != EDIT_MODE_NONE && currentIndex >= 0 && currentIndex < imagesArrLocals.size()) {
              Object object = imagesArrLocals.get(currentIndex);
              if (object instanceof MediaController.MediaEditState) {
-@@ -15819,6 +15824,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15790,6 +15795,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          int prevIndex = currentIndex;
          currentIndex = index;
 +        if (prevIndex != index) {
-+            xie.fa.gram.helpers.media.AttachmentPreviewHelper.onAttachmentPhotoChanged(this);
++            desu.inugram.helpers.media.AttachmentPreviewHelper.onAttachmentPhotoChanged(this);
 +        }
          setIsAboutToSwitchToIndex(currentIndex, init, animateCaption, force);
  
          boolean isVideo = false;
-@@ -16855,6 +16863,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16826,6 +16834,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              path = photoEntry.path;
                          }
                          int editSize = (int) (AndroidUtilities.getPhotoSize(true) / AndroidUtilities.density);
-+                        editSize = xie.fa.gram.helpers.media.AttachmentPreviewHelper.getAttachmentPreviewSize(this, photoEntry, sendPhotoType, editSize);
++                        editSize = desu.inugram.helpers.media.AttachmentPreviewHelper.getAttachmentPreviewSize(this, photoEntry, sendPhotoType, editSize);
                          filter = String.format(Locale.US, "%d_%d", editSize, editSize);
                      }
                  } else if (object instanceof TLRPC.BotInlineResult) {
-@@ -18299,6 +18308,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18270,6 +18279,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              qualityPicker.cancelButton.callOnClick();
              return;
          }
-+        xie.fa.gram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
-         xie.fa.gram.helpers.media.PhotoViewerHelper.clearHdrMode(this);
++        desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
+         desu.inugram.helpers.media.PhotoViewerHelper.clearHdrMode(this);
          isVisibleOrAnimating = false;
          openedFullScreenVideo = false;
-@@ -18844,6 +18854,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18815,6 +18825,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void destroyPhotoViewer() {
-+        xie.fa.gram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
++        desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (parentActivity == null || windowView == null) {
              return;
          }
-@@ -18885,6 +18896,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18858,6 +18869,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
-+        xie.fa.gram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
++        desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (doneButtonPressed) {
              releasePlayer(true);
          }
-@@ -19337,6 +19349,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19320,6 +19332,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      rotate = (float) ((Math.atan2(ev.getY(1) - ev.getY(0), ev.getX(1) - ev.getX(0)) - pinchStartAngle) / Math.PI * 180 + pinchStartRotate);
                  }
                  scale = (float) Math.hypot(ev.getX(1) - ev.getX(0), ev.getY(1) - ev.getY(0)) / pinchStartDistance * pinchStartScale;
 +                if (scale > 1.0f) {
-+                    xie.fa.gram.helpers.media.AttachmentPreviewHelper.upgradeAttachmentPreview(this);
++                    desu.inugram.helpers.media.AttachmentPreviewHelper.upgradeAttachmentPreview(this);
 +                }
                  translationX = (pinchCenterX - getContainerViewWidth() / 2) - ((pinchCenterX - getContainerViewWidth() / 2) - pinchStartX) * (scale / pinchStartScale);
                  translationY = (pinchCenterY - getContainerViewHeight() / 2) - ((pinchCenterY - getContainerViewHeight() / 2) - pinchStartY) * (scale / pinchStartScale);
                  updateMinMax(scale);
-@@ -19623,6 +19638,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19630,6 +19645,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
          }
 +        if (isZoom && newScale > scale) {
-+            xie.fa.gram.helpers.media.AttachmentPreviewHelper.upgradeAttachmentPreview(this);
++            desu.inugram.helpers.media.AttachmentPreviewHelper.upgradeAttachmentPreview(this);
 +        }
          zoomAnimation = isZoom;
          animateToScale = newScale;

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.graphics.Canvas
 import org.telegram.messenger.AndroidUtilities
@@ -8,7 +8,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.Theme
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 
 object StatusIndicatorHelper {
 

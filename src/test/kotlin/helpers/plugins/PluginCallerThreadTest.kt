@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicReference
-import xie.fa.gram.helpers.plugins.io.PluginLocalStorage
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.helpers.plugins.io.PluginLocalStorage
+import desu.inugram.jvmfixture.JvmFixture
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Before
@@ -19,7 +19,7 @@ class PluginCallerThreadTest {
         logs.clear()
         try {
             engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 const thread = inu.jvm.cls('java.lang.Thread');
                 let count = 0;
                 const task = inu.jvm.runnable(() => {
@@ -90,7 +90,7 @@ class PluginCallerThreadTest {
         logs.clear()
         try {
             engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 fixture.setStaticField('task', inu.jvm.runnable(() => {
                     inu.ui.toast('shown');
                     localStorage.setItem('caller', 'written');

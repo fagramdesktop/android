@@ -1,4 +1,4 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
@@ -23,8 +23,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import androidx.appcompat.widget.TooltipCompat
-import xie.fa.gram.InuConfig
-import xie.fa.gram.ui.FormattingPopupConfig
+import desu.inugram.InuConfig
+import desu.inugram.ui.FormattingPopupConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.utils.code.highlight.CodeHighlighting
 import org.telegram.messenger.LocaleController

@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.io.PluginTransfers
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites
+import desu.inugram.helpers.plugins.io.PluginTransfers
+import desu.inugram.helpers.plugins.telegram.PluginWrites
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals

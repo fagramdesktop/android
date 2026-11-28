@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
 import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.OutputSerializedData

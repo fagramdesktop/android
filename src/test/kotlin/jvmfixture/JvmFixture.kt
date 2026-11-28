@@ -1,4 +1,4 @@
-package xie.fa.gram.jvmfixture
+package desu.inugram.jvmfixture
 
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -27,7 +27,7 @@ class JvmLazy {
     }
 }
 
-/** outside `xie.fa.gram.helpers.plugins`, which `PluginJvm` refuses whatever the grant */
+/** outside `desu.inugram.helpers.plugins`, which `PluginJvm` refuses whatever the grant */
 class JvmFixture : JvmContract {
     @JvmField var count: Int = 3
 

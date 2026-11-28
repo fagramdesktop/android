@@ -1,7 +1,7 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 

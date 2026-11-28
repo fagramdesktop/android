@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.maps
+package desu.inugram.helpers.maps
 
 import android.annotation.SuppressLint
 import android.content.Context

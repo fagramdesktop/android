@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.os.Build
 import android.os.FileObserver
 import android.os.StatFs
-import xie.fa.gram.helpers.DebugLogUtils
+import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject

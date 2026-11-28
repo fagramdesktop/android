@@ -1,11 +1,11 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.core.content.edit
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter

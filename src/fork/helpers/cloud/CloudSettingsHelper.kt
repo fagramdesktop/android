@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.cloud
+package desu.inugram.helpers.cloud
 
 import android.content.SharedPreferences
 import android.util.Base64
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R

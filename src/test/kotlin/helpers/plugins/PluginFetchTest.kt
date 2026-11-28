@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginPermissions
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.io.PluginFetch
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginPermissions
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.io.PluginFetch
 import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection

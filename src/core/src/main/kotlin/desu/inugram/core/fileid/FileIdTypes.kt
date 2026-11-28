@@ -1,4 +1,4 @@
-package xie.fa.gram.core.fileid
+package desu.inugram.core.fileid
 
 open class FileIdException(message: String) : RuntimeException(message)
 

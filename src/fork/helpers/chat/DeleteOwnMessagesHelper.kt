@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.content.DialogInterface
 import android.content.res.ColorStateList
@@ -8,7 +8,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController

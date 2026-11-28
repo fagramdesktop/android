@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins.platform
+package desu.inugram.helpers.plugins.platform
 
 import org.json.JSONArray
-import xie.fa.gram.core.plugins.PluginWire.refuse
+import desu.inugram.core.plugins.PluginWire.refuse
 import org.json.JSONObject
 
 /**

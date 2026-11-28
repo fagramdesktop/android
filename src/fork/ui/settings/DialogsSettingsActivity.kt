@@ -1,10 +1,11 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.view.View
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.dialogs.DialogsFabHelper
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.dialogs.DialogsFabHelper
+import desu.inugram.helpers.dialogs.FolderHelper
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -52,7 +53,14 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuHideAllChatsTab),
             ).setChecked(InuConfig.HIDE_ALL_CHATS_TAB.value)
         )
-        items.add(UItem.asShadow(null))
+        val canShowTabsAtBottom = FolderHelper.canShowTabsAtBottom()
+        items.add(
+            UItem.asCheck(
+                TOGGLE_FOLDER_TABS_AT_BOTTOM,
+                LocaleController.getString(R.string.InuFolderTabsAtBottom),
+            ).setChecked(FolderHelper.shouldShowTabsAtBottom()).setEnabled(canShowTabsAtBottom)
+        )
+        items.add(UItem.asShadow(if (canShowTabsAtBottom) null else LocaleController.getString(R.string.InuFolderTabsAtBottomInfo)))
         // end folders section
 
         // chat list section
@@ -124,6 +132,15 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                 communityDisplayModeLabel(InuConfig.COMMUNITY_DISPLAY_MODE.value),
             )
         )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_LINKED_CHATS,
+                R.string.InuLinkedChats,
+                R.string.InuLinkedChatsInfo,
+                InuConfig.LINKED_CHATS.value,
+                experimental = true,
+            )
+        )
         items.add(UItem.asShadow(null))
         // end chat list section
 
@@ -151,14 +168,6 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                 TOGGLE_FAB_HIDE_ON_SCROLL,
                 LocaleController.getString(R.string.InuDialogsFabHideOnScroll),
             ).setChecked(InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL.value)
-        )
-        items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_FAB_OFFSET_FOR_BOTTOM_BAR,
-                R.string.InuDialogsFabOffsetForBottomBar,
-                R.string.InuDialogsFabOffsetForBottomBarInfo,
-                InuConfig.DIALOGS_FAB_OFFSET_FOR_BOTTOM_BAR.value
-            )
         )
         items.add(
             UItem.asCheck(
@@ -202,6 +211,12 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                     val storage = MessagesStorage.getInstance(i)
                     storage.storageQueue.postRunnable { storage.resetAllUnreadCounters(false) }
                 }
+            }
+
+            TOGGLE_FOLDER_TABS_AT_BOTTOM -> {
+                val new = InuConfig.FOLDER_TABS_AT_BOTTOM.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+                softRebuild()
             }
 
             TOGGLE_HIDE_ALL_CHATS_TAB -> {
@@ -261,6 +276,7 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                     LocaleController.getString(R.string.Username),
                     LocaleController.getString(R.string.FirstNameSmall),
                     LocaleController.getString(R.string.FilterChats),
+                    LocaleController.getString(R.string.FilterNameHeader),
                 ),
                 InuConfig.DIALOGS_TITLE_TEXT.value - 1,
             ) { which ->
@@ -270,18 +286,18 @@ class DialogsSettingsActivity : SettingsPageActivity() {
 
             BUTTON_COMMUNITY_DISPLAY_MODE -> showCommunityDisplayModeSelector()
 
+            TOGGLE_LINKED_CHATS -> {
+                val new = InuConfig.LINKED_CHATS.toggle()
+                (view as? NotificationsCheckCell)?.isChecked = new
+                softRebuild()
+            }
+
             BUTTON_FAB_MAIN_ACTION -> showFabActionDialog(view, InuConfig.DIALOGS_FAB_MAIN_ACTION)
             BUTTON_FAB_SECONDARY_ACTION -> showFabActionDialog(view, InuConfig.DIALOGS_FAB_SECONDARY_ACTION)
 
             TOGGLE_FAB_HIDE_ON_SCROLL -> {
                 val new = InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL.toggle()
                 (view as? TextCheckCell)?.isChecked = new
-            }
-
-            TOGGLE_FAB_OFFSET_FOR_BOTTOM_BAR -> {
-                val new = InuConfig.DIALOGS_FAB_OFFSET_FOR_BOTTOM_BAR.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
-                softRebuild()
             }
 
             TOGGLE_FAB_LEFT_SIDE -> {
@@ -379,19 +395,21 @@ class DialogsSettingsActivity : SettingsPageActivity() {
         private val BUTTON_FAB_MAIN_ACTION = InuUtils.generateId()
         private val BUTTON_FAB_SECONDARY_ACTION = InuUtils.generateId()
         private val TOGGLE_FAB_HIDE_ON_SCROLL = InuUtils.generateId()
-        private val TOGGLE_FAB_OFFSET_FOR_BOTTOM_BAR = InuUtils.generateId()
         private val TOGGLE_FAB_LEFT_SIDE = InuUtils.generateId()
         private val TOGGLE_INTERACTIVE_CHAT_PREVIEW = InuUtils.generateId()
         private val TOGGLE_UNLIMITED_PINNED_CHATS = InuUtils.generateId()
         private val TOGGLE_ALWAYS_SHOW_DOWNLOADS_BUTTON = InuUtils.generateId()
         private val TOGGLE_HIDE_ALL_CHATS_TAB = InuUtils.generateId()
+        private val TOGGLE_FOLDER_TABS_AT_BOTTOM = InuUtils.generateId()
         private val BUTTON_COMMUNITY_DISPLAY_MODE = InuUtils.generateId()
         private val BUTTON_TITLE_TEXT = InuUtils.generateId()
+        private val TOGGLE_LINKED_CHATS = InuUtils.generateId()
 
         private fun titleTextLabel(value: Int): String = when (value) {
             InuConfig.DialogsTitleTextItem.USERNAME -> LocaleController.getString(R.string.Username)
             InuConfig.DialogsTitleTextItem.FIRST_NAME -> LocaleController.getString(R.string.FirstNameSmall)
             InuConfig.DialogsTitleTextItem.CHATS -> LocaleController.getString(R.string.FilterChats)
+            InuConfig.DialogsTitleTextItem.FOLDER_NAME -> LocaleController.getString(R.string.FilterNameHeader)
             else -> LocaleController.getString(R.string.AppName)
         }
 
@@ -419,6 +437,7 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("folders-display-mode", R.string.InuFoldersDisplayMode, BUTTON_FOLDERS_DISPLAY_MODE),
                 SearchRegistry.Entry("folders-unread-counter", R.string.InuFoldersUnreadCounter, BUTTON_FOLDERS_UNREAD_COUNTER_MODE),
                 SearchRegistry.Entry("hide-all-chats-tab", R.string.InuHideAllChatsTab, TOGGLE_HIDE_ALL_CHATS_TAB),
+                SearchRegistry.Entry("folder-tabs-at-bottom", R.string.InuFolderTabsAtBottom, TOGGLE_FOLDER_TABS_AT_BOTTOM),
                 SearchRegistry.Entry("title-text", R.string.InuTitleText, BUTTON_TITLE_TEXT),
                 SearchRegistry.Entry("old-mention-indicator", R.string.InuOldMentionIndicator, TOGGLE_OLD_MENTION_INDICATOR),
                 SearchRegistry.Entry("pull-down-action", R.string.InuPullDownAction, BUTTON_PULL_DOWN_ACTION),
@@ -429,10 +448,10 @@ class DialogsSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("unlimited-pinned-chats", R.string.InuUnlimitedPinnedChats, TOGGLE_UNLIMITED_PINNED_CHATS),
                 SearchRegistry.Entry("always-show-downloads-button", R.string.InuAlwaysShowDownloadsButton, TOGGLE_ALWAYS_SHOW_DOWNLOADS_BUTTON),
                 SearchRegistry.Entry("community-display-mode", R.string.InuCommunityDisplayMode, BUTTON_COMMUNITY_DISPLAY_MODE),
+                SearchRegistry.Entry("linked-chats", R.string.InuLinkedChats, TOGGLE_LINKED_CHATS),
                 SearchRegistry.Entry("dialogs-fab-main-action", R.string.InuDialogsFabMainAction, BUTTON_FAB_MAIN_ACTION),
                 SearchRegistry.Entry("dialogs-fab-secondary-action", R.string.InuDialogsFabSecondaryAction, BUTTON_FAB_SECONDARY_ACTION),
                 SearchRegistry.Entry("dialogs-fab-hide-on-scroll", R.string.InuDialogsFabHideOnScroll, TOGGLE_FAB_HIDE_ON_SCROLL),
-                SearchRegistry.Entry("dialogs-fab-offset-for-bottom-bar", R.string.InuDialogsFabOffsetForBottomBar, TOGGLE_FAB_OFFSET_FOR_BOTTOM_BAR),
                 SearchRegistry.Entry("dialogs-fab-left-side", R.string.InuDialogsFabLeftSide, TOGGLE_FAB_LEFT_SIDE),
             ),
         )

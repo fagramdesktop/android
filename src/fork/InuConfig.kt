@@ -1,18 +1,20 @@
-package xie.fa.gram
+package desu.inugram
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import xie.fa.gram.helpers.chat.DoubleTapActionHelper
-import xie.fa.gram.helpers.chat.PinnedReactionsHelper
-import xie.fa.gram.helpers.font.FontConfig
-import xie.fa.gram.helpers.menu.ChatMenuConfig
-import xie.fa.gram.helpers.menu.DrawerMenuConfig
-import xie.fa.gram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.ProcessTextConfig
+import desu.inugram.helpers.chat.DoubleTapActionHelper
+import desu.inugram.helpers.chat.PinnedReactionsHelper
+import desu.inugram.helpers.dialogs.LinkedChatsHelper
+import desu.inugram.helpers.font.FontConfig
+import desu.inugram.helpers.menu.ChatMenuConfig
+import desu.inugram.helpers.menu.DrawerMenuConfig
+import desu.inugram.helpers.menu.MessageMenuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.PluginActionSettingsConfig
+import desu.inugram.helpers.plugins.ui.PluginActionSettingsConfig
 // #endif
-import xie.fa.gram.ui.FormattingPopupConfig
+import desu.inugram.ui.FormattingPopupConfig
 
 object InuConfig {
     private const val PREFS_NAME = "inugram"
@@ -23,8 +25,22 @@ object InuConfig {
 
     fun load(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        migrateLegacyPrefs(prefs)
         FontConfig.register() // force-init so its items join _items before we load them
         for (item in _items) item.load(prefs)
+    }
+
+    internal fun migrateLegacyPrefs(prefs: SharedPreferences) {
+        if (!prefs.contains("folders_bar_position")) return
+        val legacyBottom = prefs.getInt("folders_bar_position", 0) == 1
+        val migrated = if (legacyBottom && !prefs.contains("folder_tabs_at_bottom")) {
+            prefs.edit().putBoolean("folder_tabs_at_bottom", true).commit()
+        } else {
+            true
+        }
+        if (migrated) {
+            prefs.edit().remove("folders_bar_position").apply()
+        }
     }
 
     enum class PrefType { BOOL, INT, LONG, FLOAT, STRING }
@@ -177,7 +193,7 @@ object InuConfig {
     @JvmField
     val MONET_PREV = StringItem("monet_prev", "", exportable = false)
 
-    class PredictiveBackModeItem : IntItem("predictive_back_mode", OFF) {
+    class PredictiveBackModeItem : IntItem("predictive_back_mode", MATERIAL3) {
         companion object {
             const val OFF = 0
             const val STOCK = 1
@@ -302,16 +318,6 @@ object InuConfig {
     @JvmField
     val LOCAL_PREMIUM = BoolItem("local_premium", false)
 
-    class FoldersBarPositionItem : IntItem("folders_bar_position", TOP) {
-        companion object {
-            const val TOP = 0
-            const val BOTTOM = 1
-        }
-    }
-
-    @JvmField
-    val FOLDERS_BAR_POSITION = FoldersBarPositionItem()
-
     @JvmField
     val AVATAR_ONLINE_STATUS = BoolItem("avatar_online_indicator", false)
 
@@ -346,6 +352,9 @@ object InuConfig {
     val BOTTOM_TABS_COMPACT_MODE = BoolItem("bottom_tabs_hide_compact_mode", false)
 
     @JvmField
+    val BOTTOM_TABS_HIDE_ON_SCROLL = BoolItem("bottom_tabs_hide_on_scroll", false)
+
+    @JvmField
     val DIALOGS_FAB_MAIN_ACTION = IntItem("dialogs_fab_main_action", 1)
 
     @JvmField
@@ -353,9 +362,6 @@ object InuConfig {
 
     @JvmField
     val DIALOGS_FAB_HIDE_ON_SCROLL = BoolItem("dialogs_fab_hide_on_scroll", true)
-
-    @JvmField
-    val DIALOGS_FAB_OFFSET_FOR_BOTTOM_BAR = BoolItem("dialogs_fab_offset_for_bottom_bar", true)
 
     @JvmField
     val DIALOGS_FAB_LEFT_SIDE = BoolItem("dialogs_fab_left_side", false)
@@ -547,9 +553,6 @@ object InuConfig {
     @JvmField
     val STICKER_SIZE = FloatItem("sticker_size", 14.0f)
 
-    @JvmField
-    val NO_STICKER_EXTRA_PADDING = BoolItem("no_sticker_extra_padding", true)
-
     class FoldersDisplayModeItem : IntItem("folders_display_mode", TITLES) {
         companion object {
             const val TITLES = 1
@@ -576,6 +579,9 @@ object InuConfig {
     @JvmField
     val HIDE_ALL_CHATS_TAB = BoolItem("hide_all_chats_tab", false)
 
+    @JvmField
+    val FOLDER_TABS_AT_BOTTOM = BoolItem("folder_tabs_at_bottom", false)
+
     class CommunityDisplayModeItem : IntItem("community_display_mode", REGULAR) {
         companion object {
             const val REGULAR = 1
@@ -593,6 +599,7 @@ object InuConfig {
             const val USERNAME = 2
             const val FIRST_NAME = 3
             const val CHATS = 4
+            const val FOLDER_NAME = 5
         }
     }
 
@@ -672,6 +679,18 @@ object InuConfig {
     val DISABLE_DRAFT_UPLOAD = BoolItem("disable_draft_upload", false)
 
     @JvmField
+    val COMPACT_MODE_CHANNELS = BoolItem("compact_mode_channels", false)
+
+    @JvmField
+    val COMPACT_MODE_GROUPS = BoolItem("compact_mode_groups", false)
+
+    @JvmField
+    val COMPACT_MODE_DMS = BoolItem("compact_mode_dms", false)
+
+    @JvmField
+    val DONT_AUTOPLAY_WIDGETS = BoolItem("dont_autoplay_widgets", true)
+
+    @JvmField
     val ROUND_DEFAULT_CAMERA = IntItem("round_default_camera", 1) // 1=Front, 2=Rear, 3=Ask
 
     @JvmField
@@ -720,6 +739,9 @@ object InuConfig {
 
     @JvmField
     val NON_ISLAND_CHAT_ELEMENTS = BoolItem("non_island_chat_elements", false)
+
+    @JvmField
+    val NON_ISLAND_HEADERS = BoolItem("non_island_headers", false)
 
     @JvmField
     val HIDE_FADE_VIEW = BoolItem("hide_fade_view", false)
@@ -844,6 +866,12 @@ object InuConfig {
     val TEXT_CLASSIFIER_MODE = TextClassifierModeItem()
 
     @JvmField
+    val SELECTION_PROCESS_TEXT = BoolItem("selection_process_text", true)
+
+    @JvmField
+    val SELECTION_PROCESS_TEXT_ITEMS = ProcessTextConfig("selection_process_text_items")
+
+    @JvmField
     val FORMATTING_POPUP_ITEMS = FormattingPopupConfig("formatting_popup_items")
 
     @JvmField
@@ -965,6 +993,9 @@ object InuConfig {
     val UPDATES_ENABLED = UpdatesEnabledItem()
 
     @JvmField
+    val WHATS_NEW_ON_UPDATE = BoolItem("whats_new_on_update", true)
+
+    @JvmField
     val EXTRA_DEBUG_LOGS = BoolItem("extra_debug_logs", false, exportable = false)
 
     // internal state
@@ -976,6 +1007,15 @@ object InuConfig {
 
     @JvmField
     val UPDATE_LAST_CHECK_MS = LongItem("update_last_check_ms", 0L, exportable = false)
+
+    @JvmField
+    val LAST_EXIT_REASON_MS = LongItem("last_exit_reason_ms", 0L, exportable = false)
+
+    @JvmField
+    val WHATS_NEW_STASH = StringItem("whats_new_stash", "", exportable = false)
+
+    @JvmField
+    val WHATS_NEW_SEEN_BUILD = IntItem("whats_new_seen_build", 0, exportable = false)
 
     @JvmField
     val CLOUD_SYNC_ACCOUNT_ID = LongItem("cloud_sync_account_id", 0L, exportable = false)
@@ -1006,6 +1046,12 @@ object InuConfig {
 
     @JvmField
     val ACCOUNT_ORDER = StringItem("account_order", "", exportable = false)
+
+    @JvmField
+    val LINKED_CHATS = BoolItem("linked_chats", false)
+
+    @JvmField
+    val LINKED_CHATS_LIST = LinkedChatsHelper.LinksItem()
 
     @JvmField
     val ACCOUNT_SWITCH_SHORTCUT = BoolItem("account_switch_shortcut", false)

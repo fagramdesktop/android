@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -7,14 +7,14 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.plugins.PluginImportHelper
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.PluginRepo
-import xie.fa.gram.helpers.plugins.PluginRepoPost
-import xie.fa.gram.helpers.plugins.PluginRepos
-import xie.fa.gram.helpers.plugins.ui.PluginManifestIcons
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.PluginImportHelper
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.PluginRepo
+import desu.inugram.helpers.plugins.PluginRepoPost
+import desu.inugram.helpers.plugins.PluginRepos
+import desu.inugram.helpers.plugins.ui.PluginManifestIcons
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R

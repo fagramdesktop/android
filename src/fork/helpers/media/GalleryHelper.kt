@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.content.ContentResolver
 import android.database.Cursor
@@ -8,7 +8,7 @@ import android.provider.MediaStore
 import android.text.TextUtils
 import androidx.media3.extractor.jpeg.MotionPhotoDescription
 import androidx.media3.extractor.jpeg.XmpMotionPhotoDescriptionParser
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog

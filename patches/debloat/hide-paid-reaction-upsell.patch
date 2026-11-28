@@ -17,7 +17,7 @@ index 0000000..0000000 100644
                          }
                      }
 -                    if (!hasPaidReaction) {
-+                    if (!hasPaidReaction && !xie.fa.gram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue()) {
++                    if (!hasPaidReaction && !desu.inugram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue()) {
                          includeEmptyStarButton = true;
                      }
                  }
@@ -25,21 +25,21 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -744,7 +744,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -746,7 +746,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                  }
              }
  
 -            if (hasStar) {
-+            if (hasStar && !xie.fa.gram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue()) {
++            if (hasStar && !desu.inugram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue()) {
                  boolean isStarSelected = false;
                  for (ReactionsLayoutInBubble.VisibleReaction r : selectedReactions) {
                      if (r.isStar) {
-@@ -2292,7 +2292,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -2327,7 +2327,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                      loopImageView.animatedEmojiDrawable.getImageReceiver().setRoundRadius(selected ? dp(6) : 0);
                  }
              }
 -            if (currentReaction != null && currentReaction.isStar && particles != null && LiteMode.isEnabled(LiteMode.FLAG_ANIMATED_EMOJI_REACTIONS) && LiteMode.isEnabled(LiteMode.FLAG_PARTICLES)) {
-+            if (currentReaction != null && currentReaction.isStar && particles != null && !xie.fa.gram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue() && LiteMode.isEnabled(LiteMode.FLAG_ANIMATED_EMOJI_REACTIONS) && LiteMode.isEnabled(LiteMode.FLAG_PARTICLES)) {
++            if (currentReaction != null && currentReaction.isStar && particles != null && !desu.inugram.InuConfig.HIDE_PAID_REACTION_UPSELL.getValue() && LiteMode.isEnabled(LiteMode.FLAG_ANIMATED_EMOJI_REACTIONS) && LiteMode.isEnabled(LiteMode.FLAG_PARTICLES)) {
                  final int sz = (int) (getHeight() * .7f);
                  AndroidUtilities.rectTmp.set(getWidth() / 2f - sz / 2f, getHeight() / 2f - sz / 2f, getWidth() / 2f + sz / 2f, getHeight() / 2f + sz / 2f);
                  RLottieDrawable lottieDrawable = enterImageView.getImageReceiver().getLottieAnimation();

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.content.Context
 import android.graphics.Canvas
@@ -13,7 +13,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -108,7 +108,6 @@ object VoiceRecorderHelper {
                                 val hint =
                                     activity.inu_makeMediaBannedHint(isVideoMode, container, container.childCount)
                                 hint ?: return@Runnable
-                                hint.setBottomOffset(fabLayoutParams.bottomMargin + 8)
                                 hint.showForView(this, true)
                                 return@Runnable
                             }

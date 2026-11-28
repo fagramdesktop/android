@@ -1,14 +1,14 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
 import android.view.Gravity
 import android.view.View.MeasureSpec
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
-import xie.fa.gram.core.plugins.PluginAsset
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.SourceObfuscation
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.core.plugins.PluginAsset
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.SourceObfuscation
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
@@ -46,7 +46,7 @@ class PluginInstallSheet(
     previous: PluginManifest? = null,
     onInstall: (enable: Boolean) -> Unit,
 ) : BottomSheetWithRecyclerListView(
-    context, fragment, false, true, false, false, false, ActionBarType.SLIDING, null,
+    context, fragment, false, false, false, false, ActionBarType.SLIDING, null,
 ) {
     private class Content(
         val manifest: PluginManifest,
@@ -81,7 +81,7 @@ class PluginInstallSheet(
         actionBar.setTitle(getTitle())
         setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
 
-        recyclerListView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, dp(76f) + AndroidUtilities.navigationBarHeight)
+        recyclerListView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, dp(76f))
         recyclerListView.setSections()
         recyclerListView.clipToPadding = false
         recyclerListView.setOnItemClickListener { _, position -> onItemClick(position - 1) }
@@ -126,7 +126,7 @@ class PluginInstallSheet(
                 LayoutHelper.MATCH_PARENT, 48f, Gravity.BOTTOM,
                 dp(12f) + backgroundPaddingLeft, 0,
                 dp(12f) + backgroundPaddingLeft,
-                dp(12f) + AndroidUtilities.navigationBarHeight,
+                dp(12f),
             ),
         )
         containerView.addView(
@@ -314,7 +314,7 @@ class PluginInstallSheet(
         val item = adapter.getItem(position) ?: return
         when (item.id) {
             BUTTON_ASSETS -> PluginAssetsSheet(context, content.source, content.assets).show()
-            BUTTON_SOURCE -> PluginSourceSheet(context, content.manifest.name, content.source).show()
+            BUTTON_SOURCE -> PluginTextSheet.createForSource(context, content.manifest.name, content.source).show()
             // nothing here moves what is already on screen: the rows land below the fold, where
             // the list was not scrollable before, and neither the scroll offset nor the sheet's top
             // edge is a function of how much content is under them

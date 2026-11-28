@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.helpers.plugins.SessionResource
+import desu.inugram.helpers.plugins.SessionResource
 import android.content.Context
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
@@ -13,19 +13,19 @@ import android.widget.LinearLayout
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.core.plugins.PluginWire.refuse
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.UiListener
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.ui.settings.PluginSettingsActivity
-import xie.fa.gram.ui.showInputDialog
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.UiListener
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.ui.settings.PluginSettingsActivity
+import desu.inugram.ui.showInputDialog
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
@@ -136,6 +136,13 @@ object PluginUi : SessionResource {
         override fun uiChatHistoryPage(requestId: Long, wire: String) = PluginChatHistory.page(requestId, wire)
 
         override fun uiChatHistoryMenu(requestId: Long, wire: String) = PluginChatHistory.menu(requestId, wire)
+
+        override fun uiDialogEntrySet(token: Int, json: String): String? = PluginDialogEntries.set(session, token, json)
+
+        override fun uiDialogEntryRemove(token: Int) = PluginDialogEntries.remove(session, token)
+
+        override fun uiOpenDialogEntryMenu(menuId: Long, tapId: Long, itemsJson: String): String? =
+            PluginDialogEntries.openMenu(session, menuId, tapId, itemsJson)
 
         override fun iconResolves(kind: Int, value: String): Boolean = PluginIcons.iconResolves(kind, value)
 
@@ -264,31 +271,51 @@ object PluginUi : SessionResource {
     }
 
     /** the row's view may be recycled after a re-render, so a row off screen settles as dismissed */
-    fun openMenu(session: PluginSession, menuId: Long, pageId: Long, anchorKey: String, itemsJson: String): String? {
+    fun openMenu(session: PluginSession, menuId: Long, pageId: Long, anchorKey: String, itemsJson: String): String? =
+        openMenu(session, menuId, itemsJson) { menu ->
+            val activity = openPages[PageKey(session, pageId)]?.lastOrNull()
+            val anchorView = activity?.anchorViewFor(anchorKey)
+            if (activity == null || anchorView == null || activity.parentActivity == null || !anchorView.isAttachedToWindow) {
+                return@openMenu menu.settle(-1)
+            }
+            menu.fill(ItemOptions.makeOptions(activity, anchorView).setLongPressSelectionEnabled(false)) { activity.requestRender() }
+                .setOnDismiss { menu.settle(-1) }
+                .show()
+        }
+
+    /** [show] runs on the ui thread, and every way it closes the menu has to settle it */
+    fun openMenu(session: PluginSession, menuId: Long, itemsJson: String, show: (Menu) -> Unit): String? {
         val items = try {
             parseMenuItems(itemsJson)
         } catch (e: Exception) {
             return PluginWire.encodePluginError("invalid-argument", "openMenu: ${e.message}")
         }
-        AndroidUtilities.runOnUIThread {
-            fun settle(slot: Int) {
-                EngineDispatch.onEngine(session) { session.engine.uiMenuClick(menuId, slot) }
-            }
-            val activity = openPages[PageKey(session, pageId)]?.lastOrNull()
-            val anchorView = activity?.anchorViewFor(anchorKey)
-            if (activity == null || anchorView == null || activity.parentActivity == null || !anchorView.isAttachedToWindow) {
-                settle(-1)
-                return@runOnUIThread
-            }
-            var clicked = false
-            val opts = ItemOptions.makeOptions(activity, anchorView).setLongPressSelectionEnabled(false)
+        AndroidUtilities.runOnUIThread { show(Menu(session, menuId, items)) }
+        return null
+    }
+
+    /** ui thread only */
+    class Menu internal constructor(private val session: PluginSession, private val menuId: Long, private val items: List<MenuItem?>) {
+        private var settled = false
+
+        /** -1 for dismissed; only the first call counts */
+        fun settle(slot: Int) {
+            if (settled) return
+            settled = true
+            EngineDispatch.onEngine(session) { session.engine.uiMenuClick(menuId, slot) }
+        }
+
+        fun fill(opts: ItemOptions, onPick: () -> Unit): ItemOptions {
             // any `checked` (even false) makes the menu radio-style, aligning every row on the checkmark column
-            val radioStyle = items.any { it.checked != null }
+            val radioStyle = items.any { it?.checked != null }
             items.forEachIndexed { index, item ->
+                if (item == null) {
+                    opts.addGap()
+                    return@forEachIndexed
+                }
                 val onClick = Runnable {
-                    clicked = true
                     settle(index)
-                    activity.requestRender()
+                    onPick()
                 }
                 if (radioStyle) {
                     opts.addChecked(item.checked == true, item.text, onClick)
@@ -297,20 +324,18 @@ object PluginUi : SessionResource {
                     opts.add(0, item.text, item.danger, onClick)
                 }
             }
-            opts.setOnDismiss {
-                if (!clicked) settle(-1)
-            }
-            opts.show()
+            return opts
         }
-        return null
     }
 
-    private class MenuItem(val text: String, val checked: Boolean?, val danger: Boolean)
+    internal class MenuItem(val text: String, val checked: Boolean?, val danger: Boolean)
 
-    private fun parseMenuItems(json: String): List<MenuItem> {
+    /** a separator is null */
+    private fun parseMenuItems(json: String): List<MenuItem?> {
         val arr = JSONArray(json)
         return (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
+            if (o.optBoolean("separator")) return@map null
             MenuItem(
                 o.getString("text"),
                 if (o.has("checked")) o.getBoolean("checked") else null,

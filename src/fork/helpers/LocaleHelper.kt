@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -6,7 +6,7 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import xie.fa.gram.helpers.security.ParanoiaHelper
+import desu.inugram.helpers.security.ParanoiaHelper
 
 // resolves fork ("local-only") strings against the Telegram-selected locale instead of the
 // system locale. builds candidate Locales from LocaleInfo (pluralLangCode/baseLangCode/shortName,
@@ -126,7 +126,7 @@ object LocaleHelper {
         }
     }
 
-    private fun candidatesFor(info: LocaleController.LocaleInfo): List<Locale> {
+    fun candidatesFor(info: LocaleController.LocaleInfo): List<Locale> {
         val out = LinkedHashSet<Locale>()
         addFromRaw(out, info.pluralLangCode)
         addFromRaw(out, info.baseLangCode)

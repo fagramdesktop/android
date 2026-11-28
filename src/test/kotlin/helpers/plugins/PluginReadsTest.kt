@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.helpers.plugins.telegram.PluginReads
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.helpers.plugins.telegram.PluginReads
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertFalse

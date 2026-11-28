@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import androidx.recyclerview.widget.RecyclerView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.InuConfig.CommunityDisplayModeItem
+import desu.inugram.InuConfig
+import desu.inugram.InuConfig.CommunityDisplayModeItem
 import org.telegram.messenger.MessagesController
 import org.telegram.ui.Cells.DialogCell
 import org.telegram.ui.Components.RecyclerListView

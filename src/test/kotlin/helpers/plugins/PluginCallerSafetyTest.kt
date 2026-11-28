@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.graphics.Bitmap
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.jvmfixture.JvmFixture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -24,7 +24,7 @@ class PluginCallerSafetyTest {
         var owner: Thread? = null
         try {
             engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 fixture.setStaticField('task', inu.jvm.runnable(() => fixture.callStatic('awaitCallbackRelease')));
             """.trimIndent())
             val task = JvmFixture.task!!
@@ -56,12 +56,12 @@ class PluginCallerSafetyTest {
         var owner: Thread? = null
         try {
             engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 fixture.setStaticField('task', inu.jvm.runnable(() => fixture.setStaticField('tag', 'from runnable')));
             """.trimIndent())
             owner = Thread {
                 try {
-                    engine.evaluate("inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture').callStatic('awaitCallbackRelease')")
+                    engine.evaluate("inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture').callStatic('awaitCallbackRelease')")
                 } catch (error: Throwable) { failure.set(error) }
             }.also { it.start() }
             assertTrue(JvmFixture.callbackEntered!!.await(5, TimeUnit.SECONDS))
@@ -84,11 +84,11 @@ class PluginCallerSafetyTest {
             }
             engine.evaluate("""
                 globalThis.order = [];
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 fixture.callStatic('runTask');
                 order.push('after');
             """.trimIndent())
-            engine.evaluate("inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture').setStaticField('tag', order.join())")
+            engine.evaluate("inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture').setStaticField('tag', order.join())")
             assertEquals("nested,after,job", JvmFixture.tag)
         } finally {
             closeEngine(plugin)
@@ -101,7 +101,7 @@ class PluginCallerSafetyTest {
         val canvas = (engine.listener as PluginBridge).canvas
         try {
             engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 let surface = inu.canvas.create(8, 8);
                 fixture.setStaticField('task', inu.jvm.runnable(() => { surface = null }));
             """.trimIndent())

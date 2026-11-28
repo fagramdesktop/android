@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.icons
+package desu.inugram.helpers.icons
 
 import android.app.Dialog
 import android.content.Context
@@ -11,9 +11,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.edit
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.ui.settings.IconPacksActivity
+import desu.inugram.InuConfig
+import desu.inugram.helpers.InuUtils
+import desu.inugram.ui.settings.IconPacksActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
@@ -101,9 +101,14 @@ object IconPackHelper {
     }
 
     @JvmStatic
-    fun isLottieReplaced(rawRes: Int): Boolean {
+    fun shouldPlayLottie(rawRes: Int, vararg staticRes: Int): Boolean {
+        val packs = getActivePacks()
+        if (packs.isEmpty()) return true
         val resources = ApplicationLoader.applicationContext.resources
-        return getActivePacks().any { it.hasLottie(resources, rawRes) }
+        val name = resources.getResourceEntryName(rawRes)
+        if (packs.any { it.hasLottie(name) }) return true
+        val staticNames = staticRes.map(resources::getResourceEntryName)
+        return packs.none { pack -> staticNames.any { it in pack.iconNames } }
     }
 
     private fun invalidateActivePacks() = synchronized(this) {

@@ -28,6 +28,7 @@ object = { version = "0.40.0", default-features = false, features = [
   "elf",
   "unaligned"
 ] }
+percent-encoding = "2.3"
 rusqlite = { version = "0.40", features = [ "hooks", "limits" ] }
 rquickjs = { version = "0.14", default-features = true, features = [
   "bindgen",
@@ -43,6 +44,10 @@ yuv = { version = "0.8.18", default-features = false, features = [ "rdm" ] }
 # android links the app's own sqlite, see `buildInuNative*`
 [target.'cfg(not(target_os = "android"))'.dependencies]
 libsqlite3-sys = { version = "0.38", features = [ "bundled" ] }
+
+# unpacked and patched by `pnpm run setup`, see `vendoredCrates`
+[patch.crates-io]
+rquickjs-sys = { path = "vendor/rquickjs-sys-0.14.0" }
 
 [build-dependencies]
 rquickjs = { version = "0.14", features = [ "loader" ] }

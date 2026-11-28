@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5180,6 +5180,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -5185,6 +5185,14 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
  
-+            private final xie.fa.gram.helpers.chat.TwoFingerSelectHelper.State inu_twoFingerSelect = xie.fa.gram.helpers.chat.TwoFingerSelectHelper.newState(ChatActivity.this, this);
++            private final desu.inugram.helpers.chat.TwoFingerSelectHelper.State inu_twoFingerSelect = desu.inugram.helpers.chat.TwoFingerSelectHelper.newState(ChatActivity.this, this);
 +
 +            @Override
 +            public boolean dispatchTouchEvent(MotionEvent ev) {

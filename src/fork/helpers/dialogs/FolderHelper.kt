@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.content.Context
 import android.graphics.Canvas
@@ -8,9 +8,9 @@ import android.text.TextPaint
 import android.util.Pair
 import androidx.core.content.edit
 import androidx.core.graphics.withSave
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.icons.IconHelper
-import xie.fa.gram.helpers.security.ParanoiaHelper
+import desu.inugram.InuConfig
+import desu.inugram.helpers.icons.IconHelper
+import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
@@ -24,6 +24,13 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 object FolderHelper {
+    @JvmStatic
+    fun canShowTabsAtBottom(): Boolean =
+        !InuConfig.NON_ISLAND_FOLDERS_BAR.value || MainTabsHelper.isMaterial || MainTabsHelper.isHidden
+
+    @JvmStatic
+    fun shouldShowTabsAtBottom(): Boolean = InuConfig.FOLDER_TABS_AT_BOTTOM.value && canShowTabsAtBottom()
+
     private val folderIcons = mapOf(
         // 1. All Chats / Main
         "\uD83D\uDCAC" to R.drawable.filter_all,      // 💬 speech balloon

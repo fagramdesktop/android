@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -303,13 +303,13 @@
+@@ -305,13 +305,13 @@
                  <data android:host="www.keepassdx.com" android:scheme="http" />
                  <data android:host="www.keepassdx.com" android:scheme="https" />
              </intent-filter>
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
                  <action android:name="android.intent.action.VIEW" />
                  <category android:name="android.intent.category.BROWSABLE" />
                  <category android:name="android.intent.category.DEFAULT" />
-@@ -367,7 +367,7 @@
+@@ -371,7 +371,7 @@
              android:stateNotNeeded="true"
              android:theme="@style/Theme.TMessages.Transparent"
              android:exported="true">
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
                  <action android:name="android.intent.action.VIEW" />
                  <category android:name="android.intent.category.BROWSABLE" />
                  <category android:name="android.intent.category.DEFAULT" />
-@@ -380,7 +380,7 @@
+@@ -384,7 +384,7 @@
              android:hardwareAccelerated="true"
              android:windowSoftInputMode="adjustPan"
              android:exported="true">
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                  <action android:name="org.telegram.passport.AUTHORIZE"/>
                  <category android:name="android.intent.category.DEFAULT"/>
              </intent-filter>
-@@ -391,7 +391,7 @@
+@@ -395,7 +395,7 @@
              android:hardwareAccelerated="true"
              android:windowSoftInputMode="adjustPan"
              android:exported="true">
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
                  <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
              </intent-filter>
          </activity>
-@@ -401,7 +401,7 @@
+@@ -405,7 +405,7 @@
              android:hardwareAccelerated="true"
              android:windowSoftInputMode="adjustPan"
              android:exported="true">
@@ -554,7 +554,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4842,7 +4842,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4865,7 +4865,7 @@ public class NotificationsController extends BaseController implements Notificat
                      .setGroupSummary(true)
                      .setShowWhen(true)
                      .setWhen(((long) lastMessageObject.messageOwner.date) * 1000)
@@ -563,7 +563,7 @@ index 0000000..0000000 100644
  
              long[] vibrationPattern = null;
              Uri sound = null;
-@@ -5846,7 +5846,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5870,7 +5870,7 @@ public class NotificationsController extends BaseController implements Notificat
                      .setContentText(text.toString())
                      .setAutoCancel(true)
                      .setNumber(dialogKey.story ? storyPushMessages.size() : messageObjects.size())

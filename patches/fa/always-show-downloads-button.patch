@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Burhanverse <contact@burhanverse.eu.org>
-Date: Sun, 27 Sep 2026 10:52:37 +0530
+Date: Sat, 28 Nov 2026 13:32:56 +0530
 Subject: Always show downloads button in action bar
 
 ---
@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -7655,7 +7655,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7674,7 +7674,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void showSearch(boolean show, boolean startFromDownloads, boolean animated) {
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
      }
  
      private void showSearch(boolean show, boolean startFromDownloads, boolean animated, boolean forceNotOnlyDialogs) {
-@@ -10580,7 +10580,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10624,7 +10624,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  break;
              }
          }
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
 +        if (downloadProgressIcon != null) {
 +            downloadProgressIcon.update(showDownloads, getDownloadController().hasUnviewedDownloads());
 +        }
-+        if (xie.fa.gram.InuConfig.ALWAYS_SHOW_DOWNLOADS_BUTTON.getValue() || (getDownloadController().hasUnviewedDownloads() || showDownloads || (downloadsItem.getVisibility() == View.VISIBLE && downloadsItem.getAlpha() == 1 && !force))) {
++        if (desu.inugram.InuConfig.ALWAYS_SHOW_DOWNLOADS_BUTTON.getValue() || (getDownloadController().hasUnviewedDownloads() || showDownloads || (downloadsItem.getVisibility() == View.VISIBLE && downloadsItem.getAlpha() == 1 && !force))) {
              downloadsItemVisible = true;
          } else {
              downloadsItemVisible = false;
@@ -74,8 +74,8 @@ index 0000000..0000000 100644
 +        }
      }
  
-     public void updateColors() {
-@@ -124,6 +153,7 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
+     @Override
+@@ -135,6 +164,7 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
                  downloadCompleteDrawable.setCurrentFrame(0, false);
                  downloadCompleteDrawable.start();
                  showCompletedIcon = true;
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
              }
          }
          canvas.restore();
-@@ -170,15 +200,27 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
+@@ -181,15 +211,27 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
                  currentListeners.add(progressObserver);
              }
          }
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -192,7 +234,7 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
+@@ -203,7 +245,7 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
              downloaded += currentListeners.get(i).downloaded;
          }
          if (total == 0) {

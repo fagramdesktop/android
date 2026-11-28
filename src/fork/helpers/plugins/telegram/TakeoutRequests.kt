@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
 import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.OutputSerializedData
@@ -7,7 +7,7 @@ import org.telegram.tgnet.TLRPC
 
 /**
  * Stock android never exports, so `TLRPC.java` has no class for these and the generated tables cannot
- * name them. Kept out of [xie.fa.gram.helpers.plugins.tl.TlReflect]: plugins reach takeout only through
+ * name them. Kept out of [desu.inugram.helpers.plugins.tl.TlReflect]: plugins reach takeout only through
  * `account.initTakeoutSession()`.
  * Layer 230's ids and layouts, unchanged since layer 100. Flags are computed in serializeToStream since
  * `tl_tables.txt` only covers stock classes.

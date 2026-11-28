@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -19,16 +19,16 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.plugins.BootGuard
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginDevServer
-import xie.fa.gram.helpers.plugins.PluginImportHelper
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.ui.PluginManifestIcons
-import xie.fa.gram.helpers.plugins.ui.PluginUi
-import xie.fa.gram.helpers.theme.M3SectionsHelper
+import desu.inugram.InuConfig
+import desu.inugram.helpers.plugins.BootGuard
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginDevServer
+import desu.inugram.helpers.plugins.PluginImportHelper
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.ui.PluginManifestIcons
+import desu.inugram.helpers.plugins.ui.PluginUi
+import desu.inugram.helpers.theme.M3SectionsHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -82,7 +82,7 @@ class PluginsActivity : SettingsPageActivity() {
         listView.setReorderLongPressEnabled(false)
         listView.listenReorder { id, items -> if (id == reorderSectionId) applyReorder(items) }
 
-        val otherItem = actionBar.createMenu().addItem(0, R.drawable.ic_ab_other)
+        val otherItem = simpleActionBar.createMenu().addItem(0, R.drawable.ic_ab_other)
         otherItem.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
         compactItem = otherItem.addSubItem(MENU_COMPACT, 0, null)
         updateCompactItem()
@@ -95,7 +95,7 @@ class PluginsActivity : SettingsPageActivity() {
             setColors(red, red)
             visibility = if (PluginManager.plugins().isEmpty()) View.GONE else View.VISIBLE
         }
-        actionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
+        simpleActionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
             override fun onItemClick(id: Int) {
                 when (id) {
                     -1 -> finishFragment()

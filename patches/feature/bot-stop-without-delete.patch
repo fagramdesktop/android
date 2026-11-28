@@ -11,14 +11,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6260,6 +6260,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6401,6 +6401,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          } else {
 +            if (fromActions && !userBlocked) {
-+                xie.fa.gram.helpers.profile.ProfileHelper.showStopBotAlert(this, user);
++                desu.inugram.helpers.profile.ProfileHelper.showStopBotAlert(this, user);
 +                return;
 +            }
              if (!userBlocked || fromActions) {
-                 AlertsCreator.createClearOrDeleteDialogAlert(ProfileActivity.this, false, currentChat, user, currentEncryptedChat != null, true, false, true, (param) -> xie.fa.gram.helpers.security.BiometricHelper.gate(getParentActivity(), xie.fa.gram.InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.getValue(), () -> {
+                 AlertsCreator.createClearOrDeleteDialogAlert(ProfileActivity.this, false, currentChat, user, currentEncryptedChat != null, true, false, true, (param) -> desu.inugram.helpers.security.BiometricHelper.gate(getParentActivity(), desu.inugram.InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.getValue(), () -> {
                      if (getParentLayout() != null) {

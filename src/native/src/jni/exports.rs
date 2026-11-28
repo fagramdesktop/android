@@ -1,8 +1,8 @@
-use jni::objects::{JByteArray, JClass, JObject, JObjectArray, JString, JValue};
+use jni::objects::{JByteArray, JClass, JIntArray, JLongArray, JObject, JObjectArray, JString, JValue};
 use jni::refs::IntoAuto;
 use jni::signature::{MethodSignature, RuntimeMethodSignature};
 use jni::strings::JNIString;
-use jni::sys::{jboolean, jint, jlong, jobject, jstring};
+use jni::sys::{jboolean, jint, jintArray, jlong, jobject, jstring};
 use jni::{Env, EnvUnowned};
 use rquickjs::context::EvalOptions;
 use rquickjs::{Coerced, Context, Ctx, Persistent, Result as JsResult, Runtime, Value};
@@ -18,8 +18,8 @@ use super::env::{
 use super::eval::{evaluate_inspected, EvalReply};
 use super::log::{install_console, make_log, Inspect};
 use super::{
-  engine_jvm_refs, enter_engine, insert_engine, remove_engine, stop_engine_callbacks, try_enter_engine, CallerEntry,
-  Engine, EntryError, CALLER_LEASE_WAIT,
+  engine_jvm_refs, engine_message_filters, engine_send_patterns, engine_text_entities, enter_engine, insert_engine, remove_engine,
+  stop_engine_callbacks, try_enter_engine, CallerEntry, Engine, EntryError, CALLER_LEASE_WAIT,
 };
 use crate::api::canvas::{install_canvas, CanvasHost};
 use crate::api::error::{describe_js_error, install_plugin_error, install_rejection_tracker};
@@ -35,8 +35,10 @@ use crate::api::platform::notifications::{install_notifications, NotificationHos
 use crate::api::platform::open_url::install_open_url;
 use crate::api::platform::xposed;
 use crate::api::telegram::account::{install_account, AccountHost};
+use crate::api::telegram::filters::{install_filters, FilterHost, Probe, FILTER_DEADLINE_MS, MATCHED_HIDE};
 use crate::api::telegram::reads::{install_reads, ReadsHost};
 use crate::api::telegram::rpc::RpcHost;
+use crate::api::telegram::text_entities::{install_text_entities, TextEntityHost};
 use crate::api::telegram::writes::{install_writes, WritesDeps, WritesHost};
 use crate::api::timers::{install_timers, TimerHost};
 use crate::api::tl::message::install_message;
@@ -46,6 +48,7 @@ use crate::api::translation::{install_translation, TranslationHost};
 use crate::api::ui::actions::{install_actions, ActionHost};
 use crate::api::ui::dialogs::install_dialogs;
 use crate::api::ui::files::{install_files, FilesHost};
+use crate::api::ui::dialog_entries::{install_dialog_entries, DialogEntryHost};
 use crate::api::ui::history::{install_history, HistoryHost};
 use crate::api::ui::icons::{install_icons, IconHost};
 use crate::api::ui::pages::{install_ui, UiHost};
@@ -60,7 +63,7 @@ use crate::sandbox::limits::{
 use crate::sandbox::registry::Lifecycle;
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCreate(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeCreate(
   mut env: EnvUnowned,
   _this: JObject,
   listener: JObject,
@@ -192,6 +195,10 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCreate(
       let history = install_part(&ctx, "inu.ui.openChatHistory", log.as_ref(), |ctx, globals| {
         install_history(&ctx, history_host, jvm.clone(), lifecycle.clone(), log.clone(), &globals)
       })?;
+      let dialog_entry_host: Rc<dyn DialogEntryHost> = bridge.clone();
+      let dialog_entries = install_part(&ctx, "inu.ui.addDialogEntry", log.as_ref(), |ctx, globals| {
+        install_dialog_entries(&ctx, dialog_entry_host, ui.clone(), jvm.clone(), lifecycle.clone(), log.clone(), &globals)
+      })?;
       let notification_host: Rc<dyn NotificationHost> = bridge.clone();
       let notifications =
         install_part(&ctx, "inu.android.addNotificationCenterDelegate", log.as_ref(), |ctx, globals| {
@@ -297,6 +304,30 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCreate(
       let translation = install_part(&ctx, "inu.registerTranslationProvider", log.as_ref(), |ctx, globals| {
         install_translation(&ctx, translation_host, lifecycle.clone(), log.clone(), &globals)
       })?;
+      let filter_host: Rc<dyn FilterHost> = bridge.clone();
+      let filters = install_part(&ctx, "inu.filterMessages", log.as_ref(), |ctx, globals| {
+        install_filters(
+          &ctx,
+          filter_host,
+          grants.clone(),
+          lifecycle.clone(),
+          Some(account.clone()),
+          log.clone(),
+          &globals,
+        )
+      })?;
+      let text_entity_host: Rc<dyn TextEntityHost> = bridge.clone();
+      let text_entities = install_part(&ctx, "inu.registerTextEntity", log.as_ref(), |ctx, globals| {
+        install_text_entities(
+          &ctx,
+          text_entity_host,
+          lifecycle.clone(),
+          Some(account.clone()),
+          Some(ui.clone()),
+          log.clone(),
+          &globals,
+        )
+      })?;
       // last onto the account prototype, since this installs before the reads and writes that build it
       install_part(&ctx, "Account.suppressNotifications", log.as_ref(), |ctx, _| {
         notifications.install_account_suppress(&ctx, &account)
@@ -314,8 +345,11 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCreate(
         ui,
         screens,
         history,
+        dialog_entries,
         actions,
         translation,
+        filters,
+        text_entities,
         account,
         reads,
         writes,
@@ -379,7 +413,7 @@ fn with_engine<T>(ptr: jlong, fallback: T, f: impl FnOnce(&Engine) -> T) -> T {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedBefore<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeXposedBefore<'local>(
   mut env: EnvUnowned<'local>,
   this: JObject<'local>,
   ptr: jlong,
@@ -480,7 +514,7 @@ fn answer_after(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedAfter<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeXposedAfter<'local>(
   mut env: EnvUnowned<'local>,
   this: JObject<'local>,
   ptr: jlong,
@@ -501,7 +535,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedAfte
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedAfterOnly<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeXposedAfterOnly<'local>(
   mut env: EnvUnowned<'local>,
   this: JObject<'local>,
   ptr: jlong,
@@ -519,7 +553,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedAfte
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedBudgetMs(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeXposedBudgetMs(
   _env: EnvUnowned,
   _this: JObject,
 ) -> jlong {
@@ -527,7 +561,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedBudg
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedRelease(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeXposedRelease(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -541,7 +575,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeXposedRele
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeInit(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeInit(
   mut env: EnvUnowned,
   _this: JObject,
 ) -> jboolean {
@@ -549,7 +583,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeHasLoadedLsposed(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeHasLoadedLsposed(
   _env: EnvUnowned,
   _this: JObject,
 ) -> jboolean {
@@ -557,7 +591,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeHook<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeHook<'local>(
   mut env: EnvUnowned<'local>,
   _this: JObject<'local>,
   target: JObject<'local>,
@@ -568,7 +602,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeUnhook<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeUnhook<'local>(
   mut env: EnvUnowned<'local>,
   _this: JObject<'local>,
   target: JObject<'local>,
@@ -577,7 +611,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeIsHooked<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeIsHooked<'local>(
   mut env: EnvUnowned<'local>,
   _this: JObject<'local>,
   target: JObject<'local>,
@@ -586,7 +620,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeAllocateInstance<
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeAllocateInstance<
   'local,
 >(
   mut env: EnvUnowned<'local>,
@@ -600,7 +634,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginJvm_00024Native_nativeCallNonvirtual<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginJvm_00024Native_nativeCallNonvirtual<'local>(
   mut env: EnvUnowned<'local>,
   _this: JObject<'local>,
   method: JObject<'local>,
@@ -625,7 +659,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginJvm_00024
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00024Native_nativeDisableProfileSaver(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_platform_PluginXposed_00024Native_nativeDisableProfileSaver(
   mut env: EnvUnowned,
   _this: JObject,
 ) -> jboolean {
@@ -636,7 +670,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_platform_PluginXposed_00
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmCallback(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmCallback(
   mut env: EnvUnowned,
   this: JObject,
   ptr: jlong,
@@ -669,7 +703,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmCallbac
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmMethod(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmMethod(
   mut env: EnvUnowned,
   this: JObject,
   ptr: jlong,
@@ -703,7 +737,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmMethod(
 /// decodes from whichever thread holds a value, and may be doing so while the engine is leased to
 /// another. `kind` is the handle kind byte; the answer is the id, or 0 once the table has closed.
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmMint(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmMint(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -722,7 +756,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmMint(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmObjectAt(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmObjectAt(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -737,7 +771,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmObjectA
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmRelease(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmRelease(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -749,7 +783,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmRelease
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmClose(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeJvmClose(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -760,7 +794,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeJvmClose(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeStopCallbacks(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeStopCallbacks(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -769,7 +803,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeStopCallba
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativePumpJobs(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativePumpJobs(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -782,7 +816,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativePumpJobs(
 
 /// the one way a host answers a request it took: `api` names the table, see `QuickJs.SETTLE_*`
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeSettle(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeSettle(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -797,7 +831,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeSettle(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeSettleBytes(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeSettleBytes(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -814,7 +848,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeSettleByte
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeRunTimers(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeRunTimers(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -823,7 +857,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeRunTimers(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAppVisibilityChanged(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAppVisibilityChanged(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -841,7 +875,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAppVisibil
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiRender(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeUiRender(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -856,7 +890,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiRender(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiEvent(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeUiEvent(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -871,7 +905,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiEvent(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiMenuClick(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeUiMenuClick(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -882,7 +916,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiMenuClic
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiPageClosed(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeUiPageClosed(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -892,7 +926,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeUiPageClos
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryLoadMore(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryLoadMore(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -908,7 +942,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryLoadAround(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryLoadAround(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -923,7 +957,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryRead(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryRead(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -937,7 +971,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryButtonClick(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryButtonClick(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -947,7 +981,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryHeaderTap(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryHeaderTap(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -957,7 +991,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryMenu(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryMenu(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -968,7 +1002,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryMenuClick(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryMenuClick(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -980,7 +1014,19 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistoryClosed(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDialogEntryClick(
+  _env: EnvUnowned,
+  _this: JObject,
+  ptr: jlong,
+  token: jint,
+  tap_id: jlong,
+  secondary: jboolean,
+) {
+  with_engine(ptr, (), |engine| engine.dialog_entries.dispatch_click(&engine.ctx, token as u32, tap_id, secondary));
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeChatHistoryClosed(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -990,7 +1036,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeChatHistor
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeRenderActions(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeRenderActions(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1005,7 +1051,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeRenderActi
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonActionRender(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonActionRender(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1020,7 +1066,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonAct
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchAction(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchAction(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1036,7 +1082,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchAc
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchTranslation(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchTranslation(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1051,7 +1097,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchTr
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonTranslation(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonTranslation(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1062,7 +1108,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonTra
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchScreenChange(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchScreenChange(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1077,7 +1123,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchSc
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchNotification(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchNotification(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1096,7 +1142,22 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchNo
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeNotifyUnload(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchNotificationClick(
+  mut env: EnvUnowned,
+  _this: JObject,
+  ptr: jlong,
+  id: JString,
+  data_json: JString,
+) {
+  in_env(&mut env, (), |env| {
+    let id = jstring_to_string(env, &id);
+    let data_json = jstring_to_string(env, &data_json);
+    with_engine(ptr, (), |engine| engine.notifications.dispatch_click(&engine.ctx, &id, &data_json))
+  })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeNotifyUnload(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1110,7 +1171,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeNotifyUnlo
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativePollUnload(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativePollUnload(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1125,7 +1186,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativePollUnload
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeMemoryUsage(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeMemoryUsage(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1136,7 +1197,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeMemoryUsag
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAccountsChanged(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAccountsChanged(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1145,7 +1206,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAccountsCh
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchRpc(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchRpc(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1162,8 +1223,174 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchRp
   })
 }
 
+/// Without the engine lease: the app asks about every message it builds, on whichever thread builds it.
+/// Each of `ptrs` in turn answers `[count, ...MessageFilters::matches]`, a closed engine `[0]`; none
+/// after a static hide
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchSend(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeMatchMessageFilters<'local>(
+  mut env: EnvUnowned<'local>,
+  _class: JClass<'local>,
+  ptrs: JLongArray<'local>,
+  text: JString<'local>,
+  entities_json: JString<'local>,
+  buttons: JString<'local>,
+  sender: jlong,
+  peer: jlong,
+  peer_type: jint,
+  media: JString<'local>,
+  forward: jboolean,
+) -> jintArray {
+  in_env(&mut env, std::ptr::null_mut(), |env| {
+    let mut handles = vec![0; ptrs.len(env).unwrap_or_default()];
+    if ptrs.get_region(env, 0, &mut handles).is_err() {
+      return std::ptr::null_mut();
+    }
+    let (text, entities_json) = (jstring_to_string(env, &text), jstring_to_string(env, &entities_json));
+    let (buttons, media) = (jstring_to_string(env, &buttons), jstring_to_string(env, &media));
+    let probe = Probe {
+      text: &text,
+      entities_json: &entities_json,
+      buttons: &buttons,
+      sender,
+      peer,
+      peer_type,
+      media: &media,
+      forward,
+    };
+    let mut html = None;
+    let mut matched = Vec::new();
+    for handle in handles {
+      let Some(filters) = engine_message_filters(handle) else {
+        matched.push(0);
+        continue;
+      };
+      let found = filters.matches(&probe, &mut html);
+      matched.push(found.len() as i32);
+      matched.extend_from_slice(&found);
+      if found[0] == MATCHED_HIDE {
+        break;
+      }
+    }
+    let Ok(array) = env.new_int_array(matched.len()) else {
+      return std::ptr::null_mut();
+    };
+    match array.set_region(env, 0, &matched) {
+      Ok(()) => array.into_raw(),
+      Err(_) => std::ptr::null_mut(),
+    }
+  })
+}
+
+/// Without the engine lease, like [Java_desu_inugram_helpers_plugins_QuickJs_nativeMatchMessageFilters]:
+/// the matches of all `ptrs` in order, each with its `engine` index, null without any. `shown` is the
+/// text on screen, the rest is the probe for the entities' filters, with a null `text` for `shown`
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeMatchTextEntities<'local>(
+  mut env: EnvUnowned<'local>,
+  _class: JClass<'local>,
+  ptrs: JLongArray<'local>,
+  shown: JString<'local>,
+  text: JString<'local>,
+  entities_json: JString<'local>,
+  buttons: JString<'local>,
+  sender: jlong,
+  peer: jlong,
+  peer_type: jint,
+  media: JString<'local>,
+  forward: jboolean,
+) -> jstring {
+  in_env(&mut env, std::ptr::null_mut(), |env| {
+    let mut handles = vec![0; ptrs.len(env).unwrap_or_default()];
+    if ptrs.get_region(env, 0, &mut handles).is_err() {
+      return std::ptr::null_mut();
+    }
+    let shown = jstring_to_string(env, &shown);
+    let text = (!text.is_null()).then(|| jstring_to_string(env, &text));
+    let (entities_json, buttons, media) = (
+      jstring_to_string(env, &entities_json),
+      jstring_to_string(env, &buttons),
+      jstring_to_string(env, &media),
+    );
+    let probe = Probe {
+      text: text.as_deref().unwrap_or(&shown),
+      entities_json: &entities_json,
+      buttons: &buttons,
+      sender,
+      peer,
+      peer_type,
+      media: &media,
+      forward,
+    };
+    let mut html = None;
+    let mut matched = Vec::new();
+    for (index, handle) in handles.into_iter().enumerate() {
+      let Some(entities) = engine_text_entities(handle) else {
+        continue;
+      };
+      matched.extend(entities.matches(&shown, &probe, &mut html).into_iter().map(|mut entry| {
+        entry["engine"] = index.into();
+        entry
+      }));
+    }
+    if matched.is_empty() {
+      return std::ptr::null_mut();
+    }
+    new_jstring_raw(env, serde_json::Value::Array(matched).to_string())
+  })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchTextEntity(
+  mut env: EnvUnowned,
+  _this: JObject,
+  ptr: jlong,
+  token: jint,
+  secondary: jboolean,
+  tap_id: jlong,
+  tap_json: JString,
+) {
+  with_engine_env(&mut env, ptr, (), |env, engine| {
+    let tap_json = jstring_to_string(env, &tap_json);
+    engine.text_entities.dispatch(&engine.ctx, token as u32, secondary, tap_id, &tap_json);
+  })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonTextEntityTap(
+  _env: EnvUnowned,
+  _this: JObject,
+  ptr: jlong,
+  tap_id: jlong,
+  timed_out: jboolean,
+) {
+  with_engine(ptr, (), |engine| engine.text_entities.abandon(&engine.ctx, tap_id, timed_out));
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeFilterMessage<'local>(
+  mut env: EnvUnowned<'local>,
+  _this: JObject<'local>,
+  ptr: jlong,
+  callback_ids: JIntArray<'local>,
+  account_id: jint,
+  message_json: JString<'local>,
+) -> jstring {
+  with_engine_env(&mut env, ptr, std::ptr::null_mut(), |env, engine| {
+    let mut ids = vec![0; callback_ids.len(env).unwrap_or_default()];
+    if callback_ids.get_region(env, 0, &mut ids).is_err() {
+      return std::ptr::null_mut();
+    }
+    let message_json = jstring_to_string(env, &message_json);
+    let verdict = {
+      let _deadline = arm(FILTER_DEADLINE_MS);
+      engine.filters.dispatch(&engine.ctx, &ids, account_id, &message_json)
+    };
+    new_jstring_raw(env, verdict)
+  })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchSend(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1178,8 +1405,26 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchSe
   })
 }
 
+/// Without the engine lease: whether the text pattern of interceptor `callback_id` matches `text`. A
+/// closed engine or a disposed interceptor matches nothing
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonSendDispatch(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeMatchSendText(
+  mut env: EnvUnowned,
+  _this: JObject,
+  ptr: jlong,
+  callback_id: jint,
+  text: JString,
+) -> jboolean {
+  in_env(&mut env, false, |env| {
+    let Some(patterns) = engine_send_patterns(ptr) else {
+      return false;
+    };
+    patterns.matches(callback_id as u32, &jstring_to_string(env, &text))
+  })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonSendDispatch(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1193,7 +1438,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonSen
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCompleteNext(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeCompleteNext(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1207,7 +1452,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeCompleteNe
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonDispatch(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonDispatch(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1221,7 +1466,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonDis
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeWriteProgress(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeWriteProgress(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1233,7 +1478,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeWriteProgr
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchUpdate(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchUpdate(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1249,7 +1494,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchUp
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchUpdateIntercept(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDispatchUpdateIntercept(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1274,7 +1519,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDispatchUp
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonUpdateDispatch(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeAbandonUpdateDispatch(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1288,7 +1533,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeAbandonUpd
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeInstallInfo<'local>(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeInstallInfo<'local>(
   mut env: EnvUnowned<'local>,
   _this: JObject<'local>,
   ptr: jlong,
@@ -1296,7 +1541,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeInstallInf
   app_build: JString<'local>,
   api_version: jint,
   layer: jint,
-  language: JString<'local>,
+  languages: JObjectArray<'local, JString<'local>>,
   header_keys: JObjectArray<'local, JString<'local>>,
   header_values: JObjectArray<'local, JString<'local>>,
 ) {
@@ -1306,7 +1551,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeInstallInf
       app_build: jstring_to_string(env, &app_build),
       api_version,
       layer,
-      language: jstring_to_string(env, &language),
+      languages: read_string_array(env, &languages),
       header: read_header(env, &header_keys, &header_values),
     });
     let _ = enter_js(&engine.ctx, |ctx| {
@@ -1317,7 +1562,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeInstallInf
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeEvaluate(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeEvaluate(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1358,7 +1603,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeEvaluate(
 
 /// [callback] is a `QuickJs.EvalCallback`, answered exactly once, possibly while the engine closes
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeEvaluateInspected(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeEvaluateInspected(
   mut env: EnvUnowned,
   _this: JObject,
   ptr: jlong,
@@ -1394,7 +1639,7 @@ pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeEvaluateIn
 }
 
 #[no_mangle]
-pub extern "system" fn Java_xie_fa_gram_helpers_plugins_QuickJs_nativeDestroy(
+pub extern "system" fn Java_desu_inugram_helpers_plugins_QuickJs_nativeDestroy(
   _env: EnvUnowned,
   _this: JObject,
   ptr: jlong,

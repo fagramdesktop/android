@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -8,28 +8,32 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.ui.ActionSurface
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
-import xie.fa.gram.ui.settings.PluginsActivity
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.ui.ActionSurface
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginIcons
+import desu.inugram.ui.settings.PluginsActivity
 // #endif
-import xie.fa.gram.helpers.dialogs.DrawerHelper.setupMainFragment
-import xie.fa.gram.helpers.update.UpdateHelper
-import xie.fa.gram.ui.drawer.DrawerAddCell
-import xie.fa.gram.ui.drawer.DrawerLayoutAdapter
-import xie.fa.gram.ui.drawer.DrawerProfileCell
-import xie.fa.gram.ui.drawer.DrawerProxyCell
-import xie.fa.gram.ui.drawer.DrawerSwipeController
-import xie.fa.gram.ui.drawer.DrawerUserCell
-import xie.fa.gram.ui.drawer.SideMenultItemAnimator
+import desu.inugram.helpers.dialogs.DrawerHelper.setupMainFragment
+import desu.inugram.helpers.update.UpdateHelper
+import desu.inugram.ui.drawer.DrawerAddCell
+import desu.inugram.ui.drawer.DrawerLayoutAdapter
+import desu.inugram.ui.drawer.DrawerProfileCell
+import desu.inugram.ui.drawer.DrawerThemeButton
+import org.telegram.ui.Components.chat.layouts.ChatActivityFadeView
+import desu.inugram.ui.drawer.DrawerUserCell
+import desu.inugram.ui.drawer.DrawerProxyCell
+import desu.inugram.ui.drawer.DrawerSwipeController
+import desu.inugram.ui.drawer.SideMenultItemAnimator
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.BuildVars
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLoader
@@ -48,7 +52,9 @@ import org.telegram.ui.ActionBar.DrawerLayoutContainer
 import org.telegram.ui.ActionBar.INavigationLayout
 import org.telegram.ui.ActionBar.MenuDrawable
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ActionIntroActivity
 import org.telegram.ui.CallLogActivity
+import org.telegram.ui.ChannelCreateActivity
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.ItemOptions
@@ -75,11 +81,12 @@ object DrawerHelper {
     private var adapter: DrawerLayoutAdapter? = null
     private var sideMenu: RecyclerListView? = null
     private var sideMenuContainer: FrameLayout? = null
+    private var themeButton: DrawerThemeButton? = null
+    private var bottomFadeView: ChatActivityFadeView? = null
     private var themeObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var proxyObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var updateLayout: IUpdateLayout? = null
     private var updateObserver: NotificationCenter.NotificationCenterDelegate? = null
-    private var updateObserverAccount: Int = -1
     private var menuDrawableRef: MenuDrawable? = null
     private var statusPopup: SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow? = null
 
@@ -104,7 +111,6 @@ object DrawerHelper {
             setup(dlc.context, dlc, layout)
         } else {
             notifyDataChanged()
-            rebindPerAccountObservers()
             refreshUpdateState()
         }
     }
@@ -118,6 +124,8 @@ object DrawerHelper {
         adapter = null
         sideMenu = null
         sideMenuContainer = null
+        themeButton = null
+        bottomFadeView = null
         updateLayout = null
         menuDrawableRef = null
     }
@@ -152,6 +160,11 @@ object DrawerHelper {
                 return super.findChildViewUnder(x, y)
             }
         }
+        sm.setItemSelectorColorProvider { position ->
+            if (position == RecyclerView.NO_POSITION) return@setItemSelectorColorProvider null
+            val type = sm.adapter?.getItemViewType(position)
+            if (type == DrawerLayoutAdapter.TYPE_ACCOUNT || type == DrawerLayoutAdapter.TYPE_ADD_ACCOUNT) 0 else null
+        }
         sm.layoutManager = LinearLayoutManager(context)
         val itemAnimator = SideMenultItemAnimator(sm)
         val newAdapter = DrawerLayoutAdapter(context, itemAnimator, drawerLayoutContainer, ::applyProxyEnabled)
@@ -161,6 +174,8 @@ object DrawerHelper {
         sm.adapter = newAdapter
         sm.setVerticalScrollBarEnabled(false)
         sm.clipToPadding = false
+        sm.setPadding(dp(12f), 0, dp(12f), 0)
+        sm.setSelectorRadius(dp(24f))
         applySideMenuColors(sm)
 
         sm.setOnItemClickListener { view, position ->
@@ -188,6 +203,22 @@ object DrawerHelper {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         )
+        val fade = ChatActivityFadeView(context)
+        fade.setupColorKey(Theme.key_chats_menuBackground)
+        fade.setFadeHeightBottom(dp(24f))
+        bottomFadeView = fade
+        container.addView(fade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM))
+        val button = DrawerThemeButton(context, drawerLayoutContainer)
+        themeButton = button
+        container.addView(
+            button,
+            FrameLayout.LayoutParams(dp(DrawerThemeButton.SIZE_DP.toFloat()), dp(DrawerThemeButton.SIZE_DP.toFloat()), Gravity.LEFT or Gravity.BOTTOM),
+        )
+        applySideMenuBottomPadding(sm)
+        container.setOnApplyWindowInsetsListener { _, insets ->
+            applySideMenuBottomPadding(sm)
+            insets
+        }
 
         val width = minOf(
             dp(320f),
@@ -309,26 +340,14 @@ object DrawerHelper {
             val global = NotificationCenter.getGlobalInstance()
             global.addObserver(obs, NotificationCenter.appUpdateAvailable)
             global.addObserver(obs, NotificationCenter.appUpdateLoading)
+            for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+                val nc = NotificationCenter.getInstance(account)
+                nc.addObserver(obs, NotificationCenter.fileLoadProgressChanged)
+                nc.addObserver(obs, NotificationCenter.fileLoaded)
+                nc.addObserver(obs, NotificationCenter.fileLoadFailed)
+            }
         }
-        rebindPerAccountObservers()
         refreshMenuButton(false)
-    }
-
-    private fun rebindPerAccountObservers() {
-        val obs = updateObserver ?: return
-        val newAccount = UserConfig.selectedAccount
-        if (updateObserverAccount == newAccount) return
-        if (updateObserverAccount != -1) {
-            val prev = NotificationCenter.getInstance(updateObserverAccount)
-            prev.removeObserver(obs, NotificationCenter.fileLoadProgressChanged)
-            prev.removeObserver(obs, NotificationCenter.fileLoaded)
-            prev.removeObserver(obs, NotificationCenter.fileLoadFailed)
-        }
-        updateObserverAccount = newAccount
-        val acct = NotificationCenter.getInstance(newAccount)
-        acct.addObserver(obs, NotificationCenter.fileLoadProgressChanged)
-        acct.addObserver(obs, NotificationCenter.fileLoaded)
-        acct.addObserver(obs, NotificationCenter.fileLoadFailed)
     }
 
     /**
@@ -348,7 +367,7 @@ object DrawerHelper {
         if (SharedConfig.isAppUpdateAvailable()) {
             val doc = SharedConfig.pendingAppUpdate.document
             val fileName = FileLoader.getAttachFileName(doc)
-            if (UpdateHelper.isPendingStart || FileLoader.getInstance(UserConfig.selectedAccount).isLoadingFile(fileName)) {
+            if (UpdateHelper.isPendingStart || FileLoader.getInstance(UpdateHelper.downloadAccount).isLoadingFile(fileName)) {
                 type = MenuDrawable.TYPE_UDPATE_DOWNLOADING
                 downloadProgress = ImageLoader.getInstance().getFileProgress(fileName) ?: 0f
             } else {
@@ -368,17 +387,32 @@ object DrawerHelper {
     }
 
     private fun applySideMenuBottomPadding(sm: RecyclerListView) {
-        val extra = if (SharedConfig.isAppUpdateAvailable()) {
-            dp(44f) + AndroidUtilities.navigationBarHeight
-        } else 0
-        sm.setPadding(sm.paddingLeft, sm.paddingTop, sm.paddingRight, extra)
+        val bottomInset = AndroidUtilities.navigationBarHeight + if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
+        val buttonMargin = dp(THEME_BUTTON_MARGIN_DP)
+        themeButton?.let { button ->
+            val lp = button.layoutParams as FrameLayout.LayoutParams
+            lp.leftMargin = buttonMargin
+            lp.bottomMargin = bottomInset + buttonMargin
+            button.layoutParams = lp
+        }
+        val reserved = bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
+        bottomFadeView?.setFadeZoneBottom(reserved)
+        sm.setPadding(sm.paddingLeft, sm.paddingTop, sm.paddingRight, reserved)
     }
+
+    /** Tint for drawer surfaces that sit on the menu background (current account, theme button). */
+    @JvmStatic
+    fun getTonalColor(): Int = ColorUtils.blendARGB(
+        Theme.getColor(Theme.key_chats_menuBackground),
+        Theme.getColor(Theme.key_chats_menuItemText),
+        0.08f,
+    )
 
     private fun applySideMenuColors(sm: RecyclerListView) {
         val bg = Theme.getColor(Theme.key_chats_menuBackground)
         sm.setBackgroundColor(bg)
         sm.setGlowColor(bg)
-        sm.setListSelectorColor(Theme.getColor(Theme.key_listSelector))
+        sm.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector))
     }
 
     private fun installThemeObserver() {
@@ -422,9 +456,10 @@ object DrawerHelper {
         sideMenuContainer?.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground))
         sideMenu?.let { applySideMenuColors(it) }
         adapter?.notifyDataSetChanged()
-        // Static sunDrawable persists across theme changes; notifyDataSetChanged
-        // rebinds the cell but never re-syncs the day/night frame.
-        adapter?.profileCell?.updateSunDrawable(Theme.isCurrentThemeDark())
+        // Static sunDrawable persists across theme changes; re-sync the day/night frame.
+        themeButton?.updateSunDrawable(Theme.isCurrentThemeDark())
+        themeButton?.updateColors()
+        bottomFadeView?.updateColors()
     }
 
     fun dismissStatusPopup() {
@@ -608,8 +643,19 @@ object DrawerHelper {
                 }
             }
 
+            ITEM_NEW_CHANNEL -> {
+                // mirrors the "New Channel" row in ContactsActivity
+                if (MessagesController.getInstance(account).isFrozen) {
+                    AccountFrozenAlert.show(account)
+                } else {
+                    val preferences = MessagesController.getGlobalMainSettings()
+                    nav.presentFragment(ChannelCreateActivity(Bundle().apply { putInt("step", 0) }))
+                    close()
+                }
+            }
+
             ITEM_NEW_MESSAGE -> {
-                // swapped in for New Group when a compose draft is pending
+                // swapped in for New Group when the FAB has no New Message action
                 val top = nav.lastFragment
                 val dialogs = if (top is MainTabsActivity) top.currentVisibleFragment else top
                 (dialogs as? DialogsActivity)?.openWriteContacts()
@@ -672,7 +718,7 @@ object DrawerHelper {
         drawerLayoutContainer.inu_drawer?.closeDrawer(false)
     }
 
-    // Stock DrawerLayoutAdapter item IDs — these are stable identifiers from the stock drawer.
+    private const val THEME_BUTTON_MARGIN_DP = 16f
     private const val ITEM_MY_PROFILE = 16
     private const val ITEM_NEW_GROUP = 2
     private const val ITEM_NEW_MESSAGE = 17
@@ -683,6 +729,7 @@ object DrawerHelper {
     private const val ITEM_PROXY = DrawerLayoutAdapter.ITEM_PROXY
     private const val ITEM_ARCHIVE = DrawerLayoutAdapter.ITEM_ARCHIVE
     private const val ITEM_PLUGINS = DrawerLayoutAdapter.ITEM_PLUGINS
+    private const val ITEM_NEW_CHANNEL = DrawerLayoutAdapter.ITEM_NEW_CHANNEL
 
     @JvmStatic
     fun notifyDataChanged() {

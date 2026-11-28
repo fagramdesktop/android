@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.theme
+package desu.inugram.helpers.theme
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -18,7 +18,7 @@ import android.view.animation.Interpolator
 import android.view.animation.PathInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import androidx.annotation.RequiresApi
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities.dpf2
 import org.telegram.ui.ActionBar.ActionBarLayout
 import org.telegram.ui.ActionBar.BaseFragment
@@ -34,6 +34,8 @@ object Material3BackMotion {
     const val ENTER_OFFSET_DP = 96f // entering screen starts this far off the left edge; closing slides this far off on commit
     const val SCRIM_ALPHA_BYTE = 77 // ~0.3 * 255 (AOSP uses 0.2 light / 0.8 dark; fixed 0.3 reads better in-app)
     const val SCRIM_FADE = 0.5f // scrim lifts by this much of commit progress (AOSP fades it over the full duration, which lingers past the motion)
+
+    val GESTURE: Interpolator = PathInterpolator(0.1f, 0.1f, 0f, 1f)
 
     // AOSP fast_out_extra_slow_in (M3 "emphasized")
     val EMPHASIZED: Interpolator = PathInterpolator(

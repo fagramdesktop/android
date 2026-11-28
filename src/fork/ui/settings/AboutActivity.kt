@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
 import android.graphics.Canvas
@@ -15,12 +15,12 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.CrashReporter
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.LogsHelper
-import xie.fa.gram.helpers.SystemInfo
-import xie.fa.gram.helpers.update.UpdateHelper
+import desu.inugram.InuConfig
+import desu.inugram.helpers.CrashReporter
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LogsHelper
+import desu.inugram.helpers.SystemInfo
+import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
@@ -51,7 +51,6 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
 
     private var updateLayout: IUpdateLayout? = null
     private var updateWrapper: UpdateLayoutWrapper? = null
-    private var bottomInset: Int = 0
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(getOrCreateLogoHeader()))
@@ -128,22 +127,17 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
         val ul = ApplicationLoader.applicationLoaderInstance?.takeUpdateLayout(parentActivity, wrapper)
         updateLayout = ul
         ul?.updateAppUpdateViews(UserConfig.selectedAccount, false)
-        applyListPadding()
+        updateListPadding()
 
         return root
     }
 
     override fun onInsets(left: Int, top: Int, right: Int, bottom: Int) {
-        bottomInset = bottom
         updateWrapper?.setPadding(0, 0, 0, bottom)
-        applyListPadding()
+        super.onInsets(left, top, right, bottom)
     }
 
-    private fun applyListPadding() {
-        val lv = listView ?: return
-        val barHeight = if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
-        lv.setPadding(lv.paddingLeft, lv.paddingTop, lv.paddingRight, bottomInset + barHeight)
-    }
+    override fun getListExtraBottomPadding(): Int = if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
 
     private var isChecking = false
     private fun lastCheckLabel(): String {
@@ -219,15 +213,126 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
         }
     }
 
+    private fun updateInfoLabel(): CharSequence {
+        if (BuildConfig.INU_BUILD_TYPE == "debug") return lastCheckLabel()
+        val build = LocaleController.getString(
+            if (BuildConfig.INU_PLUGINLESS) R.string.InuUpdateBuildPluginlessInfo
+            else R.string.InuUpdateBuildFullInfo
+        )
+        return android.text.TextUtils.concat(
+            AndroidUtilities.replaceArrows(
+                AndroidUtilities.replaceSingleTag(build) { confirmVariantSwitch() },
+                true,
+            ),
+            "\n",
+            lastCheckLabel(),
+        )
+    }
+
+    private var variantSwitch: UpdateHelper.VariantSwitch? = null
+    private var isPreparingVariantSwitch = false
+    private var variantSwitchDownloadDialog: AlertDialog? = null
+
+    private fun confirmVariantSwitch() {
+        val ctx = context ?: return
+        AlertDialog.Builder(ctx)
+            .setTitle(
+                LocaleController.getString(
+                    if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchConfirmFull
+                    else R.string.InuSwitchConfirmPluginless
+                )
+            )
+            .setPositiveButton(LocaleController.getString(R.string.OK)) { _, _ -> prepareVariantSwitch() }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show()
+    }
+
+    private fun prepareVariantSwitch() {
+        val ctx = context ?: return
+        isPreparingVariantSwitch = true
+        variantSwitchDownloadDialog = AlertDialog(ctx, AlertDialog.ALERT_TYPE_LOADING).apply {
+            setMessage(LocaleController.getString(R.string.InuSwitchPreparing))
+            setCanceledOnTouchOutside(false)
+            setCancelable(true)
+            setOnCancelListener {
+                isPreparingVariantSwitch = false
+                variantSwitch?.let {
+                    UpdateHelper.cancelVariantSwitchDownload(UserConfig.selectedAccount, it)
+                }
+                variantSwitch = null
+                variantSwitchDownloadDialog = null
+            }
+            show()
+        }
+        UpdateHelper.prepareVariantSwitch { result ->
+            AndroidUtilities.runOnUIThread {
+                if (!isPreparingVariantSwitch) return@runOnUIThread
+                isPreparingVariantSwitch = false
+                when (result) {
+                    UpdateHelper.VariantSwitchResult.InFlight -> finishVariantSwitchPreparation(
+                        LocaleController.getString(R.string.Checking)
+                    )
+                    UpdateHelper.VariantSwitchResult.Unavailable -> finishVariantSwitchPreparation(
+                        LocaleController.getString(R.string.InuSwitchUnavailable)
+                    )
+                    is UpdateHelper.VariantSwitchResult.Error -> finishVariantSwitchPreparation(
+                        LocaleController.formatString(R.string.InuUpdateError, result.message)
+                    )
+                    is UpdateHelper.VariantSwitchResult.Ready -> startVariantSwitchDownload(result.variantSwitch)
+                }
+            }
+        }
+    }
+
+    private fun startVariantSwitchDownload(value: UpdateHelper.VariantSwitch) {
+        val account = UserConfig.selectedAccount
+        UpdateHelper.cancelDownload()
+        UpdateHelper.clearPending()
+        val file = FileLoader.getInstance(account).getPathToAttach(value.document, true)
+        if (file?.exists() == true) {
+            variantSwitchDownloadDialog?.dismiss()
+            variantSwitchDownloadDialog = null
+            installVariantSwitch(value)
+            return
+        }
+        variantSwitch = value
+        variantSwitchDownloadDialog?.setMessage(
+            LocaleController.getString(
+                if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchDownloadingFull
+                else R.string.InuSwitchDownloadingPluginless
+            )
+        )
+        UpdateHelper.startVariantSwitchDownload(account, value)
+    }
+
+    private fun finishVariantSwitchPreparation(message: CharSequence) {
+        variantSwitchDownloadDialog?.dismiss()
+        variantSwitchDownloadDialog = null
+        showVariantSwitchMessage(message)
+    }
+
+    private fun installVariantSwitch(value: UpdateHelper.VariantSwitch) {
+        variantSwitch = null
+        val activity = parentActivity ?: return
+        val loader = ApplicationLoader.applicationLoaderInstance ?: return
+        if (loader.checkApkInstallPermissions(activity)) loader.openApkInstall(activity, value.document)
+    }
+
+    private fun showVariantSwitchMessage(message: CharSequence) {
+        if (context == null) return
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.chats_infotip, message).show()
+    }
     override fun onFragmentCreate(): Boolean {
         val ok = super.onFragmentCreate()
         val global = NotificationCenter.getGlobalInstance()
         global.addObserver(this, NotificationCenter.appUpdateAvailable)
         global.addObserver(this, NotificationCenter.appUpdateLoading)
-        val acct = NotificationCenter.getInstance(UserConfig.selectedAccount)
-        acct.addObserver(this, NotificationCenter.fileLoadProgressChanged)
-        acct.addObserver(this, NotificationCenter.fileLoaded)
-        acct.addObserver(this, NotificationCenter.fileLoadFailed)
+        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            val nc = NotificationCenter.getInstance(account)
+            nc.addObserver(this, NotificationCenter.fileLoadProgressChanged)
+            nc.addObserver(this, NotificationCenter.fileLoaded)
+            nc.addObserver(this, NotificationCenter.fileLoadFailed)
+        }
         return ok
     }
 
@@ -235,10 +340,17 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
         val global = NotificationCenter.getGlobalInstance()
         global.removeObserver(this, NotificationCenter.appUpdateAvailable)
         global.removeObserver(this, NotificationCenter.appUpdateLoading)
-        val acct = NotificationCenter.getInstance(UserConfig.selectedAccount)
-        acct.removeObserver(this, NotificationCenter.fileLoadProgressChanged)
-        acct.removeObserver(this, NotificationCenter.fileLoaded)
-        acct.removeObserver(this, NotificationCenter.fileLoadFailed)
+        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            val nc = NotificationCenter.getInstance(account)
+            nc.removeObserver(this, NotificationCenter.fileLoadProgressChanged)
+            nc.removeObserver(this, NotificationCenter.fileLoaded)
+            nc.removeObserver(this, NotificationCenter.fileLoadFailed)
+        }
+        variantSwitch?.let { UpdateHelper.cancelVariantSwitchDownload(UserConfig.selectedAccount, it) }
+        variantSwitch = null
+        isPreparingVariantSwitch = false
+        variantSwitchDownloadDialog?.dismiss()
+        variantSwitchDownloadDialog = null
         super.onFragmentDestroy()
     }
 
@@ -249,7 +361,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
             NotificationCenter.appUpdateAvailable -> {
                 val animated = args.getOrNull(0) as? Boolean ?: true
                 ul.updateAppUpdateViews(acct, animated)
-                applyListPadding()
+                updateListPadding()
             }
 
             NotificationCenter.appUpdateLoading -> {
@@ -382,7 +494,7 @@ class AboutActivity : SettingsPageActivity(), NotificationCenter.NotificationCen
         }
         heapUsageText = usage
         row.addView(usage, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(buildLogsIconButton(ctx, R.drawable.msg_calls_minimize, R.string.InuLogsMakeHeapDump) {
+        row.addView(buildLogsIconButton(ctx, R.drawable.msg_calls_minimize, R.string.InuLogsRunGc) {
             val rt = Runtime.getRuntime()
             rt.gc()
             BulletinFactory.of(this).createErrorBulletin("Runtime GC finished").show()

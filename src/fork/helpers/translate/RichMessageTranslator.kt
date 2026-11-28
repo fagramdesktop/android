@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.translate
+package desu.inugram.helpers.translate
 
 import android.text.SpannableStringBuilder
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLRPC

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.theme
+package desu.inugram.helpers.theme
 
 import android.content.res.ColorStateList
 import android.graphics.Canvas
@@ -7,11 +7,12 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.view.View
 import android.widget.FrameLayout
-import xie.fa.gram.helpers.dialogs.MainTabsHelper
+import desu.inugram.helpers.dialogs.MainTabsHelper
 import me.vkryl.android.AnimatorUtils
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.AndroidUtilities.dpf2
@@ -126,13 +127,23 @@ object M3MainTabsHelper {
         ColorStateList.valueOf(Theme.multAlpha(color, RIPPLE_ALPHA))
 
     private class TopDividerDrawable : Drawable() {
+        private var dividerAlpha = 255
+
         override fun draw(canvas: Canvas) {
-            if (BlurredBackgroundProviderImpl.checkBlurEnabled(null)) return
+            if (dividerAlpha == 0 || BlurredBackgroundProviderImpl.checkBlurEnabled(null)) return
             val top = bounds.top.toFloat()
-            canvas.drawRect(bounds.left.toFloat(), top, bounds.right.toFloat(), top + DIVIDER_HEIGHT_PX, Theme.dividerPaint)
+            val paint = Theme.dividerPaint
+            val paintAlpha = paint.alpha
+            paint.alpha = paintAlpha * dividerAlpha / 255
+            canvas.drawRect(bounds.left.toFloat(), top, bounds.right.toFloat(), top + DIVIDER_HEIGHT_PX, paint)
+            paint.alpha = paintAlpha
         }
 
-        override fun setAlpha(alpha: Int) {}
+        override fun setAlpha(alpha: Int) {
+            if (dividerAlpha == alpha) return
+            dividerAlpha = alpha
+            invalidateSelf()
+        }
 
         override fun setColorFilter(colorFilter: ColorFilter?) {}
 
@@ -146,10 +157,35 @@ object M3MainTabsHelper {
     }
 
     @JvmStatic
+    fun setTabsDividerAlpha(wrapper: FrameLayout, alpha: Float) {
+        (wrapper.background as? TopDividerDrawable)?.alpha = (alpha * 255).toInt()
+    }
+
+    @JvmStatic
     fun applyTabsBackground(background: BlurredBackgroundDrawable) {
         if (!isEnabled) return
         background.setRadius(0f)
         background.setPadding(0)
+    }
+
+    // a page may draw the tabs' background over its own span, as one surface with its bars
+    @JvmStatic
+    fun wrapTabsBackground(background: Drawable, getOwnSpan: (RectF) -> Boolean): Drawable {
+        if (!isEnabled) return background
+        return object : DrawableWrapper(background) {
+            private val span = RectF()
+
+            override fun draw(canvas: Canvas) {
+                if (!getOwnSpan(span)) {
+                    super.draw(canvas)
+                    return
+                }
+                canvas.save()
+                canvas.clipOutRect(span.left, -Float.MAX_VALUE / 2, span.right, Float.MAX_VALUE / 2)
+                super.draw(canvas)
+                canvas.restore()
+            }
+        }
     }
 
     @JvmStatic

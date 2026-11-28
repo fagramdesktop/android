@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.telegram.PluginAccounts
+import desu.inugram.helpers.plugins.telegram.PluginAccounts
 // #endif
 import org.telegram.messenger.UserConfig
 

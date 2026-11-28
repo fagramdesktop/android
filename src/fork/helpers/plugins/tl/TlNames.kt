@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins.tl
+package desu.inugram.helpers.plugins.tl
 
-import xie.fa.gram.core.plugins.TlTables
+import desu.inugram.core.plugins.TlTables
 
 /**
  * [TlTables.Table.nameOverrides] supplies schema names where stock's java names differ; a legacy

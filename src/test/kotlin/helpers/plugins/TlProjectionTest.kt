@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlHandles
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlHandles
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -153,7 +153,7 @@ class TlProjectionTest {
     fun a_plugin_read_answers_a_projected_handle() {
         val plugin = startPlugin("projection", "account.read(self,peers,dialogs)")
         val handles = plugin.session!!.tl
-        val wire = xie.fa.gram.helpers.plugins.telegram.PluginReads.mint(handles, dialog())
+        val wire = desu.inugram.helpers.plugins.telegram.PluginReads.mint(handles, dialog())
         val separator = wire.indexOf('|')
         assertTrue(separator > 0, wire)
         val handle = PluginWire.decode(wire) as PluginWire.Value.Handle

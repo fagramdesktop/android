@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.theme
+package desu.inugram.helpers.theme
 
 import android.annotation.TargetApi
 import android.content.BroadcastReceiver
@@ -14,7 +14,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.toColorInt
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import google_material.Blend
 import google_material.Hct
 import org.telegram.messenger.ApplicationLoader
@@ -29,6 +29,20 @@ import kotlin.math.max
 
 @RequiresApi(api = Build.VERSION_CODES.S)
 object MonetHelper {
+    @JvmField
+    val DIALOGS_RESOURCES_PROVIDER = object : Theme.ResourcesProvider {
+        private fun remapKey(key: Int): Int =
+            if ((key == Theme.key_windowBackgroundWhite || key == Theme.key_glass_targetMainTopPanel) &&
+                Theme.getActiveTheme()?.inu_isMonet() == true
+            ) Theme.key_inu_dialogsBackground else key
+
+        override fun getColor(key: Int): Int = Theme.getColor(remapKey(key))
+
+        override fun setAnimatedColor(key: Int, color: Int) = Theme.setAnimatedColor(remapKey(key), color)
+
+        override fun hasGradientService(): Boolean = Theme.hasGradientService()
+    }
+
     private const val DARK_NAME_SOFTEN_RATIO = 0.22f
     private val MODIFIER_REGEX = Regex("^([^(]+)\\(([^)]+)\\)?$")
     private val ids: HashMap<String?, Int?> = object : HashMap<String?, Int?>() {
@@ -244,11 +258,7 @@ object MonetHelper {
     private var themeReloadReceiverRegistered = false
 
     private const val THEME_OVERRIDE_DIR = "theme-override"
-    private const val ACTION_RELOAD_THEME = "xie.fa.gram.RELOAD_THEME"
-    private val COMPAT_THEME_RELOAD_ACTIONS = arrayOf(
-        "xie.fa.gram.RELOAD_THEME",
-        "desu.inugram.RELOAD_THEME"
-    )
+    private const val ACTION_RELOAD_THEME = "desu.inugram.RELOAD_THEME"
 
     private val overlayChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -273,7 +283,7 @@ object MonetHelper {
 
     private val themeReloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action !in COMPAT_THEME_RELOAD_ACTIONS) return
+            if (intent.action != ACTION_RELOAD_THEME) return
             Log.d("MonetHelper", "theme reload broadcast: applied=${reapplyActiveTheme()}")
         }
     }
@@ -281,9 +291,7 @@ object MonetHelper {
     fun registerThemeReloadReceiver(context: Context) {
         if (!BuildVars.DEBUG_VERSION || themeReloadReceiverRegistered) return
         try {
-            val filter = IntentFilter().apply {
-                COMPAT_THEME_RELOAD_ACTIONS.forEach { addAction(it) }
-            }
+            val filter = IntentFilter(ACTION_RELOAD_THEME)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 context.registerReceiver(themeReloadReceiver, filter, Context.RECEIVER_EXPORTED)
             } else {

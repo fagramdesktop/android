@@ -1,12 +1,12 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.helpers.plugins.UiObservation
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites.Call
-import xie.fa.gram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.helpers.plugins.UiObservation
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.telegram.PluginWrites.Call
+import desu.inugram.core.plugins.PluginWire.refuse
 import java.io.File
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessageObject
@@ -293,7 +293,7 @@ object PluginOptimisticSend : SessionResource {
         fail(token, "the send failed")
     }
 
-    private fun readSendToken(message: TLRPC.Message?): String? = message?.params?.get(TOKEN_KEY)
+    internal fun readSendToken(message: TLRPC.Message?): String? = message?.params?.get(TOKEN_KEY)
 
     /** leased like [PluginWrites.send]'s requests, or a rewriting plugin and a sending plugin loop */
     internal fun claimRequest(request: TLObject, message: MessageObject): Boolean {

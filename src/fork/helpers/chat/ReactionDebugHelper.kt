@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
-import xie.fa.gram.helpers.DebugLogUtils
+import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLRPC

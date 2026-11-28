@@ -1,15 +1,15 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.os.Bundle
 import android.view.View
-import xie.fa.gram.InuConfig
-import xie.fa.gram.InuHooks
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.chat.BlockedMessagesHelper
-import xie.fa.gram.helpers.chat.DoubleTapAction
-import xie.fa.gram.helpers.chat.DoubleTapActionHelper
-import xie.fa.gram.helpers.chat.DoubleTapContext
+import desu.inugram.InuConfig
+import desu.inugram.InuHooks
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.chat.BlockedMessagesHelper
+import desu.inugram.helpers.chat.DoubleTapAction
+import desu.inugram.helpers.chat.DoubleTapActionHelper
+import desu.inugram.helpers.chat.DoubleTapContext
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Cells.NotificationsCheckCell
@@ -27,6 +27,18 @@ class MessagesSettingsActivity : SettingsPageActivity() {
     private var doubleTapDelaySlider: SliderCell? = null
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuMessages)
+
+    private val compactModeGroup = ExpandableBoolGroup(
+        LocaleController.getString(R.string.CompactMode),
+        listOf(
+            ExpandableBoolGroup.Option(R.string.InuCompactModeChannels, InuConfig.COMPACT_MODE_CHANNELS),
+            ExpandableBoolGroup.Option(R.string.InuCompactModeGroups, InuConfig.COMPACT_MODE_GROUPS),
+            ExpandableBoolGroup.Option(R.string.InuCompactModeDms, InuConfig.COMPACT_MODE_DMS),
+        ),
+        sectionId = SECTION_COMPACT_MODE,
+    )
+
+    override val expandableGroups = listOf(compactModeGroup)
 
     override fun onResume() {
         super.onResume()
@@ -62,12 +74,6 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                     else -> LocaleController.getString(R.string.InuStickerTimeModeShow)
                 }
             )
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_NO_STICKER_EXTRA_PADDING,
-                LocaleController.getString(R.string.InuNoStickerExtraPadding),
-            ).setChecked(InuConfig.NO_STICKER_EXTRA_PADDING.value)
         )
         items.add(UItem.asShadow(null))
 
@@ -212,6 +218,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuBubbleTails),
             ).setChecked(InuConfig.BUBBLE_TAILS.value)
         )
+        compactModeGroup.addTo(items) { listView.adapter.update(true) }
         items.add(UItem.asShadow(null))
         items.add(
             UItem.asButton(
@@ -280,6 +287,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (compactModeGroup.handleClick(item, view) { listView.adapter.update(true) }) return
         when (item.id) {
             BUTTON_STICKER_TIME_MODE -> RadioItemOptions.show(
                 this, view,
@@ -292,12 +300,6 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                 InuConfig.STICKER_TIME_MODE.value - 1,
             ) { which ->
                 InuConfig.STICKER_TIME_MODE.value = which + 1
-                stickerSizePreview?.invalidate()
-            }
-
-            TOGGLE_NO_STICKER_EXTRA_PADDING -> {
-                val new = InuConfig.NO_STICKER_EXTRA_PADDING.toggle()
-                (view as? TextCheckCell)?.isChecked = new
                 stickerSizePreview?.invalidate()
             }
 
@@ -514,7 +516,6 @@ class MessagesSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val BUTTON_STICKER_TIME_MODE = InuUtils.generateId()
-        private val TOGGLE_NO_STICKER_EXTRA_PADDING = InuUtils.generateId()
         private val BUTTON_PINNED_REACTIONS = InuUtils.generateId()
         private val BUTTON_MESSAGE_MENU_ORDER = InuUtils.generateId()
         private val TOGGLE_REACTION_BAR_BELOW = InuUtils.generateId()
@@ -528,6 +529,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_COMPACT_EDITED = InuUtils.generateId()
         private val BUTTON_EDITED_MESSAGE_DATE_MODE = InuUtils.generateId()
         private val TOGGLE_BUBBLE_TAILS = InuUtils.generateId()
+        private val SECTION_COMPACT_MODE = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_INCOMING = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_OUTGOING = InuUtils.generateId()
         private val BUTTON_DOUBLE_TAP_CHANNEL = InuUtils.generateId()
@@ -577,7 +579,6 @@ class MessagesSettingsActivity : SettingsPageActivity() {
             factory = ::MessagesSettingsActivity,
             entries = listOf(
                 SearchRegistry.Entry("sticker-time-mode", R.string.InuStickerTimeMode, BUTTON_STICKER_TIME_MODE),
-                SearchRegistry.Entry("no-sticker-extra-padding", R.string.InuNoStickerExtraPadding, TOGGLE_NO_STICKER_EXTRA_PADDING),
                 SearchRegistry.Entry("pinned-reactions", R.string.InuPinnedReactions, BUTTON_PINNED_REACTIONS),
                 SearchRegistry.Entry("reaction-bar-below", R.string.InuReactionBarBelow, TOGGLE_REACTION_BAR_BELOW),
                 SearchRegistry.Entry("chat-views-bottom", R.string.InuChatViewsBottom, TOGGLE_CHAT_VIEWS_BOTTOM),
@@ -591,6 +592,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("compact-edited", R.string.InuCompactEdited, TOGGLE_COMPACT_EDITED),
                 SearchRegistry.Entry("edited-message-date", R.string.InuEditedMessageDateMode, BUTTON_EDITED_MESSAGE_DATE_MODE),
                 SearchRegistry.Entry("bubble-tails", R.string.InuBubbleTails, TOGGLE_BUBBLE_TAILS),
+                SearchRegistry.Entry("compact-mode", R.string.CompactMode, SECTION_COMPACT_MODE),
                 SearchRegistry.Entry("double-tap-incoming", R.string.InuIncomingMessages, BUTTON_DOUBLE_TAP_INCOMING),
                 SearchRegistry.Entry("double-tap-outgoing", R.string.InuOutgoingMessages, BUTTON_DOUBLE_TAP_OUTGOING),
                 SearchRegistry.Entry("double-tap-channel", R.string.InuChannelMessages, BUTTON_DOUBLE_TAP_CHANNEL),

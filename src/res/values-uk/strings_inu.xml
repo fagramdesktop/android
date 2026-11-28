@@ -9,6 +9,7 @@
     <string name="InuDrawerBackGesture">Відкривати панель жестом «Назад»</string>
     <string name="InuDrawerBackGestureInfo">Свайп назад від лівого краю списку чатів відкриває бічну панель замість виходу з додатка.</string>
     <string name="InuSettings">Налаштування FAgram</string>
+    <string name="InuSettingNotFound">Це налаштування недоступне в цій версії Inugram</string>
     <string name="InuSettingsInfo">що робить цей песик?</string>
     <string name="InuExperimental">Експериментальне</string>
     <string name="InuGeneral">Загальні</string>
@@ -85,7 +86,6 @@
     <string name="InuRoundRecorderCamera2Settings">Налаштування Camera2</string>
     <string name="InuRoundRecorderCameraApi">Запис відеоповідомлень використовує %1$s API. **Перемкнути на %2$s >**</string>
     <string name="InuShowAllRecentStickers">Показувати всі нещодавні наліпки</string>
-    <string name="InuNoStickerExtraPadding">Прибрати додатковий відступ знизу</string>
     <string name="InuHideKeyboardOnScroll">Ховати клавіатуру під час прокручування</string>
     <string name="InuDisablePullToNext">Вимкнути потягування до наступного каналу</string>
     <string name="InuDisableSensitive">Вимкнути фільтр делікатного контенту</string>
@@ -121,6 +121,7 @@
     <string name="InuBottomTabs">Нижні вкладки</string>
     <string name="InuNavigation">Навігація</string>
     <string name="InuHideContactsTab">Приховати вкладку «Контакти»</string>
+    <string name="InuBottomTabsHideOnScroll">Приховувати під час прокручування</string>
     <string name="InuCompactMode">Компактний режим</string>
     <string name="InuCompactModeInfo">Приховує заголовки та зменшує розмір вкладок</string>
     <string name="InuMaterial3BottomTabs">Нижні вкладки</string>
@@ -128,8 +129,6 @@
     <string name="InuDialogsFabMainAction">Основна дія</string>
     <string name="InuDialogsFabSecondaryAction">Вторинна дія</string>
     <string name="InuDialogsFabHideOnScroll">Ховати під час прокручування</string>
-    <string name="InuDialogsFabOffsetForBottomBar">Відступ для нижньої панелі</string>
-    <string name="InuDialogsFabOffsetForBottomBarInfo">Вимкнення може виглядати некоректно на деяких екранах</string>
     <string name="InuDialogsFabLeftSide">Перемістити ліворуч</string>
     <string name="InuDialogsFabActionNewMessage">Нове повідомлення</string>
     <string name="InuDialogsFabActionNewStory">Нова історія</string>
@@ -226,6 +225,8 @@
     <string name="InuFoldersUnreadCounterExcludeMuted">Без беззвучних</string>
     <string name="InuFoldersUnreadCounterExcludeMutedNonDms">Без беззвучних каналів/груп</string>
     <string name="InuHideAllChatsTab">Приховати вкладку «Усі чати»</string>
+    <string name="InuFolderTabsAtBottom">Показувати вкладки внизу</string>
+    <string name="InuFolderTabsAtBottomInfo">Класичну панель папок можна перемістити вниз лише з нижніми вкладками Material 3 або з вимкненими нижніми вкладками.</string>
     <string name="InuCommunityDisplayMode">Спільноти</string>
     <string name="InuCommunityDisplayModeRegular">Звичайний</string>
     <string name="InuCommunityDisplayModeLongTap">Відкривати за тривалим дотиком</string>
@@ -238,6 +239,15 @@
     <string name="InuFrameCopied">Кадр скопійовано в буфер обміну</string>
     <string name="InuDisableDraftUpload">Вимкнути завантаження чернеток</string>
     <string name="InuDisableDraftUploadInfo">Чернетки зберігатимуться лише локально й не синхронізуватимуться</string>
+    <string name="InuCompactModeChannels">Канали</string>
+    <string name="InuCompactModeGroups">Групи</string>
+    <string name="InuCompactModeDms">Особисті чати</string>
+    <string name="InuDontAutoplayWidgets">Не запускати віджети автоматично</string>
+    <string name="InuDontAutoplayWidgetsInfo">Інтерактивні віджети в повідомленнях запускаються лише після натискання</string>
+    <string name="InuWidgetPlaceholderTitle">Інтерактивний віджет</string>
+    <string name="InuWidgetPlaceholderTap">Натисніть, щоб завантажити</string>
+    <string name="InuWidgetPlaceholderLoading">Завантаження…</string>
+    <string name="InuWidgetPlaceholderPreview">Попередній перегляд вимкнено</string>
     <string name="InuHideCallActionButton">Приховати кнопку виклику у шапці</string>
     <string name="InuCallConfirmation">Запитувати перед дзвінком</string>
     <string name="InuCallConfirmationTitle">Підтвердження виклику</string>
@@ -423,7 +433,7 @@
     <string name="InuDisableScrimBlurInfo">Замінює розмиття фону за контекстними меню та попереднім переглядом на пласке затемнення. Може зменшити затримки.</string>
     <string name="InuDisableGlassGlare">Вимкнути відблиски скла</string>
     <string name="InuReduceMenuMotion">Зменшити анімації меню</string>
-    <string name="InuReduceMenuMotionInfo">Пропускати поетапну появу контекстного меню та спростити анімації меню повідомлень</string>
+    <string name="InuReduceMenuMotionInfo">Пропускати поетапну появу контекстного меню, спростити анімації меню повідомлень і використовувати прості спливні меню в заголовках</string>
     <string name="InuProfilePhotoGradientFade">Вимкнути розмиття фото профілю</string>
     <string name="InuNonIslandUI">Класичний інтерфейс</string>
     <string name="InuInterfaceStyle">Стиль інтерфейсу</string>
@@ -446,6 +456,7 @@
     <string name="InuNonIslandSharedMediaTabs">Вкладки спільного медіа</string>
     <string name="InuNonIslandGlobalSearch">Глобальний пошук</string>
     <string name="InuNonIslandChatElements">Елементи чату</string>
+    <string name="InuNonIslandHeaders">Заголовки</string>
     <string name="InuNonIslandHint">Класичний інтерфейс повертає частину нововведень «Рідкого скла» (>12.6) до старого плаского дизайну (якщо це можливо).\nМожуть траплятися візуальні помилки, зважайте на це.</string>
     <string name="InuHideFadeView">Приховати затемнення</string>
     <string name="InuStripTrackingParams">Очищати трекінгові параметри</string>
@@ -519,6 +530,12 @@
     <string name="InuTextClassifierModeImprovedInfo">Обробляє тільки частину сутностей для уникнення хибних спрацювань</string>
     <string name="InuTextClassifierModeOff">Вимкнено</string>
     <string name="InuTextClassifierModeOffInfo">Вимкнення класифікатора тексту покращує швидкість виділення тексту</string>
+
+    <string name="InuSelectionProcessText">Додаткові дії з текстом</string>
+    <string name="InuWebSearch">Пошук в інтернеті</string>
+    <string name="InuSelectionProcessTextInfo">Показувати дії інших додатків у меню виділення тексту повідомлення</string>
+    <string name="InuSelectionProcessTextItems">Дії</string>
+    <string name="InuSelectionProcessTextReset">Скинути за замовчуванням</string>
     <string name="InuSuggestCustomEmojiAfter">Підказувати кастомні емодзі після звичайних</string>
     <string name="InuSuggestCustomEmojiAfterInfo">У підказках «:код» показувати анімовані та авторські емодзі після звичайних, а не перед ними</string>
     <string name="InuEmojiPanelKeywordSearch">Пошук емодзі за ключовим словом</string>
@@ -553,6 +570,8 @@
     <string name="InuEventLogBanConfirm">Заблокувати **%1$s**?</string>
     <string name="InuEventLogShowDiff">Показати різницю (diff)</string>
     <string name="InuShowPinnedPanel">Показувати закріплені повідомлення</string>
+    <string name="InuShowFilteredMessages">Показати приховані повідомлення</string>
+    <string name="InuHideFilteredMessages">Сховати приховані повідомлення</string>
     <string name="InuAppIconStock">Стандартний</string>
     <string name="InuAppIconLicenseInugram">Тимчасовий значок, можете запропонувати кращий</string>
     <string name="InuAppIconLicenseTelegram">Іконка від **Telegram**. Усі права захищено.</string>
@@ -581,6 +600,12 @@
     <string name="InuUpdateInstalledNotification">Оновлення встановлено, натисніть для перезапуску</string>
     <string name="InuUpdateNotificationChannel">Оновлення додатка</string>
     <string name="InuUpdateFailedToInstall">Помилка встановлення (%1$d)</string>
+    <string name="InuWhatsNew">Що нового</string>
+    <string name="InuWhatsNewOnUpdate">Показувати список змін після оновлення</string>
+    <string name="InuWhatsNewBadge">Нове</string>
+    <string name="InuWhatsNewDontShowAgain">Більше не показувати</string>
+    <string name="InuWhatsNewDisabled">Список змін більше не показуватиметься</string>
+    <string name="InuWhatsNewDisabledInfo">Його завжди можна відкрити в **Налаштуваннях Inugram › Що нового**</string>
     <string name="InuRefetchWebPreview">Оновити прев\'ю посилання</string>
     <string name="InuSendStickers">Надсилати наліпки</string>
     <string name="InuSendGifs">Надсилати GIF</string>
@@ -652,6 +677,12 @@
     <string name="InuDownloadDirectory">Папка завантажень</string>
     <string name="InuDownloadDirectoryApplied">Застосовується лише до нових завантажень</string>
     <string name="InuMentionInsertTitle">Вставити згадку</string>
+    <string name="InuSendWithoutVia">Надіслати без via</string>
+    <string name="InuSendWithoutViaConfirm">Надіслати цей результат як звичайне повідомлення (без «via»)?</string>
+    <string name="InuSendWithoutViaRestrictedConfirm">Інлайн-боти в цьому чаті обмежені. Надіслати результат як звичайне повідомлення?</string>
+    <string name="InuSendWithoutViaButtonsWarning">Цей результат має інлайн-кнопки, які не буде надіслано. Деякі боти використовують їх для інтерактивності.</string>
+    <string name="InuSendWithoutViaButtonsLost">Інлайн-кнопки не буде надіслано</string>
+    <string name="InuSendWithoutPack">Надіслати без набору</string>
     <string name="InuPasscode">Код-пароль</string>
     <string name="InuPasscodeNeeded">Спочатку налаштуйте код-пароль Telegram.</string>
     <string name="InuPasscodeShowInSettings">Показувати в налаштуваннях FAgram</string>
@@ -743,6 +774,7 @@
     <string name="InuCrashDescOom">Перепрошуємо. Звичайні журнали збоїв мало чим допоможуть у разі вичерпання пам\'яті — натомість потрібен дамп купи (heap dump).</string>
     <string name="InuCrashDescHeapDump">Також збережено дамп купи. НЕ ДІЛІТЬСЯ НИМ! Він містить особисті дані! За бажанням ви можете переглянути його самостійно та поділитися знахідками — це дуже допоможе.</string>
     <string name="InuCrashOomEnableLogs">Увімкніть режим налагодження в Налаштуваннях FAgram > Про додаток, щоб створювати дамп купи (heap dump) у разі кожного наступного OOM.</string>
+    <string name="InuCrashPluginHooks">Під час збою працювали хуки плагінів, причиною може бути один із них:</string>
     <string name="InuCrashShare">Поділитися звітом про збій</string>
     <string name="InuCrashShareHeapDump">Зберегти дамп купи</string>
     <string name="InuCrashDiscard">Скасувати</string>
@@ -761,8 +793,11 @@
     <string name="InuLogsCopySystemInfo">Копіювати системну інформацію</string>
     <string name="InuLogsSystemInfoCopied">Системну інформацію скопійовано в буфер обміну</string>
     <string name="InuLogsHeapUsage">Купа: %1$s / %2$s</string>
+    <string name="InuLogsRunGc">Запустити збирання сміття</string>
     <string name="InuLogsMakeHeapDump">Зробити дамп купи</string>
     <string name="InuLogsMakingHeapDump">Створення дампу купи…</string>
+    <string name="InuLogsHeapDumpSaved">Дамп купи збережено</string>
+    <string name="InuLogsHeapDumpSaveError">Не вдалося зберегти дамп купи</string>
     <string name="InuLogsHeapDumpWarning">**НІКОЛИ** не ділися отриманим файлом .hprof ні з ким — це знімок пам’яті додатка, який **містить чутливу інформацію** (повідомлення, токени тощо).\n\nДосліджуй його **ТІЛЬКИ** самостійно.\n\nДодаток ненадовго зависне.</string>
     <string name="InuDeleteOwnMessages">Видалити мої повідомлення</string>
     <string name="InuDeleteOwnMessagesSearching">Пошук ваших повідомлень…</string>
@@ -823,6 +858,7 @@
     <string name="InuPluginReposUpToDate">Оновлень немає</string>
     <string name="InuPluginReposErrorLink">Введіть юзернейм або посилання на канал</string>
     <string name="InuPluginReposErrorNotChannel">Це не публічний канал</string>
+    <string name="InuPluginReposAddConfirm">Додати **%1$s** як репозиторій плагінів?</string>
     <string name="InuPluginReposErrorExists">Цей репозиторій уже додано</string>
     <string name="InuPluginRepoEmpty">У цьому репозиторії немає плагінів</string>
     <string name="InuPluginRepoErrorLoad">Не вдалося завантажити репозиторій</string>
@@ -857,6 +893,7 @@
     <string name="InuPluginGrantOpenUrl">Відкриття посилань</string>
     <string name="InuPluginGrantAppVisibility">Відстеження видимості додатка</string>
     <string name="InuPluginGrantNotificationsSuppress">Придушення сповіщень</string>
+    <string name="InuPluginGrantNotificationsPost">Надсилання сповіщень</string>
     <string name="InuPluginGrantClipboardRead">Читання буфера обміну</string>
     <string name="InuPluginGrantFetch">Доступ до інтернету</string>
     <string name="InuPluginGrantAccountRead">Читання даних акаунта</string>
@@ -864,6 +901,9 @@
     <string name="InuPluginGrantOnUpdate">Відстеження оновлень</string>
     <string name="InuPluginGrantInterceptUpdate">Перехоплення оновлень</string>
     <string name="InuPluginGrantInterceptSend">Перехоплення вихідних повідомлень</string>
+    <string name="InuPluginRewrittenBy">Змінено плагіном %1$s.</string>
+    <string name="InuPluginRewriteRevert">Повернути ></string>
+    <string name="InuPluginGrantFilterMessages">Приховування та зміна повідомлень у чатах</string>
     <string name="InuPluginGrantInterceptRpc">Перехоплення API-запитів</string>
     <string name="InuPluginGrantInvokeRpc">Прямий доступ до API</string>
     <string name="InuPluginGrantTakeout">Сесії експорту даних</string>
@@ -980,4 +1020,29 @@
     <string name="InuPluginsFailedAtRuntime">Помилка під час роботи</string>
     <string name="InuPluginsFailedAtUnload">Помилка вивантаження</string>
     <string name="InuPluginsFailedFormat">%1$s: %2$s</string>
+    <string name="InuWalletPrivateKey">Приватний ключ</string>
+    <string name="InuWalletPrivateKeyInfo">Введіть приватний ключ або адресу гаманця та його 12 слів.</string>
+    <string name="InuWalletPrivateKeyInvalid">Неправильний приватний ключ</string>
+    <string name="InuWalletPrivateKeyHint">Приватний ключ або адреса та 12 слів</string>
+    <string name="InuWalletRecoverSearching">Пошук в історії гаманця…</string>
+    <string name="InuWalletRecoverInvalid">Це не схоже на 12 слів</string>
+    <string name="InuWalletRecoverNotFound">Зміну ключа на ці 12 слів не знайдено. Перевірте адресу та слова або спробуйте ще раз.</string>
+    <string name="InuWalletRecoverReplaced">Це не найновіші 12 слів цього гаманця</string>
+    <string name="InuWalletRecoverFailed">Не вдалося завантажити історію гаманця. Спробуйте ще раз.</string>
+    <string name="InuWalletReplaceKey">Замінити ключ на 12 слів</string>
+    <string name="InuWalletReplaceKeyTitle">Замінити ключ на 12 слів?</string>
+    <string name="InuWalletReplaceKeyInfo">Ключі з генераторів могли бачити інші. Після заміни приватний ключ перестане працювати, а гаманець можна буде відновити за адресою та 12 новими словами.</string>
+    <string name="InuWalletReplaceKeyButton">Замінити</string>
+    <string name="InuWalletKeyReplaced">Ключ замінено</string>
+    <string name="InuWalletKeyReplacedInfo">Тепер гаманець відновлюється за адресою та 12 новими словами.</string>
+    <string name="InuWalletPrivateKeyBackupUnavailable">Гаманці, імпортовані з приватного ключа, не можна зберегти в Telegram, бо інші застосунки не зможуть їх відновити. Зберігайте ключ у надійному місці самостійно.</string>
+    <string name="InuSendServerError">Telegram має проблеми з доставкою повідомлення. Повторюємо спроби…</string>
+    <string name="InuLinkedChats">Чати з інших акаунтів</string>
+    <string name="InuLinkedChatsInfo">Додайте чат до списку чатів іншого акаунта й користуйтеся ним звідти без перемикання акаунтів.</string>
+    <string name="InuLinkedChatsAdd">Додати до акаунта</string>
+    <string name="InuLinkedChatsRemove">Прибрати з цього акаунта</string>
+    <string name="InuQrNotFoundInImage">На цьому зображенні немає QR-коду</string>
+    <string name="InuCrossAccountForwardDone">Переслано через %1$s</string>
+    <string name="InuCrossAccountForwardFailed">Не вдалося переслати через %1$s: %2$s</string>
+    <string name="InuCrossAccountForwardNotDelivered">повідомлення не дійшли до іншого акаунта</string>
 </resources>

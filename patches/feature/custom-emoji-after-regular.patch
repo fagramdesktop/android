@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -9543,7 +9543,11 @@ public class MediaDataController extends BaseController {
+@@ -9545,7 +9545,11 @@ public class MediaDataController extends BaseController {
                      }
                  }
              }
-+            if (xie.fa.gram.InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER.getValue()) {
++            if (desu.inugram.InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER.getValue()) {
 +            result.addAll(animatedResult);
 +            } else {
              result.addAll(0, animatedResult);

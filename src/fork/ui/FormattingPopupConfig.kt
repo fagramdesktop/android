@@ -1,7 +1,7 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.content.SharedPreferences
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.R

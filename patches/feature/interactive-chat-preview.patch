@@ -13,11 +13,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1977,6 +1977,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2082,6 +2082,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          if (fragment == null || checkTransitionAnimation() || delegate != null && check && !delegate.needPresentFragment(this, params) || !fragment.onFragmentCreate()) {
              return false;
          }
-+        if (inPreviewMode && !preview && xie.fa.gram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue()) {
++        if (inPreviewMode && !preview && desu.inugram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue()) {
 +            final NavigationParams deferred = params;
 +            finishPreviewFragment();
 +            AndroidUtilities.runOnUIThread(() -> {
@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17864,8 +17864,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18398,8 +18398,9 @@ public class ChatActivity extends BaseFragment implements
                  return true;
              }
  
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                      boolean pressedOnPageDownButtons = false, pressedOnAction = false;
                      int[] off = new int[2];
                      getLocationInWindow(off);
-@@ -17895,7 +17896,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18429,7 +18430,7 @@ public class ChatActivity extends BaseFragment implements
                              pressedOnAction = true;
                          }
                      }
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
                          x = ev.getX();
                          y = ev.getY();
                          pressTime = SystemClock.elapsedRealtime();
-@@ -17921,8 +17922,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -18455,8 +18456,10 @@ public class ChatActivity extends BaseFragment implements
                          }
                          ev.setAction(MotionEvent.ACTION_CANCEL);
                      }
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
                      pressTime = -1;
                  }
              }
-@@ -41243,12 +41246,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -41987,12 +41990,12 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean canPerformActions() {
@@ -82,11 +82,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8704,6 +8704,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8658,6 +8658,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              });
          }
  
-+        if (xie.fa.gram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue()) {
++        if (desu.inugram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue()) {
 +            ActionBarMenuSubItem openChatItem = new ActionBarMenuSubItem(getParentActivity(), true, false);
 +            openChatItem.setTextAndIcon(LocaleController.getString(R.string.SavedOpenChatNoCaps), R.drawable.msg_discussion);
 +            openChatItem.setMinimumWidth(160);
@@ -99,14 +99,14 @@ index 0000000..0000000 100644
 +        }
 +
          if (!isCommunityCell) {
-             ActionBarMenuSubItem markAsUnreadItem = new ActionBarMenuSubItem(getParentActivity(), true, false);
+             ActionBarMenuSubItem markAsUnreadItem = new ActionBarMenuSubItem(getParentActivity(), !hasFolders, false);
              if (cell.getHasUnread()) {
-@@ -8906,7 +8918,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8860,7 +8872,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  presentFragmentAsPreviewWithMenu(previewActivity[0] = chatActivity1, previewMenu[0]);
                  if (chatActivity1 != null) {
 -                    chatActivity1.allowExpandPreviewByClick = true;
-+                    chatActivity1.allowExpandPreviewByClick = !xie.fa.gram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue();
++                    chatActivity1.allowExpandPreviewByClick = !desu.inugram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue();
                      try {
                          chatActivity1.getAvatarContainer().getAvatarImageView().performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
                      } catch (Exception ignore) {

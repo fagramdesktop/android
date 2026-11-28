@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.NotificationsHelper
-import xie.fa.gram.helpers.plugins.telegram.PluginUpdates
+import desu.inugram.helpers.NotificationsHelper
+import desu.inugram.helpers.plugins.telegram.PluginUpdates
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.tl.TL_update

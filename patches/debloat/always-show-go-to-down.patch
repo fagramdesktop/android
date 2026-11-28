@@ -26,7 +26,7 @@ index 0000000..0000000 100644
                                  totalDy += dy;
                                  if (totalDy < -scrollValue) {
                                      canShowPagedownButton = false;
-@@ -15772,6 +15778,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -16264,6 +16270,10 @@ public class ChatActivity extends BaseFragment implements
              }
              chatLayoutManager.scrollToPositionWithOffset(position, 0);
              chatListView.stopScroll();

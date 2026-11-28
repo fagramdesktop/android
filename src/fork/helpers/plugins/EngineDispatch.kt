@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.os.Handler
 import android.os.Looper
-import xie.fa.gram.core.plugins.DispatchScheduler
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire
+import desu.inugram.core.plugins.DispatchScheduler
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire
 import java.util.concurrent.SynchronousQueue
 
 /**
@@ -42,6 +42,8 @@ internal object EngineDispatch {
         }
         override fun cancel(task: Runnable) = handler.removeCallbacks(task)
     }
+
+    fun isEngineThread(): Boolean = Looper.myLooper() === handler.looper
 
     fun onEngine(session: PluginSession, onDropped: () -> Unit = {}, block: () -> Unit) {
         scheduler.postRunnable {

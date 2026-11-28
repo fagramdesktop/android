@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14235,7 +14235,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14727,7 +14727,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force) {
@@ -25,11 +25,11 @@ index 0000000..0000000 100644
              return;
          }
          if (currentChat != null && !ChatObject.canSendEmbed(currentChat)) {
-@@ -14250,6 +14254,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -14742,6 +14746,12 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          checkEditLinkRemoved(charSequence);
-+        if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending) && xie.fa.gram.helpers.chat.WebPreviewHelper.allUrlsPresent(foundUrls, charSequence)) {
++        if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending) && desu.inugram.helpers.chat.WebPreviewHelper.allUrlsPresent(foundUrls, charSequence)) {
 +            if (messagePreviewParams != null) {
 +                messagePreviewParams.updateLink(currentAccount, foundWebPage, chatActivityEnterView.getFieldText(), replyingMessageObject == threadMessageObject ? null : replyingMessageObject, replyingQuote, editingMessageObject);
 +            }
@@ -38,15 +38,15 @@ index 0000000..0000000 100644
          if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending)) {
              if (foundWebPage.url != null) {
                  int index = TextUtils.indexOf(charSequence, foundWebPage.url);
-@@ -14378,6 +14388,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14870,6 +14880,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  req.message = textToCheck.toString();
              }
-+            req.message = xie.fa.gram.helpers.chat.WebPreviewHelper.applyReplacements(req.message);
++            req.message = desu.inugram.helpers.chat.WebPreviewHelper.applyReplacements(req.message);
              if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                  return;
              }
-@@ -14423,6 +14434,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -14915,6 +14926,34 @@ public class ChatActivity extends BaseFragment implements
  
      private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
  
@@ -85,7 +85,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -9956,6 +9956,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10071,6 +10071,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              doneButton.setOnLongClickListener(v -> {
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
                  if (messageObject.isMediaEmpty()) return false;
                  if (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) return false;
                  if (groupedMessages != null && (!groupedMessages.hasCaption || groupedMessages.isDocuments)) return false;
-@@ -10049,7 +10050,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10164,7 +10165,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  draftMessage = messageEditText != null && messageEditText.length() > 0 ? messageEditText.getText() : null;
                  draftSearchWebpage = messageWebPageSearch;
              }

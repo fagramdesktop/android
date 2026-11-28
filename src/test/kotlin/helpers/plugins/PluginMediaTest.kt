@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.telegram.PluginMedia
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlJson
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.telegram.PluginMedia
+import desu.inugram.helpers.plugins.telegram.PluginWrites
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlJson
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.assertEquals

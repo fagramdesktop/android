@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController

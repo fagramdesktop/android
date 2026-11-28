@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.util.Log
-import xie.fa.gram.helpers.font.FontLibrary
+import desu.inugram.helpers.font.FontLibrary
 import java.io.File
 import org.json.JSONArray
 import org.junit.Before

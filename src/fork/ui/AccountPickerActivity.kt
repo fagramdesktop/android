@@ -1,10 +1,10 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import xie.fa.gram.helpers.ShortcutHelper
+import desu.inugram.helpers.ShortcutHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.SharedConfig

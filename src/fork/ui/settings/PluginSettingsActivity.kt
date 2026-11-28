@@ -1,15 +1,15 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
-import xie.fa.gram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.EngineDispatch
 
 import android.content.Context
 import android.view.View
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.ui.formatted
-import xie.fa.gram.helpers.plugins.ui.PluginUi
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.ui.formatted
+import desu.inugram.helpers.plugins.ui.PluginUi
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
@@ -122,7 +122,7 @@ class PluginSettingsActivity(
         }
         AndroidUtilities.runOnUIThread {
             model = parsed
-            actionBar?.setTitle(parsed.title)
+            simpleActionBar?.setTitle(parsed.title)
             maybeAttachBottomButton(parsed, fragmentView)
             listView?.adapter?.update(true)
         }

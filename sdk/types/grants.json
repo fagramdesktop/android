@@ -95,6 +95,14 @@
       "description": "hold back the notifications the app posts itself while the plugin runs"
     },
     {
+      "name": "notifications.post",
+      "scopes": "none",
+      "tier": "neutral",
+      "title": "InuPluginGrantNotificationsPost",
+      "icon": "msg_notifications",
+      "description": "post system notifications, and be told when one is tapped"
+    },
+    {
       "name": "fetch",
       "scopes": "domain",
       "tier": "neutral",
@@ -168,6 +176,14 @@
       "title": "InuPluginGrantInterceptSend",
       "icon": "msg_edit",
       "description": "see outgoing messages before they are sent, and rewrite or drop them"
+    },
+    {
+      "name": "filterMessages",
+      "scopes": "none",
+      "tier": "caution",
+      "title": "InuPluginGrantFilterMessages",
+      "icon": "menu_hide_gift",
+      "description": "see messages as chats show them, and hide, blur or rewrite them on screen"
     },
     {
       "name": "invokeRpc",

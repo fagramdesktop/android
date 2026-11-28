@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -8,7 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
@@ -22,9 +22,9 @@ import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.MainTabsActivity
-import xie.fa.gram.helpers.icons.ScaledIconDrawable
-import xie.fa.gram.helpers.security.PasscodeHelper
-import xie.fa.gram.helpers.theme.M3MainTabsHelper
+import desu.inugram.helpers.icons.ScaledIconDrawable
+import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.theme.M3MainTabsHelper
 
 
 object MainTabsHelper {
@@ -63,6 +63,10 @@ object MainTabsHelper {
     @JvmStatic
     val isHidden: Boolean
         get() = InuConfig.BOTTOM_TABS_HIDE.value
+
+    @JvmStatic
+    val isHideOnScroll: Boolean
+        get() = InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL.value && !isHidden
 
     @JvmStatic
     val isContactsTabHidden: Boolean
@@ -192,13 +196,8 @@ object MainTabsHelper {
             return Bulletin.BulletinWindow.make(
                 fragment.getParentActivity(),
                 object : Bulletin.Delegate {
-                    override fun getBottomOffset(tag: Int): Int {
-                        var bottomOffset = if (isHidden) 0 else dp(mainTabsHeightWithMargins.toFloat())
-                        if (FoldersHelper.isBottom()) {
-                            bottomOffset += FoldersHelper.barHeightPx()
-                        }
-                        return bottomOffset
-                    }
+                    override fun getBottomOffset(tag: Int): Int =
+                        if (isHidden) 0 else dp(mainTabsHeightWithMargins.toFloat())
                 })
         }
         return null

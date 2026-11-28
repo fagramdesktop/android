@@ -1,11 +1,11 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.util.Log
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
 object InuDatabaseHelper {
-    private const val VERSION = 2
+    private const val VERSION = 3
 
     @JvmStatic
     fun migrate(messagesStorage: MessagesStorage) {
@@ -32,6 +32,27 @@ object InuDatabaseHelper {
             }
             writeKv(db, "version", "2")
             version = 2
+        }
+
+        // ensure local-folders columns exist on dialog_filter without modifying stock LAST_DB_VERSION
+        if (version == 2) {
+            val cols = HashSet<String>()
+            val cursor = db.queryFinalized("PRAGMA table_info(dialog_filter)")
+            try {
+                while (cursor.next()) {
+                    cols.add(cursor.stringValue(1))
+                }
+            } finally {
+                cursor.dispose()
+            }
+            if (!cols.contains("type")) {
+                db.executeFast("ALTER TABLE dialog_filter ADD COLUMN type INTEGER DEFAULT 0").stepThis().dispose()
+            }
+            if (!cols.contains("local")) {
+                db.executeFast("ALTER TABLE dialog_filter ADD COLUMN local INTEGER DEFAULT 0").stepThis().dispose()
+            }
+            writeKv(db, "version", "3")
+            version = 3
         }
 
         Log.d("InuDatabaseHelper", "migrating finished, new version = $version")

@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.collection.LongSparseArray
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R

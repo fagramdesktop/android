@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo

@@ -1,8 +1,8 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
-import xie.fa.gram.helpers.SharePicker
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginStore
+import desu.inugram.helpers.SharePicker
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginStore
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.BaseFragment

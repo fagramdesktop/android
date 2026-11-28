@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlHandles
-import xie.fa.gram.helpers.plugins.tl.TlNames
-import xie.fa.gram.core.plugins.TlTables
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlHandles
+import desu.inugram.helpers.plugins.tl.TlNames
+import desu.inugram.core.plugins.TlTables
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull

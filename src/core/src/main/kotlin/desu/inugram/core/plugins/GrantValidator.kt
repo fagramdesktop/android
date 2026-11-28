@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 /** unknown grant names are ignored, unknown scopes of known grants rejected */
 object GrantValidator {

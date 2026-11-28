@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.security
+package desu.inugram.helpers.security
 
 import android.app.Activity
 import android.content.Context
@@ -8,7 +8,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.search
+package desu.inugram.helpers.search
 
 import android.os.Bundle
 import org.telegram.messenger.AndroidUtilities
@@ -12,7 +12,7 @@ import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
-import xie.fa.gram.helpers.security.ParanoiaHelper
+import desu.inugram.helpers.security.ParanoiaHelper
 import java.util.function.Consumer
 
 

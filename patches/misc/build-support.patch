@@ -5,7 +5,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
 
 ---
  .gitmodules                                   |   3 +
- TMessagesProj/build.gradle                    | 180 ++++++++------
+ TMessagesProj/build.gradle                    | 196 +++++++++------
  TMessagesProj/google-services.json            |  76 +-----
  TMessagesProj/jni/CMakeLists.txt              |   3 +
  TMessagesProj/jni/exports.map                 |   1 +
@@ -20,10 +20,10 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  TMessagesProj_App/jni/CMakeLists.txt          |  10 +
  TMessagesProj_App/jni/lsplant                 |   1 +
  TMessagesProj_AppTests/build.gradle           |   5 +-
- build.gradle                                  |  19 +-
- gradle.properties                             |   2 +-
- settings.gradle                               |  40 +++-
- 19 files changed, 398 insertions(+), 331 deletions(-)
+ build.gradle                                  |  27 ++-
+ gradle.properties                             |   3 +-
+ settings.gradle                               |   5 +-
+ 19 files changed, 384 insertions(+), 335 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -31,10 +31,10 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -55,3 +55,6 @@
- [submodule "TMessagesProj/jni/third_party/libprisma"]
- 	path = TMessagesProj/jni/third_party/libprisma
- 	url = https://github.com/TelegramMessenger/libprisma.git
+@@ -61,3 +61,6 @@
+ [submodule "TMessagesProj/jni/twidget/widget-sandbox"]
+ 	path = TMessagesProj/jni/twidget/widget-sandbox
+ 	url = https://github.com/TelegramMessenger/widget-sandbox.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
      implementation 'androidx.core:core:1.16.0'
      implementation 'androidx.palette:palette:1.0.0'
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
-@@ -72,7 +74,7 @@ dependencies {
+@@ -70,7 +72,7 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -102,11 +104,78 @@ dependencies {
+@@ -107,11 +109,79 @@ dependencies {
      api project(":TMessagesProj_Modules:media3:media-lib-session")
      api project(':jlatexmath')
  
@@ -96,9 +96,10 @@ index 0000000..0000000 100644
 +            '**/ui/settings/WarningBanner.kt'
 +    }
 +}
++def inuPluginless = rootProject.ext.inuPluginless
 +def preprocessInuSources = tasks.register('preprocessInuSources') {
 +    inputs.files(inuSources).withPathSensitivity(PathSensitivity.RELATIVE)
-+    inputs.property('plugins', !rootProject.ext.inuPluginless)
++    inputs.property('plugins', !inuPluginless)
 +    outputs.dir(inuGeneratedSources)
 +    doLast {
 +        def processed = inuSources.files.collectEntries { source ->
@@ -117,12 +118,12 @@ index 0000000..0000000 100644
 +                    case 'if':
 +                        if (argument != 'PLUGINS') throw new GradleException("${source}:${index + 1}: expected #if PLUGINS")
 +                        stack.add([parent: active, alternate: false, line: index + 1])
-+                        active = active && !rootProject.ext.inuPluginless
++                        active = active && !inuPluginless
 +                        break
 +                    case 'else':
 +                        if (argument || stack.empty || stack.last().alternate) throw new GradleException("${source}:${index + 1}: unexpected #else")
 +                        stack.last().alternate = true
-+                        active = stack.last().parent && rootProject.ext.inuPluginless
++                        active = stack.last().parent && inuPluginless
 +                        break
 +                    case 'endif':
 +                        if (argument || stack.empty) throw new GradleException("${source}:${index + 1}: unexpected #endif")
@@ -137,7 +138,7 @@ index 0000000..0000000 100644
 +            [(inuSourceDir.toPath().relativize(source.toPath()).toString()): output.toString()]
 +        }
 +        def targetDir = inuGeneratedSources.get().asFile
-+        delete targetDir
++        targetDir.deleteDir()
 +        processed.each { path, contents ->
 +            def target = new File(targetDir, path)
 +            target.parentFile.mkdirs()
@@ -147,7 +148,7 @@ index 0000000..0000000 100644
  }
  
  android {
-@@ -114,10 +183,19 @@ android {
+@@ -119,10 +189,19 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -167,7 +168,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -130,23 +208,34 @@ android {
+@@ -140,23 +219,34 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_1_8
          targetCompatibility JavaVersion.VERSION_1_8
@@ -182,7 +183,7 @@ index 0000000..0000000 100644
 -        minSdkVersion 23
 +        buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
 +        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-+        testInstrumentationRunnerArguments package: "xie.fa.gram"
++        testInstrumentationRunnerArguments package: "desu.inugram"
 +        minSdkVersion 26
          targetSdkVersion 36
  
@@ -198,7 +199,7 @@ index 0000000..0000000 100644
                  version '3.22.1'
 -                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
 +                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-                 targets 'tmessages.49'
+                 targets 'tmessages.49', 'twidget'
 +                if (!rootProject.ext.inuPluginless) {
 +                    arguments += ['-DINU_EXPORT_SQLITE=ON']
 +                }
@@ -208,15 +209,19 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -157,64 +246,13 @@ android {
+@@ -167,64 +257,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
 -            buildConfigField "String", "BUILD_VERSION_STRING", "\"" + APP_VERSION_NAME + "\""
 -            buildConfigField "String", "BETA_URL", "\"" + getProps("BETA_PRIVATE_URL") + "\""
--            buildConfigField "boolean", "DEBUG_VERSION", "true"
--            buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
--            buildConfigField "boolean", "BUNDLE", "false"
++            buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
++            buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
++            buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
++            buildConfigField "int", "STOCK_VERSION_CODE", String.valueOf(rootProject.ext.stockVerCode)
+             buildConfigField "boolean", "DEBUG_VERSION", "true"
+             buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
+             buildConfigField "boolean", "BUNDLE", "false"
 -            buildConfigField "int", "VERSION_NUM", "0"
 -        }
 -
@@ -227,13 +232,9 @@ index 0000000..0000000 100644
 -            ndk.debugSymbolLevel = 'FULL'
 -            buildConfigField "String", "BUILD_VERSION_STRING", "\"" + APP_VERSION_NAME + "\""
 -            buildConfigField "String", "BETA_URL", "\"" + getProps("BETA_PRIVATE_URL") + "\""
-+            buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
-+            buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-+            buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-+            buildConfigField "int", "STOCK_VERSION_CODE", String.valueOf(rootProject.ext.stockVerCode)
-             buildConfigField "boolean", "DEBUG_VERSION", "true"
-             buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
-             buildConfigField "boolean", "BUNDLE", "false"
+-            buildConfigField "boolean", "DEBUG_VERSION", "true"
+-            buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
+-            buildConfigField "boolean", "BUNDLE", "false"
 -            buildConfigField "int", "VERSION_NUM", "1"
 -        }
 -
@@ -277,7 +278,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -222,12 +260,13 @@ android {
+@@ -232,12 +271,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -294,20 +295,45 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -245,7 +284,6 @@ def getProps(String propName) {
+@@ -255,21 +295,21 @@ def getProps(String propName) {
          return "";
      }
  }
 -apply plugin: 'com.google.gms.google-services'
  
  task checkVisibility {
++    def taskNames = gradle.startParameter.taskNames
++    def isPublicAllowed = !project.hasProperty("IS_PRIVATE") || !project.property("IS_PRIVATE").toBoolean()
++    def privateBuild = file("${projectDir}_AppHockeyApp/afat/HA_private/Telegram-Beta.apk")
      doFirst {
-@@ -267,4 +305,10 @@ task checkVisibility {
+-        def isPrivateBuild = project.gradle.startParameter.taskNames.find {
++        def isPrivateBuild = taskNames.find {
+             it.contains("HA_private") || it.contains("HA_hardcore") || it.contains("Debug") || it.contains("Release")
+         }
+-        def isPublicAllowed = !project.hasProperty("IS_PRIVATE") || !project.property("IS_PRIVATE").toBoolean()
+         if (!isPrivateBuild && !isPublicAllowed) {
+             throw new GradleException("Building public version of private code!")
+         }
+     }
+     doLast {
+-        if (project.gradle.startParameter.taskNames.find { it.contains("HA_public") }) {
+-            def privateBuild = file("${projectDir}_AppHockeyApp/afat/HA_private/Telegram-Beta.apk")
++        if (taskNames.find { it.contains("HA_public") }) {
+             if (privateBuild.exists()) {
+                 privateBuild.delete()
+             }
+@@ -277,4 +317,16 @@ task checkVisibility {
      }
  }
  
 -preBuild.dependsOn checkVisibility
 +preBuild.dependsOn checkVisibility, preprocessInuSources
++
++// the SMAP attribute encodes source line counts, so any kotlin edit changes the class ABI as gradle
++// fingerprints it and javac recompiles every java dependent
++tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
++    if (name.contains('Debug')) compilerOptions.freeCompilerArgs.add('-Xno-source-debug-extension')
++}
 +
 +if (!rootProject.ext.inuPluginless) {
 +    tasks.matching { it.name ==~ /merge.*AndroidTestJniLibFolders/ }.configureEach {
@@ -336,7 +362,7 @@ index 0000000..0000000 100644
 +        "mobilesdk_app_id": "1:1058545853294:android:fd3a66d8c6bde26b45177f",
          "android_client_info": {
 -          "package_name": "org.telegram.messenger"
-+          "package_name": "xie.fa.gram"
++          "package_name": "desu.inugram"
          }
        },
 -      "oauth_client": [
@@ -370,7 +396,7 @@ index 0000000..0000000 100644
 +        "mobilesdk_app_id": "1:1058545853294:android:d6b70c9beedf100745177f",
          "android_client_info": {
 -          "package_name": "org.telegram.messenger.beta"
-+          "package_name": "xie.fa.gram.beta"
++          "package_name": "desu.inugram.beta"
          }
        },
 -      "oauth_client": [
@@ -431,7 +457,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -174,6 +174,9 @@ set_target_properties(sqlite PROPERTIES
+@@ -176,6 +176,9 @@ set_target_properties(sqlite PROPERTIES
          ANDROID_ARM_MODE arm)
  target_compile_definitions(sqlite PUBLIC
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -458,7 +484,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -55,6 +55,21 @@
+@@ -82,6 +82,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -472,7 +498,7 @@ index 0000000..0000000 100644
 +-dontwarn org.bouncycastle.openssl.**
 +-dontwarn org.objectweb.asm.**
 +-dontwarn com.google.crypto.tink.**
-+-keep class xie.fa.gram.** { *; }
++-keep class desu.inugram.** { *; }
 +-dontobfuscate
 +-dontoptimize
 +# /inu
@@ -493,11 +519,11 @@ index 0000000..0000000 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -603,6 +604,12 @@
+@@ -610,6 +611,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  
-+        <receiver android:name="xie.fa.gram.helpers.update.ApkInstaller$UpdateReceiver" android:exported="false">
++        <receiver android:name="desu.inugram.helpers.update.ApkInstaller$UpdateReceiver" android:exported="false">
 +            <intent-filter>
 +                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
 +            </intent-filter>
@@ -542,7 +568,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1068,7 +1068,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1092,7 +1092,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -571,7 +597,7 @@ index 0000000..0000000 100644
  
  import org.json.JSONArray;
  import org.json.JSONException;
-@@ -2982,7 +2980,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -2984,7 +2982,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                              put("parameters", new JSONObject() {{
                                  put("gateway", "stripe");
                                  put("stripe:publishableKey", providerApiKey);
@@ -580,7 +606,7 @@ index 0000000..0000000 100644
                              }});
                          }
                      }});
-@@ -3417,7 +3415,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3419,7 +3417,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                                  cardName = "Android Pay";
                              }
                          } else {
@@ -589,7 +615,7 @@ index 0000000..0000000 100644
                              paymentJson = String.format(Locale.US, "{\"type\":\"%1$s\", \"id\":\"%2$s\"}", t.getType(), t.getId());
                              Card card = t.getCard();
                              cardName = card.getBrand() + " *" + card.getLast4();
-@@ -3906,16 +3904,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3908,16 +3906,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
              month = null;
              year = null;
          }
@@ -613,7 +639,7 @@ index 0000000..0000000 100644
          cardName = card.getBrand() + " *" + card.getLast4();
  
          boolean skipDateCheck = false;
-@@ -3932,7 +3930,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3934,7 +3932,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          if (!card.validateNumber()) {
              shakeField(FIELD_CARD);
              return false;
@@ -622,7 +648,7 @@ index 0000000..0000000 100644
              shakeField(FIELD_EXPIRE_DATE);
              return false;
          } else if (need_card_name && inputFields[FIELD_CARDNAME].length() == 0) {
-@@ -3951,8 +3949,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3953,8 +3951,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          showEditDoneProgress(true, true);
          try {
              if ("stripe".equals(paymentForm.native_provider)) {
@@ -637,7 +663,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -954,29 +954,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1038,29 +1038,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
      }
  
      public String getVersionName() {
@@ -664,7 +690,7 @@ index 0000000..0000000 100644
 -            FileLog.e(e);
 -        }
 -        return null;
-+        return xie.fa.gram.helpers.update.UpdateHelper.getFullVersionInfo();
++        return desu.inugram.helpers.update.UpdateHelper.getFullVersionInfo();
      }
  
      @Override
@@ -703,7 +729,7 @@ index 0000000..0000000 100644
      buildToolsVersion '36.0.0'
  
 -    defaultConfig.applicationId = APP_PACKAGE
-+    defaultConfig.applicationId = "xie.fa.gram"
++    defaultConfig.applicationId = "desu.inugram"
  
  
      lintOptions {
@@ -853,7 +879,7 @@ index 0000000..0000000 100644
              cmake {
 -                version '3.22.1'
 -                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
--                targets 'tmessages.49'
+-                targets 'tmessages.49', 'twidget'
 +                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
 +                targets 'lsplant'
 +                if (rootProject.ext.ccachePath) {
@@ -1005,7 +1031,7 @@ index 0000000..0000000 100644
 +        "mobilesdk_app_id": "1:1058545853294:android:fd3a66d8c6bde26b45177f",
          "android_client_info": {
 -          "package_name": "org.telegram.messenger"
-+          "package_name": "xie.fa.gram"
++          "package_name": "desu.inugram"
          }
        },
 -      "oauth_client": [
@@ -1039,7 +1065,7 @@ index 0000000..0000000 100644
 +        "mobilesdk_app_id": "1:1058545853294:android:d6b70c9beedf100745177f",
          "android_client_info": {
 -          "package_name": "org.telegram.messenger.beta"
-+          "package_name": "xie.fa.gram.beta"
++          "package_name": "desu.inugram.beta"
          }
        },
 -      "oauth_client": [
@@ -1144,15 +1170,15 @@ index 0000000..0000000 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -10,7 +10,7 @@ buildscript {
-         classpath 'com.google.gms:google-services:4.3.15'
+         classpath 'com.google.gms:google-services:4.5.0'
          classpath 'com.huawei.agconnect:agcp:1.9.1.301'
-         classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.0'
+         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
 -        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"
 +        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20"
      }
  }
  repositories {
-@@ -52,4 +52,19 @@ subprojects {
+@@ -52,4 +52,27 @@ subprojects {
              }
          }
      }
@@ -1166,19 +1192,27 @@ index 0000000..0000000 100644
 +
 +def commitId = System.getenv('COMMIT_ID')
 +
++abstract class InuBuildDateSource implements ValueSource<String, org.gradle.api.provider.ValueSourceParameters.None> {
++    @Override
++    String obtain() { java.time.LocalDate.now().toString() }
++}
++
 +ext {
 +  inuPluginless = (findProperty('inu.pluginless') ?: inuBuildProperties.getProperty('inu.pluginless', 'false')).toBoolean()
 +  verName = "${APP_VERSION_NAME}${commitId != null ? "-${commitId.take(7)}" : ''}"
 +  verCode = Integer.parseInt(System.getenv('INU_BUILD') ?: "${1000000 + Integer.parseInt(APP_VERSION_CODE)}")
 +  stockVerCode = Integer.parseInt(APP_VERSION_CODE)
-+  buildDate = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ISO_DATE)
-+  ccachePath = ['sh', '-c', 'command -v ccache'].execute().text.trim() ?: null
++  buildDate = providers.of(InuBuildDateSource) {}.get()
++  ccachePath = providers.exec {
++    commandLine 'sh', '-c', 'command -v ccache'
++    ignoreExitValue = true
++  }.standardOutput.asText.get().trim() ?: null
 +}
 diff --git a/gradle.properties b/gradle.properties
 index 0000000..0000000 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,7 +25,7 @@ org.gradle.daemon=true
+@@ -25,9 +25,10 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
@@ -1187,46 +1221,14 @@ index 0000000..0000000 100644
  android.defaults.buildfeatures.buildconfig=true
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
+ android.enableResourceOptimizations=true
+ org.gradle.tooling.parallel=true
++org.gradle.configuration-cache=true
 diff --git a/settings.gradle b/settings.gradle
 index 0000000..0000000 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -1,9 +1,41 @@
-+import java.nio.channels.FileChannel
-+import java.nio.channels.FileLock
-+import java.nio.file.StandardOpenOption
-+
-+abstract class InuBuildLock implements BuildService<Params>, AutoCloseable {
-+    interface Params extends BuildServiceParameters {
-+        Property<String> getLockPath()
-+    }
-+
-+    private final FileChannel channel
-+    private final FileLock lock
-+
-+    InuBuildLock() {
-+        def file = new File(parameters.lockPath.get())
-+        file.parentFile.mkdirs()
-+        channel = FileChannel.open(file.toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE)
-+        def acquired = channel.tryLock()
-+        if (acquired == null) {
-+            println "> Waiting for another build to release ${file}"
-+            acquired = channel.lock()
-+        }
-+        lock = acquired
-+    }
-+
-+    @Override
-+    void close() {
-+        lock.release()
-+        channel.close()
-+    }
-+}
-+
-+gradle.sharedServices.registerIfAbsent('inuBuildLock', InuBuildLock) {
-+    parameters.lockPath = new File(settingsDir, '.gradle/inu-build.lock').absolutePath
-+}.get()
-+
+@@ -1,9 +1,6 @@
  include ':TMessagesProj'
  include ':TMessagesProj_App'
 -include ':TMessagesProj_AppHuawei'

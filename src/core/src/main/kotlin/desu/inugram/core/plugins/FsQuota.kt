@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 object FsQuota {
     /** Keep in sync with Rust `fs::DEFAULT_QUOTA_BYTES`. */

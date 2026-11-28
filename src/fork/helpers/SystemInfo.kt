@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.Manifest
 import android.content.Context
@@ -9,7 +9,10 @@ import android.os.Environment
 import android.os.PowerManager
 import android.os.Process
 import android.os.UserManager
-import xie.fa.gram.helpers.update.UpdateHelper
+// #if PLUGINS
+import desu.inugram.helpers.plugins.PluginManager
+// #endif
+import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.SharedConfig
@@ -37,6 +40,9 @@ object SystemInfo {
                 if (!value.isNullOrEmpty()) append("$prop=$value ")
             }
         }
+        // #if PLUGINS
+        append("\nplugins: ").append(PluginManager.plugins().filter { it.running }.map { it.describeForLog() })
+        // #endif
     }
 
     private fun profileInfo(): String = buildString {

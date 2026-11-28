@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites
-import xie.fa.gram.helpers.plugins.tl.TlFlags
-import xie.fa.gram.helpers.plugins.tl.TlReflect
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.helpers.plugins.telegram.PluginWrites
+import desu.inugram.helpers.plugins.tl.TlFlags
+import desu.inugram.helpers.plugins.tl.TlReflect
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue

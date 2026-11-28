@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.icons
+package desu.inugram.helpers.icons
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter

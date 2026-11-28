@@ -11,12 +11,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapte
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
-@@ -1196,7 +1196,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -1199,7 +1199,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                              resultLength = result.length() + 1;
                              break;
                          }
 -                    } else if (ch == '#') {
-+                    } else if (ch == '#' && !xie.fa.gram.InuConfig.HIDE_HASHTAG_SUGGESTIONS.getValue()) {
++                    } else if (ch == '#' && !desu.inugram.InuConfig.HIDE_HASHTAG_SUGGESTIONS.getValue()) {
                          if (ChatObject.isChannelAndNotMegaGroup(currentChat) && !TextUtils.isEmpty(ChatObject.getPublicUsername(currentChat))) {
                              hintHashtag = text.substring(a);
                              if (hintHashtag.length() < 4 || !hintHashtag.matches("^[#$][\\p{L}_-]+$"))

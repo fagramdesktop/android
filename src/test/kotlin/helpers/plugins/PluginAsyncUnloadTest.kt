@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.jvmfixture.JvmFixture
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -15,7 +15,7 @@ class PluginAsyncUnloadTest {
         val engine = plugin.engine!!
         try {
             assertEquals("ready", engine.evaluate("""
-                const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                 fixture.setStaticField('tag', 'before');
                 inu.onUnload(() => new Promise(resolve => {
                     fixture.setStaticField('task', inu.jvm.runnable(() => {

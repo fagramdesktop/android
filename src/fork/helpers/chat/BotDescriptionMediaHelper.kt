@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLoader

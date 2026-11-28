@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.io.PluginLocalStorage
+import desu.inugram.helpers.plugins.io.PluginLocalStorage
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import org.junit.After

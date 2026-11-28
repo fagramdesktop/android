@@ -1,11 +1,11 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.app.Dialog
 import android.text.TextPaint
 import android.view.View
 import android.widget.TextView
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.security.PasscodeHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ContactsController
 import org.telegram.messenger.Emoji

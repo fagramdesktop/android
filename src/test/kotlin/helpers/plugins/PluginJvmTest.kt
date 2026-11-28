@@ -1,13 +1,13 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import org.json.JSONArray
 import android.os.Bundle
 import android.util.Base64
 import android.util.LruCache
 import android.util.SparseArray
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.jvmfixture.JvmFixture
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,21 +64,6 @@ class PluginJvmTest {
 
         val with = startPlugin("reflective", scoped)
         assertTrue(with.js.jvmInstalled)
-    }
-
-    @Test
-    fun cross_compatibility_class_lookups_resolve_across_inugram_and_fagram_prefixes() {
-        val plugin = startPlugin("reflective", scoped)
-        val inugramName = "desu.inugram.jvmfixture.JvmFixture"
-        val desuInuName = "desu.inu.jvmfixture.JvmFixture"
-        val inuName = "inu.jvmfixture.JvmFixture"
-        val xieFaName = "xie.fa.jvmfixture.JvmFixture"
-
-        assertEquals('C', readHandleKind(plugin.jvm(PluginJvm.OP_CLASS, name = inugramName)))
-        assertEquals('C', readHandleKind(plugin.jvm(PluginJvm.OP_CLASS, name = desuInuName)))
-        assertEquals('C', readHandleKind(plugin.jvm(PluginJvm.OP_CLASS, name = inuName)))
-        assertEquals('C', readHandleKind(plugin.jvm(PluginJvm.OP_CLASS, name = xieFaName)))
-        assertEquals('C', readHandleKind(plugin.jvm(PluginJvm.OP_CLASS, name = fixtureClass)))
     }
 
     @Test
@@ -266,7 +251,7 @@ class PluginJvmTest {
     @Test
     fun a_covariant_override_is_one_method_rather_than_an_overload_of_its_bridge() {
         val plugin = engineWith()
-        plugin.js("globalThis.child = new (inu.jvm.cls('xie.fa.gram.jvmfixture.JvmSuperChild'))()")
+        plugin.js("globalThis.child = new (inu.jvm.cls('desu.inugram.jvmfixture.JvmSuperChild'))()")
         assertEquals("Vtrue", plugin.outcome("child.call('itself') !== null"))
         assertEquals("Vchild", plugin.outcome("child.call('describe')"))
     }
@@ -436,8 +421,8 @@ class PluginJvmTest {
     @Test
     fun a_static_use_initializes_the_class_where_reflection_would_have() {
         val plugin = engineFor(scoped)
-        assertEquals("Vclinit", plugin.outcome("inu.jvm.cls('xie.fa.gram.jvmfixture.JvmLazy').getStaticField('initializedBy')"))
-        assertEquals("Vclinit", plugin.outcome("inu.jvm.cls('xie.fa.gram.jvmfixture.JvmLazy').callStatic('whoInitialized')"))
+        assertEquals("Vclinit", plugin.outcome("inu.jvm.cls('desu.inugram.jvmfixture.JvmLazy').getStaticField('initializedBy')"))
+        assertEquals("Vclinit", plugin.outcome("inu.jvm.cls('desu.inugram.jvmfixture.JvmLazy').callStatic('whoInitialized')"))
     }
 
     @Test
@@ -508,9 +493,9 @@ class PluginJvmTest {
     private fun base64(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
     private companion object {
-        const val PLUGIN_PACKAGE = "xie.fa.gram.helpers.plugins"
+        const val PLUGIN_PACKAGE = "desu.inugram.helpers.plugins"
 
-        const val PROBE_CLASS = "xie.fa.gram.probe.Probe"
+        const val PROBE_CLASS = "desu.inugram.probe.Probe"
 
         const val BLANK_ID = "00000000000000000000000000000000"
     }

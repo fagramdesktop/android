@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.translate.TranslationProviderHelper
+import desu.inugram.InuConfig
+import desu.inugram.helpers.translate.TranslationProviderHelper
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

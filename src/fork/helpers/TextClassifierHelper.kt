@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.os.Build
 import android.os.LocaleList
@@ -8,7 +8,7 @@ import android.view.textclassifier.TextClassifier
 import android.view.textclassifier.TextSelection
 import android.widget.TextView
 import androidx.annotation.RequiresApi
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 
 object TextClassifierHelper {
     private val ALLOWED_ENTITIES = setOf(

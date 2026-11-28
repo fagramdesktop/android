@@ -1,37 +1,51 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 1 Jun 2026 16:20:23 +0400
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 14 Nov 2026 18:31:03 +0400
 Subject: hiding messages from blocked users (with a spoiler or completely)
 
 ---
- .../messenger/MediaDataController.java        |  4 +-
- .../org/telegram/messenger/MessageObject.java |  4 +-
+ .../widget/LinearLayoutManager.java           |  2 +-
+ .../messenger/MediaDataController.java        |  4 +--
+ .../org/telegram/messenger/MessageObject.java |  5 +--
  .../messenger/MessagesController.java         |  3 ++
- .../messenger/NotificationsController.java    |  9 ++--
- .../telegram/ui/Cells/ChatMessageCell.java    |  4 +-
- .../org/telegram/ui/Cells/DialogCell.java     |  4 +-
- .../java/org/telegram/ui/ChatActivity.java    | 49 ++++++-------------
- 7 files changed, 32 insertions(+), 45 deletions(-)
+ .../messenger/NotificationsController.java    | 27 +++++++++++-----
+ .../telegram/ui/Cells/ChatMessageCell.java    |  4 +--
+ .../org/telegram/ui/Cells/DialogCell.java     |  4 +--
+ .../java/org/telegram/ui/ChatActivity.java    | 32 +++++++++++++++----
+ 8 files changed, 57 insertions(+), 24 deletions(-)
 
+diff --git a/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java b/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java
++++ b/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java
+@@ -2034,7 +2034,7 @@ public class LinearLayoutManager extends RecyclerView.LayoutManager implements
+     // fully visible depending on the arguments provided. Completely invisible children are not
+     // acceptable by this method, but could be returned
+     // using #findOnePartiallyOrCompletelyInvisibleChild
+-    View findOneVisibleChild(int fromIndex, int toIndex, boolean completelyVisible,
++    public View findOneVisibleChild(int fromIndex, int toIndex, boolean completelyVisible,
+             boolean acceptPartiallyVisible) {
+         ensureLayoutState();
+         @ViewBoundsCheck.ViewBounds int preferredBoundsFlag = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -7005,7 +7005,7 @@ public class MediaDataController extends BaseController {
+@@ -7007,7 +7007,7 @@ public class MediaDataController extends BaseController {
      }
  
      public static void addTextStyleRuns(MessageObject msg, Spannable text) {
 -        addTextStyleRuns(msg.messageOwner.entities, msg.messageText, text, -1);
-+        addTextStyleRuns(xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(msg), msg.messageText, text, -1);
++        addTextStyleRuns(desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(msg), msg.messageText, text, -1);
      }
  
      public static void addTextStyleRuns(TLRPC.DraftMessage msg, Spannable text, int allowedFlags) {
-@@ -7013,7 +7013,7 @@ public class MediaDataController extends BaseController {
+@@ -7015,7 +7015,7 @@ public class MediaDataController extends BaseController {
      }
  
      public static void addTextStyleRuns(MessageObject msg, Spannable text, int allowedFlags) {
 -        addTextStyleRuns(msg.messageOwner.entities, msg.messageText, text, allowedFlags);
-+        addTextStyleRuns(xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(msg), msg.messageText, text, allowedFlags);
++        addTextStyleRuns(desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(msg), msg.messageText, text, allowedFlags);
      }
  
      public static void addTextStyleRuns(ArrayList<TLRPC.MessageEntity> entities, CharSequence messageText, Spannable text) {
@@ -39,21 +53,29 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -646,7 +646,7 @@ public class MessageObject {
+@@ -347,6 +347,7 @@ public class MessageObject {
+     public TLRPC.TL_channelAdminLogEvent currentEvent;
+ 
+     public boolean forceUpdate;
++    public boolean inu_spoiled;
+ 
+     public SendAnimationData sendAnimationData;
+ 
+@@ -650,7 +651,7 @@ public class MessageObject {
      }
  
      public boolean hasMediaSpoilers() {
 -        return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview()) || isHiddenSensitive();
-+        return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview() || xie.fa.gram.helpers.chat.BlockedMessagesHelper.shouldSpoil(this)) || isHiddenSensitive();
++        return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview() || desu.inugram.helpers.chat.BlockedMessagesHelper.shouldSpoil(this)) || isHiddenSensitive();
      }
  
      public Boolean isSensitiveCached;
-@@ -8006,7 +8006,7 @@ public class MessageObject {
+@@ -8223,7 +8224,7 @@ public class MessageObject {
              entities.add(entityItalic);
              return addEntitiesToText(text, entities, isOutOwner(), true, photoViewer, useManualParse);
          } else {
 -            return addEntitiesToText(text, getEntities(), isOutOwner(), true, photoViewer, useManualParse);
-+            return addEntitiesToText(text, xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(this, getEntities()), isOutOwner(), true, photoViewer, useManualParse);
++            return addEntitiesToText(text, desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(this, getEntities()), isOutOwner(), true, photoViewer, useManualParse);
          }
      }
  
@@ -61,11 +83,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8939,6 +8939,9 @@ public class MessagesController extends BaseController implements NotificationCe
-                 totalBlockedCount = xie.fa.gram.helpers.security.ParanoiaHelper.adjustBlockedTotal(currentAccount, totalBlockedCount);
+@@ -8976,6 +8976,9 @@ public class MessagesController extends BaseController implements NotificationCe
+                 totalBlockedCount = desu.inugram.helpers.security.ParanoiaHelper.adjustBlockedTotal(currentAccount, totalBlockedCount);
                  loadingBlockedPeers = false;
                  getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-+                if (!blockedEndReached && xie.fa.gram.helpers.chat.BlockedMessagesHelper.isEnabled()) {
++                if (!blockedEndReached && desu.inugram.helpers.chat.BlockedMessagesHelper.isEnabled()) {
 +                    getBlockedPeers(false);
 +                }
              }
@@ -75,12 +97,54 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -2526,16 +2526,17 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1062,6 +1062,10 @@ public class NotificationsController extends BaseController implements Notificat
+                     if (oldMessage != null && (oldMessage.isReactionPush || oldMessage.isStoryReactionPush)) {
+                         oldMessage = null;
+                     }
++                    if (oldMessage != null && desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
++                        desu.inugram.helpers.NotificationsHelper.removeFromNotifications(messageObject);
++                        continue;
++                    }
+                     if (oldMessage != null) {
+                         updated = true;
+                         sparseArray.put(messageObject.getId(), messageObject);
+@@ -1134,7 +1138,10 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+             for (int a = 0; a < messageObjects.size(); a++) {
+                 MessageObject messageObject = messageObjects.get(a);
+-                if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) continue;
++                if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
++                    desu.inugram.helpers.NotificationsHelper.removeFromNotifications(messageObject);
++                    continue;
++                }
+                 if (messageObject.messageOwner != null && (messageObject.isImportedForward() ||
+                         messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL ||
+                         messageObject.messageOwner.silent && (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionContactSignUp || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserJoined)) ||
+@@ -1611,6 +1618,9 @@ public class NotificationsController extends BaseController implements Notificat
+                         continue;
+                     }
+                     MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
++                    if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
++                        continue;
++                    }
+                     if (isPersonalMessage(messageObject)) {
+                         personalCount++;
+                     }
+@@ -1682,7 +1692,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 for (int a = 0; a < push.size(); a++) {
+                     MessageObject messageObject = push.get(a);
+                     int mid = messageObject.getId();
+-                    if (pushMessagesDict.indexOfKey(mid) >= 0) {
++                    if (pushMessagesDict.indexOfKey(mid) >= 0 || desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
+                         continue;
+                     }
+                     if (isPersonalMessage(messageObject)) {
+@@ -2541,16 +2551,17 @@ public class NotificationsController extends BaseController implements Notificat
              return null;
          }
          String text = messageObject.messageOwner.message;
 -        if (text == null || messageObject.messageOwner.entities == null) {
-+        if (text == null || messageObject.messageOwner.entities == null && !xie.fa.gram.helpers.chat.BlockedMessagesHelper.shouldSpoil(messageObject)) {
++        if (text == null || messageObject.messageOwner.entities == null && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldSpoil(messageObject)) {
              return null;
          }
          StringBuilder stringBuilder = new StringBuilder(text);
@@ -90,32 +154,50 @@ index 0000000..0000000 100644
 -        for (int i = 0; i < messageObject.messageOwner.entities.size(); i++) {
 -            if (messageObject.messageOwner.entities.get(i) instanceof TLRPC.TL_messageEntitySpoiler) {
 -                TLRPC.TL_messageEntitySpoiler spoiler = (TLRPC.TL_messageEntitySpoiler) messageObject.messageOwner.entities.get(i);
-+        ArrayList<TLRPC.MessageEntity> entities = xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(messageObject);
++        ArrayList<TLRPC.MessageEntity> entities = desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(messageObject);
 +        for (int i = 0; i < entities.size(); i++) {
 +            if (entities.get(i) instanceof TLRPC.TL_messageEntitySpoiler) {
 +                TLRPC.TL_messageEntitySpoiler spoiler = (TLRPC.TL_messageEntitySpoiler) entities.get(i);
                  for (int j = 0; j < spoiler.length; j++) {
                      stringBuilder.setCharAt(spoiler.offset + j, spoilerChars[j % spoilerChars.length]);
                  }
+@@ -4369,7 +4380,7 @@ public class NotificationsController extends BaseController implements Notificat
+             boolean hasNewMessages = false;
+             if (pushMessages.size() <= 1 || !allowSummary) {
+                 boolean[] text = new boolean[1];
+-                String message = lastMessage = getStringForMessage(lastMessageObject, false, text, null);
++                String message = lastMessage = desu.inugram.helpers.NotificationsHelper.applyFilteredText(lastMessageObject, getStringForMessage(lastMessageObject, false, text, null), replaceSpoilers(lastMessageObject));
+                 silent = isSilentMessage(lastMessageObject) ? 1 : 0;
+                 if (message == null) {
+                     return;
+@@ -4398,7 +4409,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 boolean[] text = new boolean[1];
+                 for (int i = 0; i < count; i++) {
+                     MessageObject messageObject = pushMessages.get(i);
+-                    String message = getStringForMessage(messageObject, false, text, null);
++                    String message = desu.inugram.helpers.NotificationsHelper.applyFilteredText(messageObject, getStringForMessage(messageObject, false, text, null), replaceSpoilers(messageObject));
+                     if (message == null || !messageObject.isStoryPush && messageObject.messageOwner.date <= dismissDate) {
+                         continue;
+                     }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -7434,7 +7434,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6945,7 +6945,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          hasInvoicePrice = false;
                      }
                  }
--                hasLinkPreview = !messageObject.isRestrictedMessage && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
-+                hasLinkPreview = !messageObject.isRestrictedMessage && !xie.fa.gram.helpers.chat.BlockedMessagesHelper.shouldSpoil(messageObject) && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
+-                hasLinkPreview = !messageObject.isRestrictedMessage && !messageObject.linksHidden && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
++                hasLinkPreview = !messageObject.isRestrictedMessage && !messageObject.linksHidden && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldSpoil(messageObject) && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
                  TLRPC.WebPage webpage = hasLinkPreview ? MessageObject.getMedia(messageObject.messageOwner).webpage : null;
                  if (messageObject.isStoryMention()) {
                      hasLinkPreview = true;
-@@ -19574,7 +19574,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16715,7 +16715,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          }
                          stringFinalText = TextUtils.ellipsize(stringFinalText, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          if (stringFinalText instanceof Spannable && messageObject.replyMessageObject.messageOwner != null) {
 -                            MediaDataController.addTextStyleRuns(messageObject.replyMessageObject.messageOwner.entities, messageObject.replyMessageObject.caption, (Spannable) stringFinalText);
-+                            MediaDataController.addTextStyleRuns(xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(messageObject.replyMessageObject), messageObject.replyMessageObject.caption, (Spannable) stringFinalText);
++                            MediaDataController.addTextStyleRuns(desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(messageObject.replyMessageObject), messageObject.replyMessageObject.caption, (Spannable) stringFinalText);
                              stringFinalText = TextUtils.ellipsize(stringFinalText, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          }
                      } else if (messageObject.replyMessageObject != null && messageObject.replyMessageObject.messageText != null && messageObject.replyMessageObject.messageText.length() > 0) {
@@ -123,21 +205,21 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -1905,7 +1905,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1951,7 +1951,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                              if (message != null) {
                                                  message.spoilLoginCode();
                                              }
 -                                            MediaDataController.addTextStyleRuns(message.messageOwner.entities, message.caption, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
-+                                            MediaDataController.addTextStyleRuns(xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(message), message.caption, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
++                                            MediaDataController.addTextStyleRuns(desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(message), message.caption, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
                                              MediaDataController.addAnimatedEmojiSpans(message.messageOwner.entities, msgBuilder, currentMessagePaint == null ? null : currentMessagePaint.getFontMetricsInt());
                                          }
                                          messageString = new SpannableStringBuilder(emoji).append(msgBuilder);
-@@ -6012,7 +6012,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6058,7 +6058,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  if (message != null) {
                      message.spoilLoginCode();
                  }
 -                MediaDataController.addTextStyleRuns(message.messageOwner.entities, mess, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
-+                MediaDataController.addTextStyleRuns(xie.fa.gram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(message), mess, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
++                MediaDataController.addTextStyleRuns(desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(message), mess, msgBuilder, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
                  if (message != null && message.messageOwner != null) {
                      MediaDataController.addAnimatedEmojiSpans(message.messageOwner.entities, msgBuilder, currentMessagePaint == null ? null : currentMessagePaint.getFontMetricsInt());
                  }
@@ -145,107 +227,140 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3054,6 +3054,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -1848,7 +1848,7 @@ public class ChatActivity extends BaseFragment implements
+                 int i = position - chatAdapter.messagesStartRow;
+                 if (i >= 0 && i < messages.size()) {
+                     MessageObject messageObject = messages.get(i);
+-                    if (messageObject.contentType == 0) {
++                    if (messageObject.contentType == 0 && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldHide(messageObject)) {
+                         if (!unselect && alreadySelectedMessagesIds.get(messageObject.getId(), null) == null) {
+                             return true;
+                         }
+@@ -2984,6 +2984,8 @@ public class ChatActivity extends BaseFragment implements
              .addGlobal(NotificationCenter.didApplyNewTheme)
              .addGlobal(NotificationCenter.goingToPreviewTheme);
  
-+        xie.fa.gram.helpers.chat.BlockedMessagesHelper.ensureBlockedPeersLoaded(currentAccount);
++        desu.inugram.helpers.chat.BlockedMessagesHelper.ensureBlockedPeersLoaded(currentAccount);
 +
          if (chatMode == MODE_EDIT_BUSINESS_LINK) {
              observersGroup.add(NotificationCenter.businessLinksUpdated);
          }
-@@ -23251,6 +23253,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4305,6 +4307,7 @@ public class ChatActivity extends BaseFragment implements
+                 @Override
+                 public void onShowSubMenu() {
+                     updateScrimSourceBitmap();
++                    desu.inugram.helpers.chat.ChatActionsHelper.updateRevealItem(ChatActivity.this);
+                 }
+ 
+                 @Override
+@@ -6597,6 +6600,11 @@ public class ChatActivity extends BaseFragment implements
+ 
+             boolean computingScroll;
+ 
++            @Override
++            public View findOneVisibleChild(int fromIndex, int toIndex, boolean completelyVisible, boolean acceptPartiallyVisible) {
++                return desu.inugram.helpers.chat.BlockedMessagesHelper.findHiddenAtEdge(this, super.findOneVisibleChild(fromIndex, toIndex, completelyVisible, acceptPartiallyVisible), fromIndex, toIndex, getParentStart(), getHeight() - getPaddingBottom());
++            }
++
+             @Override
+             public int getStartForFixGap() {
+                 int padding = (int) chatListViewPaddingTop;
+@@ -13042,7 +13050,7 @@ public class ChatActivity extends BaseFragment implements
+                 groupedMessages = null;
+             }
+         }
+-        return groupedMessages;
++        return desu.inugram.helpers.chat.BlockedMessagesHelper.filterGroup(groupedMessages);
+     }
+ 
+     public void jumpToDate(int date) {
+@@ -16876,7 +16884,7 @@ public class ChatActivity extends BaseFragment implements
+                 keyboardOffset = chatActivityEnterView.getEmojiPadding();
+             }
+ 
+-            final boolean visibleToBeRead = !BaseFragment.hasSheets(this) && (currentChat == null || !ChatObject.isChannelAndNotMegaGroup(currentChat) || view.getMeasuredHeight() > 0 && top + view.getMeasuredHeight() * (messageCell == null || messageCell.getCurrentPosition() == null ? .80f : 1f) < clipBottomFinal);
++            final boolean visibleToBeRead = !BaseFragment.hasSheets(this) && (currentChat == null || !ChatObject.isChannelAndNotMegaGroup(currentChat) || view instanceof desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView || view.getMeasuredHeight() > 0 && top + view.getMeasuredHeight() * (messageCell == null || messageCell.getCurrentPosition() == null ? .80f : 1f) < clipBottomFinal);
+ 
+             final float visibleTop = getServiceTop(view);
+             final int visibleBackgroundHeight = getServiceHeight(view);
+@@ -17023,6 +17031,8 @@ public class ChatActivity extends BaseFragment implements
+                 }
+             } else if (view instanceof BotHelpCell) {
+                 view.invalidate();
++            } else if (view instanceof desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView) {
++                messageObject = ((desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView) view).messageObject;
+             } else if (view instanceof ChatLoadingCell) {
+                 ((ChatLoadingCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
+             } else if (view instanceof UserInfoCell) {
+@@ -23834,6 +23844,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.screenshotTook) {
              updateInformationForScreenshotDetector();
          } else if (id == NotificationCenter.blockedUsersDidLoad) {
-+            if (xie.fa.gram.helpers.chat.BlockedMessagesHelper.isEnabled() && chatAdapter != null) {
-+                chatAdapter.notifyDataSetChanged(true);
-+            }
++            desu.inugram.helpers.chat.BlockedMessagesHelper.onFilteringChanged(this, chatAdapter);
              if (currentUser != null && !UserObject.isReplyUser(currentUser)) {
                  boolean oldValue = userBlocked;
                  userBlocked = getMessagesController().blockePeers.indexOfKey(currentUser.id) >= 0;
-@@ -37286,6 +37291,12 @@ public class ChatActivity extends BaseFragment implements
-         private int messagesEndRow;
+@@ -26727,7 +26738,7 @@ public class ChatActivity extends BaseFragment implements
+                         newMentionsCount++;
+                     }
+                 }
+-                if (!isAd) {
++                if (!isAd && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldHide(obj)) {
+                     newUnreadMessageCount++;
+                 }
+                 if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
+@@ -27102,7 +27113,7 @@ public class ChatActivity extends BaseFragment implements
+                         newMentionsCount++;
+                     }
+                 }
+-                if (!isAd) {
++                if (!isAd && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldHide(obj)) {
+                     newUnreadMessageCount++;
+                 }
+                 if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
+@@ -38047,6 +38058,8 @@ public class ChatActivity extends BaseFragment implements
+             }
+         }
  
-         public ArrayList<MessageObject> getMessages() {
-+            return xie.fa.gram.helpers.chat.BlockedMessagesHelper.isHideMode() ? inu_visibleMessages : inu_getSourceMessages();
-+        }
++        public final java.util.HashSet<MessageObject> inu_hiddenMessages = new java.util.HashSet<>();
 +
-+        public final ArrayList<MessageObject> inu_visibleMessages = new ArrayList<>();
-+
-+        public ArrayList<MessageObject> inu_getSourceMessages() {
-             if (isFrozen) {
-                 return frozenMessages;
-             } else if (isFiltered) {
-@@ -37360,14 +37371,7 @@ public class ChatActivity extends BaseFragment implements
+         public boolean isFrozen;
+         public ArrayList<MessageObject> frozenMessages = new ArrayList<>();
  
-         private void updateRowsInternal() {
-             rowCount = 0;
--            final ArrayList<MessageObject> messages;
--            if (isFrozen) {
--                messages = frozenMessages;
--            } else if (isFiltered) {
--                messages = filteredMessages;
--            } else {
--                messages = ChatActivity.this.messages;
--            }
-+            final ArrayList<MessageObject> messages = xie.fa.gram.helpers.chat.BlockedMessagesHelper.refreshVisible(this);
+@@ -38120,6 +38133,7 @@ public class ChatActivity extends BaseFragment implements
+             } else {
+                 messages = ChatActivity.this.messages;
+             }
++            desu.inugram.helpers.chat.BlockedMessagesHelper.refreshHidden(this, messages);
              if (chatMode == MODE_SAVED && isInsideContainer) {
                  hintRow = rowCount++;
              } else {
-@@ -37464,14 +37468,7 @@ public class ChatActivity extends BaseFragment implements
-                     return 1;
-                 }
+@@ -38643,6 +38657,8 @@ public class ChatActivity extends BaseFragment implements
+                 ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, themeDelegate);
+                 cell.setDelegate(getChatMessageCellDelegate());
+                 view = cell;
++            } else if (viewType == desu.inugram.helpers.chat.BlockedMessagesHelper.VIEW_TYPE_HIDDEN) {
++                view = new desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView(mContext);
              }
--            final ArrayList<MessageObject> messages;
--            if (isFrozen) {
--                messages = frozenMessages;
--            } else if (isFiltered) {
--                messages = filteredMessages;
--            } else {
--                messages = ChatActivity.this.messages;
--            }
-+            final ArrayList<MessageObject> messages = getMessages();
- 
-             if (position >= messagesStartRow && position < messagesEndRow) {
-                 return messages.get(position - messagesStartRow).stableId;
-@@ -37953,21 +37950,14 @@ public class ChatActivity extends BaseFragment implements
-                 actionCell.setAlpha(1.0f);
-                 actionCell.setSpoilersSuppressed(chatListView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE);
-             } else if (position >= messagesStartRow && position < messagesEndRow) {
--                final ArrayList<MessageObject> messages;
--                if (isFrozen) {
--                    messages = frozenMessages;
--                } else if (isFiltered) {
--                    messages = filteredMessages;
--                } else {
--                    messages = ChatActivity.this.messages;
--                }
-+                final ArrayList<MessageObject> messages = getMessages();
- 
+             view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
+             return new RecyclerListView.Holder(view);
+@@ -38722,7 +38738,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject message = messages.get(position - messagesStartRow);
                  View view = holder.itemView;
  
-                 if (view instanceof ChatMessageCell) {
+-                if (view instanceof ChatMessageCell) {
++                if (view instanceof desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView) {
++                    ((desu.inugram.helpers.chat.BlockedMessagesHelper.HiddenMessageView) view).messageObject = message;
++                } else if (view instanceof ChatMessageCell) {
                      final ChatMessageCell messageCell = (ChatMessageCell) view;
--                    MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
-+                    MessageObject.GroupedMessages groupedMessages = xie.fa.gram.helpers.chat.BlockedMessagesHelper.filterGroup(getValidGroupedMessage(message));
+                     MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
                      messageCell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser) || (chatMode == MODE_SEARCH);
-                     messageCell.setSponsoredMessageVisible(true, false);
-                     messageCell.isBotForum = UserObject.isBotForum(currentUser);
-@@ -38509,14 +38499,7 @@ public class ChatActivity extends BaseFragment implements
-                 return 1;
-             }
-             if (position >= messagesStartRow && position < messagesEndRow) {
--                final ArrayList<MessageObject> messages;
--                if (isFrozen) {
--                    messages = frozenMessages;
--                } else if (isFiltered) {
--                    messages = filteredMessages;
--                } else {
--                    messages = ChatActivity.this.messages;
--                }
-+                final ArrayList<MessageObject> messages = getMessages();
-                 return messages.get(position - messagesStartRow).contentType;
+@@ -39274,7 +39292,7 @@ public class ChatActivity extends BaseFragment implements
+                 } else {
+                     messages = ChatActivity.this.messages;
+                 }
+-                return messages.get(position - messagesStartRow).contentType;
++                return desu.inugram.helpers.chat.BlockedMessagesHelper.getViewType(this, messages.get(position - messagesStartRow));
              } else if (position == botInfoRow) {
                  return 3;
+             } else if (position == userInfoRow) {

@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.helpers.plugins.telegram.PluginWrites
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -82,7 +82,7 @@ class PluginWritesTest {
         assertEquals(1, connections().sent.size, "the request did not go out")
         assertEquals(
             "messages.sendMessage",
-            xie.fa.gram.helpers.plugins.tl.TlNames.classNameToTlName(connections().lastSent()!!.request.javaClass),
+            desu.inugram.helpers.plugins.tl.TlNames.classNameToTlName(connections().lastSent()!!.request.javaClass),
         )
     }
 

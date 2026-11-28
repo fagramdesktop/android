@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.cloud
+package desu.inugram.helpers.cloud
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import xie.fa.gram.InuConfig
-import xie.fa.gram.ui.settings.SettingsImportConfirmSheet
+import desu.inugram.InuConfig
+import desu.inugram.ui.settings.SettingsImportConfirmSheet
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -15,7 +15,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
 import java.io.File
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.helpers.InuUtils
 
 object SettingsBackupHelper {
     const val FORMAT_VERSION = 1

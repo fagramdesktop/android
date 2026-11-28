@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.app.Dialog
 import android.content.ClipData
@@ -11,8 +11,8 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.security.PasscodeHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ContactsController

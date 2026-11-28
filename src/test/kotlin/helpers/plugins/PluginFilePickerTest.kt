@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
-import xie.fa.gram.helpers.plugins.ui.PluginFilePicker
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.ui.PluginFilePicker
 import java.io.File
 import java.io.RandomAccessFile
 import kotlin.test.assertEquals

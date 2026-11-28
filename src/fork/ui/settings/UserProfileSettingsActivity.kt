@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.text.InputType
 import android.view.View
@@ -13,11 +13,11 @@ import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.lastfm.LastFmBioSyncHelper
-import xie.fa.gram.helpers.lastfm.LastFmStorage
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.lastfm.LastFmBioSyncHelper
+import desu.inugram.helpers.lastfm.LastFmStorage
 
 class UserProfileSettingsActivity() : SettingsPageActivity() {
 

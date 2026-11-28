@@ -1,12 +1,12 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.ObfuscationDetector
-import xie.fa.gram.core.plugins.PluginAssetsParser
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginManifestParser
-import xie.fa.gram.core.plugins.PluginOrigin
-import xie.fa.gram.ui.settings.PluginInstallSheet
-import xie.fa.gram.ui.settings.PluginTrustSheet
+import desu.inugram.core.plugins.ObfuscationDetector
+import desu.inugram.core.plugins.PluginAssetsParser
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.core.plugins.PluginOrigin
+import desu.inugram.ui.settings.PluginInstallSheet
+import desu.inugram.ui.settings.PluginTrustSheet
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString

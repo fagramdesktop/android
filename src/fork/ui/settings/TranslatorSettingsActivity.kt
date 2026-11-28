@@ -1,14 +1,14 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.view.View
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.telegram.PluginTranslation
+import desu.inugram.helpers.plugins.telegram.PluginTranslation
 // #endif
-import xie.fa.gram.helpers.translate.TranslationProviderHelper
-import xie.fa.gram.ui.settings.TranslationTargetActivity
+import desu.inugram.helpers.translate.TranslationProviderHelper
+import desu.inugram.ui.settings.TranslationTargetActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController

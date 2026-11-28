@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings.fonts
+package desu.inugram.ui.settings.fonts
 
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter

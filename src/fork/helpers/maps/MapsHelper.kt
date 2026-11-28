@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.maps
+package desu.inugram.helpers.maps
 
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.MessagesController
 
 object MapsHelper {

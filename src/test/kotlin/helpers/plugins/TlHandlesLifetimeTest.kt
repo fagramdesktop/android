@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlHandles
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlHandles
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList

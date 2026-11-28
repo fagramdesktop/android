@@ -1,26 +1,28 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import androidx.test.platform.app.InstrumentationRegistry
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
-import xie.fa.gram.helpers.plugins.io.PluginFetch
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.platform.PluginNotifications
-import xie.fa.gram.helpers.plugins.platform.PluginXposed
-import xie.fa.gram.helpers.plugins.telegram.PluginReads
-import xie.fa.gram.helpers.plugins.telegram.PluginRpc
-import xie.fa.gram.helpers.plugins.telegram.PluginCompose
-import xie.fa.gram.helpers.plugins.telegram.PluginSends
-import xie.fa.gram.helpers.plugins.telegram.PluginTranslation
-import xie.fa.gram.helpers.plugins.telegram.PluginUpdates
-import xie.fa.gram.helpers.plugins.telegram.PluginWrites
-import xie.fa.gram.helpers.plugins.tl.TlHandles
-import xie.fa.gram.helpers.plugins.tl.TlReflect
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginCanvas
-import xie.fa.gram.helpers.plugins.ui.PluginUi
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.io.PluginFetch
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.platform.PluginNotifications
+import desu.inugram.helpers.plugins.platform.PluginXposed
+import desu.inugram.helpers.plugins.telegram.PluginReads
+import desu.inugram.helpers.plugins.telegram.PluginRpc
+import desu.inugram.helpers.plugins.telegram.PluginCompose
+import desu.inugram.helpers.plugins.telegram.PluginMessageFilters
+import desu.inugram.helpers.plugins.telegram.PluginTextEntities
+import desu.inugram.helpers.plugins.telegram.PluginSends
+import desu.inugram.helpers.plugins.telegram.PluginTranslation
+import desu.inugram.helpers.plugins.telegram.PluginUpdates
+import desu.inugram.helpers.plugins.telegram.PluginWrites
+import desu.inugram.helpers.plugins.tl.TlHandles
+import desu.inugram.helpers.plugins.tl.TlReflect
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginCanvas
+import desu.inugram.helpers.plugins.ui.PluginUi
+import desu.inugram.jvmfixture.JvmFixture
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -290,6 +292,8 @@ fun attachBridge(
         canvas = canvas,
         notifications = PluginNotifications.listenerFor(session),
         translation = PluginTranslation.listenerFor(session),
+        filters = PluginMessageFilters.listenerFor(session),
+        textEntities = PluginTextEntities.listenerFor(session),
         jvm = jvm,
         xposed = PluginXposed.listenerFor(session, jvm),
     )
@@ -329,6 +333,8 @@ internal object DeviceMissing : CoreListener, UiListener, PlatformListener, Canv
 
     override fun format(op: Int, value: Long) = throw UnsupportedOperationException("this suite has no formatting")
 
+    override fun pluralForm(lang: String, n: Int) = throw UnsupportedOperationException("this suite has no formatting")
+
     override fun openUrl(url: String) = throw UnsupportedOperationException("this suite has no ui")
 
     override fun clipboardRead() = throw UnsupportedOperationException("this suite has no clipboard")
@@ -358,6 +364,12 @@ internal object DeviceMissing : CoreListener, UiListener, PlatformListener, Canv
     override fun uiChatHistoryPage(requestId: Long, wire: String) = throw UnsupportedOperationException("this suite has no ui")
 
     override fun uiChatHistoryMenu(requestId: Long, wire: String) = throw UnsupportedOperationException("this suite has no ui")
+
+    override fun uiDialogEntrySet(token: Int, json: String) = throw UnsupportedOperationException("this suite has no ui")
+
+    override fun uiDialogEntryRemove(token: Int) = throw UnsupportedOperationException("this suite has no ui")
+
+    override fun uiOpenDialogEntryMenu(menuId: Long, tapId: Long, itemsJson: String) = throw UnsupportedOperationException("this suite has no ui")
 
     override fun iconResolves(kind: Int, value: String) = throw UnsupportedOperationException("this suite has no icons")
 
@@ -469,7 +481,7 @@ fun clearPluginObservers() = onUi {
         for (i in 0 until observers.size()) {
             val id = observers.keyAt(i)
             for (observer in observers.valueAt(i)) {
-                if (observer.javaClass.name.startsWith("xie.fa.gram.helpers.plugins.")) doomed.add(observer to id)
+                if (observer.javaClass.name.startsWith("desu.inugram.helpers.plugins.")) doomed.add(observer to id)
             }
         }
         for ((observer, id) in doomed) centre.removeObserver(observer, id)
@@ -482,7 +494,7 @@ fun pluginObserverCount(centre: NotificationCenter): Int {
     val observers = field.get(centre) as android.util.SparseArray<ArrayList<NotificationCenter.NotificationCenterDelegate>>
     var total = 0
     for (i in 0 until observers.size()) {
-        total += observers.valueAt(i).count { it.javaClass.name.startsWith("xie.fa.gram.helpers.plugins.") }
+        total += observers.valueAt(i).count { it.javaClass.name.startsWith("desu.inugram.helpers.plugins.") }
     }
     return total
 }
@@ -499,7 +511,7 @@ data class Oracle(val plugin: Plugin, val lines: List<String>)
 fun startOracle(name: String): Oracle {
     val source = bundledPlugin(name)
     val lines = java.util.Collections.synchronizedList(ArrayList<String>())
-    val grants = xie.fa.gram.core.plugins.PluginManifestParser.parse(source).grants
+    val grants = desu.inugram.core.plugins.PluginManifestParser.parse(source).grants
     val plugin = startEngine(name, *grants.toTypedArray(), onLog = { lines.add(it) })
     plugin.engine!!.evaluate(source)
     return Oracle(plugin, lines)

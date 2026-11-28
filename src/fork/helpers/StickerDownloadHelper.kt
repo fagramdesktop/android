@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.Manifest
 import android.app.Activity
@@ -129,7 +129,7 @@ object StickerDownloadHelper {
         else -> FileLoader.getDocumentFileName(document).substringAfterLast('.', "").ifEmpty { "dat" }
     }
 
-    private fun withDownloadedFile(
+    fun withDownloadedFile(
         accountId: Int,
         document: TLRPC.Document,
         parentObject: Any?,

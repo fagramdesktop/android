@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.content.Intent
 import android.graphics.Bitmap

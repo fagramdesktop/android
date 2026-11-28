@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.platform
+package desu.inugram.helpers.plugins.platform
 
 import java.lang.reflect.Executable
 import java.lang.reflect.Member

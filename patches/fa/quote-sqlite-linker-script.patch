@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Burhanverse <contact@burhanverse.eu.org>
+Date: Sat, 28 Nov 2026 13:34:29 +0530
+Subject: Quote libtmessages path in SQLite linker script for paths with spaces
+
+---
+ TMessagesProj_App/build.gradle | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
+index 0000000..0000000 100644
+--- a/TMessagesProj_App/build.gradle
++++ b/TMessagesProj_App/build.gradle
+@@ -209,7 +209,7 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+         environment 'SQLITE3_INCLUDE_DIR', project(':TMessagesProj').file('jni/sqlite').absolutePath
+         doFirst {
+             sqliteLinkDir.mkdirs()
+-            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(${stockLib.absolutePath})\n"
++            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(\"${stockLib.absolutePath}\")\n"
+         }
+         environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
+         environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)

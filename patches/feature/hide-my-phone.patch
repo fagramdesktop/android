@@ -12,12 +12,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -13564,7 +13564,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13705,7 +13705,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                              text = PhoneFormat.getInstance().format("+" + vcardPhone);
                              phoneNumber = vcardPhone;
 -                        } else if (user != null && !TextUtils.isEmpty(user.phone)) {
-+                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(user.self && xie.fa.gram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue())) {
++                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(user.self && desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue())) {
                              text = PhoneFormat.getInstance().format("+" + user.phone);
                              phoneNumber = user.phone;
                          } else {
@@ -25,12 +25,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -552,7 +552,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -535,7 +535,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
          final StringBuilder sb = new StringBuilder();
          if (user != null) {
 -            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
-+            sb.append(xie.fa.gram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue() ? getString(R.string.MobileHidden) : PhoneFormat.getInstance().format("+" + user.phone));
++            sb.append(desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue() ? getString(R.string.MobileHidden) : PhoneFormat.getInstance().format("+" + user.phone));
          }
          final String username = UserObject.getPublicUsername(user);
          if (username != null) {

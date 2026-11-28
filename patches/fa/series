@@ -1,6 +1,7 @@
+branding.patch
 disable-ads.patch
 local-premium.patch
-folders-bottom-bar.patch
+folder-tabs-pill-indicator.patch
 online-status-indicator.patch
 lastfm-now-playing.patch
 local-folders.patch
@@ -15,3 +16,4 @@ anti-screenshot-notification.patch
 anti-disappearing-media.patch
 bypass-content-restrictions.patch
 bypass-channel-restrictions.patch
+quote-sqlite-linker-script.patch

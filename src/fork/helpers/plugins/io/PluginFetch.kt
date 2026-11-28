@@ -1,15 +1,15 @@
-package xie.fa.gram.helpers.plugins.io
+package desu.inugram.helpers.plugins.io
 
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.core.plugins.OwnerRegistry
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.EgressPolicy
-import xie.fa.gram.core.plugins.PluginPermissions
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.FetchListener
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.core.plugins.OwnerRegistry
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.EgressPolicy
+import desu.inugram.core.plugins.PluginPermissions
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.FetchListener
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.QuickJs
 import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection

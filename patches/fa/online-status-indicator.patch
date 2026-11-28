@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Burhanverse <contact@burhanverse.eu.org>
-Date: Mon, 21 Sep 2026 14:43:32 +0530
+Date: Sat, 28 Nov 2026 13:27:57 +0530
 Subject: feat: online-status indicator
 
 ---
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -2757,6 +2757,9 @@ public class Theme {
+@@ -2798,6 +2798,9 @@ public class Theme {
      public static final int key_actionBarBrowser = colorsCount++;
  
      public static final int key_chats_onlineCircle = colorsCount++;
@@ -43,15 +43,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -22298,6 +22298,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-                 avatarImage.setImageCoords(avatarX, ny + dp(13) * (1.0f - scale), dp(26) * scale, dp(26) * scale);
+@@ -19507,6 +19507,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 }
                  avatarImage.setAlpha(avatarAlpha);
                  avatarImage.draw(canvas);
-+                if (xie.fa.gram.InuConfig.AVATAR_ONLINE_STATUS.getValue() && currentUser != null && !currentUser.bot && currentUser.id != UserConfig.getInstance(currentAccount).getClientUserId()) {
-+                    int indicatorColor = xie.fa.gram.helpers.StatusIndicatorHelper.getOnlineColor(currentUser, resourcesProvider);
++                if (desu.inugram.InuConfig.AVATAR_ONLINE_STATUS.getValue() && currentUser != null && !currentUser.bot && currentUser.id != UserConfig.getInstance(currentAccount).getClientUserId()) {
++                    int indicatorColor = desu.inugram.helpers.StatusIndicatorHelper.getOnlineColor(currentUser, resourcesProvider);
 +                    if (indicatorColor != 0 && avatarAlpha > 0) {
-+                        float cx = avatarX + dp(26) * scale - dp(7);
-+                        float cy = ny + dp(13) * (1f - scale) + dp(26) * scale - dp(7);
++                        float cx = avatarImage.getImageX() + avatarImage.getImageWidth() - dp(7);
++                        float cy = avatarImage.getImageY() + avatarImage.getImageHeight() - dp(7);
 +                        Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
 +                        canvas.drawCircle(cx, cy, dp(7) * avatarAlpha, Theme.dialogs_onlineCirclePaint);
 +                        Theme.dialogs_onlineCirclePaint.setColor(indicatorColor);
@@ -65,14 +65,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -813,8 +813,22 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -900,8 +900,22 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  user = newUser;
              }
          }
 -        boolean isOnline = isOnline();
 -        onlineProgress = isOnline ? 1.0f : 0.0f;
 +        boolean visibleStatus = false;
-+                if (xie.fa.gram.InuConfig.AVATAR_ONLINE_STATUS.getValue()) {
++                if (desu.inugram.InuConfig.AVATAR_ONLINE_STATUS.getValue()) {
 +            if (user != null && !user.bot && !user.self && user.status != null) {
 +                int currentTime = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
 +                if (user.status.expires <= 0) {
@@ -90,16 +90,16 @@ index 0000000..0000000 100644
      }
  
      private boolean isOnline() {
-@@ -5097,7 +5111,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5205,7 +5219,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              return false;
          }
          if (isDialogCell && currentDialogFolderId == 0 && !stars) {
 -            showTtl = ttlPeriod > 0 && !isOnline() && !hasCall && !storyParams.drawnLive;
-+            showTtl = ttlPeriod > 0 && !isOnline() && !hasCall && !storyParams.drawnLive && xie.fa.gram.helpers.StatusIndicatorHelper.getOnlineColor(user, resourcesProvider) == 0;
++            showTtl = ttlPeriod > 0 && !isOnline() && !hasCall && !storyParams.drawnLive && desu.inugram.helpers.StatusIndicatorHelper.getOnlineColor(user, resourcesProvider) == 0;
              if (rightFragmentOpenedProgress != 1f && (showTtl || ttlProgress > 0)) {
                  if (timerDrawable == null || (timerDrawable.getTime() != ttlPeriod && ttlPeriod > 0)) {
                      timerDrawable = TimerDrawable.getTtlIconForDialogs(ttlPeriod);
-@@ -5151,9 +5165,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5259,9 +5273,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  canvas.restore();
              }
              if (user != null && !MessagesController.isSupportUser(user) && !user.bot) {
@@ -108,8 +108,8 @@ index 0000000..0000000 100644
 -                if (isOnline || onlineProgress != 0) {
 +                int statusColor = 0;
 +                boolean visibleStatus = false;
-+        if (xie.fa.gram.InuConfig.AVATAR_ONLINE_STATUS.getValue()) {
-+                    statusColor = xie.fa.gram.helpers.StatusIndicatorHelper.getOnlineColor(user, resourcesProvider);
++        if (desu.inugram.InuConfig.AVATAR_ONLINE_STATUS.getValue()) {
++                    statusColor = desu.inugram.helpers.StatusIndicatorHelper.getOnlineColor(user, resourcesProvider);
 +                    visibleStatus = statusColor != 0;
 +                    wasDrawnOnline = visibleStatus || onlineProgress != 0;
 +                } else {
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
                      int top = (int) (storyParams.originalAvatarRect.bottom - dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 6 : 8));
                      int left;
                      if (LocaleController.isRTL) {
-@@ -5164,9 +5189,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5272,9 +5297,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
  
                      Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                      canvas.drawCircle(left, top, dp(7) * onlineProgress, Theme.dialogs_onlineCirclePaint);
@@ -139,14 +139,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6519,7 +6519,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -6550,7 +6550,14 @@ public class ChatActivity extends BaseFragment implements
                              canvas.scale(1f - getSideMenuAlpha(), 1f - getSideMenuAlpha(), imageReceiver.getImageX2(), imageReceiver.getImageY2());
                              canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                          }
 -                        imageReceiver.draw(canvas);
 +                        if (mcell instanceof ChatMessageCell) {
 +                            ChatMessageCell inuMessageCell = (ChatMessageCell) mcell;
-+                            if (!xie.fa.gram.helpers.StatusIndicatorHelper.drawAvatarOnlineDot(canvas, imageReceiver, inuMessageCell.getCurrentUser(), inuMessageCell.getResourcesProvider())) {
++                            if (!desu.inugram.helpers.StatusIndicatorHelper.drawAvatarOnlineDot(canvas, imageReceiver, inuMessageCell.getCurrentUser(), inuMessageCell.getResourcesProvider())) {
 +                                imageReceiver.draw(canvas);
 +                            }
 +                        } else {

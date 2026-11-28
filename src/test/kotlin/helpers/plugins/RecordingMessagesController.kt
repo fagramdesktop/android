@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.telegram.PluginUpdates
+import desu.inugram.helpers.plugins.telegram.PluginUpdates
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLRPC
 

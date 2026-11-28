@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginActions
 
 /** [start] skips `nativeCreate`, so any member not overridden here throws on `ptr == 0` */
 class RecordingQuickJs : QuickJs() {
@@ -217,6 +217,10 @@ class RecordingQuickJs : QuickJs() {
         sendDispatches.add(dispatch)
         onDispatchSend?.invoke(dispatch)
     }
+
+    var sendTextMatches: (String) -> Boolean = { true }
+
+    override fun matchSendText(callbackId: Int, text: String) = sendTextMatches(text)
 
     override fun abandonSendDispatch(dispatchId: Long, reasonWire: String) {
         sendAbandons.add(dispatchId)

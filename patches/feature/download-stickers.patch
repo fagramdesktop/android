@@ -11,20 +11,20 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -783,6 +783,8 @@ public class ContentPreviewViewer {
+@@ -784,6 +784,8 @@ public class ContentPreviewViewer {
                      }
                  }
  
-+                xie.fa.gram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
++                desu.inugram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
 +
                  if (items.isEmpty()) {
                      return;
                  }
-@@ -796,6 +798,10 @@ public class ContentPreviewViewer {
+@@ -797,6 +799,10 @@ public class ContentPreviewViewer {
                              return;
                          }
                          int which = (int) v.getTag();
-+                        if (xie.fa.gram.helpers.StickerDownloadHelper.processPreviewMenuOption(parentActivity, currentAccount, currentDocument, resourcesProvider, actions.get(which))) {
++                        if (desu.inugram.helpers.StickerDownloadHelper.processPreviewMenuOption(parentActivity, currentAccount, currentDocument, resourcesProvider, actions.get(which))) {
 +                            dismissPopupWindow();
 +                            return;
 +                        }
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
                      actions.add(5);
                  }
 +
-+                xie.fa.gram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
++                desu.inugram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
 +
                  if (items.isEmpty()) {
                      return;
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
                      }
                      int which = (int) v.getTag();
                      int action = actions.get(which);
-+                    if (xie.fa.gram.helpers.StickerDownloadHelper.processPreviewMenuOption(parentActivity, currentAccount, currentDocument, resourcesProvider, action)) {
++                    if (desu.inugram.helpers.StickerDownloadHelper.processPreviewMenuOption(parentActivity, currentAccount, currentDocument, resourcesProvider, action)) {
 +                        dismissPopupWindow();
 +                        return;
 +                    }

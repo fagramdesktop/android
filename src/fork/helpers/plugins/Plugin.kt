@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginOrigin
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginOrigin
 import java.io.File
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
@@ -55,4 +55,6 @@ class Plugin(
     val settingsPageId: Long? get() = session?.settingsPageId
 
     val running: Boolean get() = engine != null
+
+    fun describeForLog(): String = "${manifest.id ?: id}@${manifest.version ?: "?"}"
 }

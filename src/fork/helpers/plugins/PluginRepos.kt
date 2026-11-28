@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginManifestParser
-import xie.fa.gram.core.plugins.PluginOrigin
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.core.plugins.PluginOrigin
 import java.io.ByteArrayOutputStream
 import java.io.File
 import org.json.JSONArray

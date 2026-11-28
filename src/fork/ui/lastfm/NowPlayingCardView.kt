@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.lastfm
+package desu.inugram.ui.lastfm
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -32,15 +32,15 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.browser.Browser
-import xie.fa.gram.helpers.lastfm.CoverCacheResult
-import xie.fa.gram.helpers.lastfm.LastFmApiClient
-import xie.fa.gram.helpers.lastfm.LastFmCoverCache
-import xie.fa.gram.helpers.lastfm.LastFmCoverFallbackResolver
-import xie.fa.gram.helpers.lastfm.LastFmPalette
-import xie.fa.gram.helpers.lastfm.LastFmPaletteHelper
-import xie.fa.gram.helpers.lastfm.LastFmTrack
-import xie.fa.gram.helpers.lastfm.LastFmTrackCache
-import xie.fa.gram.helpers.theme.M3SectionsHelper
+import desu.inugram.helpers.lastfm.CoverCacheResult
+import desu.inugram.helpers.lastfm.LastFmApiClient
+import desu.inugram.helpers.lastfm.LastFmCoverCache
+import desu.inugram.helpers.lastfm.LastFmCoverFallbackResolver
+import desu.inugram.helpers.lastfm.LastFmPalette
+import desu.inugram.helpers.lastfm.LastFmPaletteHelper
+import desu.inugram.helpers.lastfm.LastFmTrack
+import desu.inugram.helpers.lastfm.LastFmTrackCache
+import desu.inugram.helpers.theme.M3SectionsHelper
 
 @SuppressLint("ViewConstructor")
 class NowPlayingCardView(context: Context) : FrameLayout(context) {
@@ -396,7 +396,7 @@ class NowPlayingCardView(context: Context) : FrameLayout(context) {
         val bottom = (marginTop + cardHeight).toFloat()
         cardRect.set(marginH.toFloat(), top, (w - marginH).toFloat(), bottom)
 
-        // Uniform rounded corners (16dp) on all four corners matching stock Telegram cards and NagramXF
+        // Uniform rounded corners (16dp) on all four corners matching stock Telegram cards
         val cornerRadius = AndroidUtilities.dp(16f).toFloat()
         cardPath.reset()
         cardPath.addRoundRect(cardRect, cornerRadius, cornerRadius, Path.Direction.CW)

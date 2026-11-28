@@ -1,19 +1,19 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
 import android.view.View
-import xie.fa.gram.helpers.plugins.PluginLog
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.helpers.plugins.EngineDispatch
 
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.ActionRegistration
-import xie.fa.gram.core.plugins.DispatchDeadline
-import xie.fa.gram.core.plugins.ActionRegistry
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.QuickJs
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.ActionRegistration
+import desu.inugram.core.plugins.DispatchDeadline
+import desu.inugram.core.plugins.ActionRegistry
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.QuickJs
 import java.util.concurrent.CopyOnWriteArrayList
 import org.json.JSONArray
 import org.telegram.messenger.AndroidUtilities

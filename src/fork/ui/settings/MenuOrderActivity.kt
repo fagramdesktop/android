@@ -1,9 +1,10 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.drawable.Drawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
@@ -15,17 +16,17 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.menu.MenuOrderConfig
-import xie.fa.gram.helpers.menu.MenuOrderEntry
-import xie.fa.gram.helpers.menu.MenuOrderItem
+import desu.inugram.InuConfig
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.menu.MenuOrderConfig
+import desu.inugram.helpers.menu.MenuOrderEntry
+import desu.inugram.helpers.menu.MenuOrderItem
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.ui.ActionKey
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.ui.ActionKey
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildConfig
@@ -446,6 +447,23 @@ class MenuOrderRow(context: Context, val mainHeightDp: Int = 50) : LinearLayout(
         // #endif
         icon.setImageResource(item.iconRes)
         text.text = LocaleController.getString(item.labelRes)
+        subtitle.visibility = View.GONE
+    }
+
+    fun bind(label: CharSequence, appIcon: Drawable?, fallbackIcon: Int) {
+        // #if PLUGINS
+        PluginIcons.clearIcon(icon)
+        // #endif
+        if (appIcon != null) {
+            icon.colorFilter = null
+            icon.scaleType = ImageView.ScaleType.FIT_CENTER
+            icon.setImageDrawable(appIcon)
+        } else {
+            icon.colorFilter = PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon), PorterDuff.Mode.MULTIPLY)
+            icon.scaleType = ImageView.ScaleType.CENTER
+            icon.setImageResource(fallbackIcon)
+        }
+        text.text = label
         subtitle.visibility = View.GONE
     }
 

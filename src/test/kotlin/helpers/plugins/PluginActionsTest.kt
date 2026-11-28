@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.ui.ActionKey
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.ui.ActionSurface
-import xie.fa.gram.helpers.plugins.ui.MessageActionSource
-import xie.fa.gram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.ActionKey
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.ui.ActionSurface
+import desu.inugram.helpers.plugins.ui.MessageActionSource
+import desu.inugram.helpers.plugins.ui.PluginActions
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull

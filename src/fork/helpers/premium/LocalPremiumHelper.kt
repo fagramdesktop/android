@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.premium
+package desu.inugram.helpers.premium
 
 import org.telegram.tgnet.TLRPC
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 
 object LocalPremiumHelper {
 

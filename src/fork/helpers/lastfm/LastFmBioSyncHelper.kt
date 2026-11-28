@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.lastfm
+package desu.inugram.helpers.lastfm
 
 import android.text.TextUtils
 import android.util.SparseArray

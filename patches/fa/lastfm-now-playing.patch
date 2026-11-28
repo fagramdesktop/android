@@ -1,42 +1,39 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Burhanverse <contact@burhanverse.eu.org>
-Date: Tue, 22 Sep 2026 12:41:23 +0530
+Date: Sat, 28 Nov 2026 13:28:08 +0530
 Subject: Add Last.fm Now Playing profile card and settings
 
 ---
- TMessagesProj/build.gradle                    |  5 +++
+ TMessagesProj/build.gradle                    |  2 +
  .../java/org/telegram/ui/ProfileActivity.java | 37 ++++++++++++++++++-
  .../org/telegram/ui/SettingsActivity.java     |  7 +++-
- 3 files changed, 45 insertions(+), 4 deletions(-)
+ 3 files changed, 42 insertions(+), 4 deletions(-)
 
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -104,6 +104,7 @@ dependencies {
+@@ -108,6 +108,7 @@ dependencies {
  
      // inu
      implementation 'org.maplibre.gl:android-sdk:13.1.0'
 +    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
      implementation 'com.caverock:androidsvg-aar:1.4'
+     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      androidTestImplementation 'androidx.test:runner:1.6.2'
-     androidTestImplementation 'junit:junit:4.13.2'
-@@ -235,6 +236,10 @@ android {
-                 }
-             }
-         }
-+
-+        // inu
+@@ -249,6 +250,7 @@ android {
+         buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         testInstrumentationRunnerArguments package: "desu.inugram"
 +        buildConfigField "String", "LASTFM_API_KEY", "\"" + (getProps("lastfm.api_key") ?: (System.getenv("LASTFM_API_KEY") ?: "")) + "\""
-+        // end inu
-     }
+         minSdkVersion 26
+         targetSdkVersion 36
  
-     buildTypes {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -628,6 +628,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -636,6 +636,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private int setUsernameRow;
      private int bioRow;
      public int inu_idRow;
@@ -45,7 +42,7 @@ index 0000000..0000000 100644
      private int phoneSuggestionSectionRow;
      private int graceSuggestionRow;
      private int graceSuggestionSectionRow;
-@@ -10664,6 +10666,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11005,6 +11007,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          setUsernameRow = -1;
          bioRow = -1;
          inu_idRow = -1;
@@ -54,7 +51,7 @@ index 0000000..0000000 100644
          channelRow = -1;
          channelDividerRow = -1;
          phoneSuggestionSectionRow = -1;
-@@ -10827,6 +10831,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11168,6 +11172,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      setAvatarRow = rowCount++;
                      setAvatarSectionRow = rowCount++;
                  }
@@ -65,7 +62,7 @@ index 0000000..0000000 100644
                  numberSectionRow = rowCount++;
                  numberRow = rowCount++;
                  setUsernameRow = rowCount++;
-@@ -10906,6 +10914,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11247,6 +11255,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      unofficialSecurityRiskDividerRow = rowCount++;
                  }
  
@@ -76,7 +73,7 @@ index 0000000..0000000 100644
                  if (userInfo != null && (userInfo.flags2 & 64) != 0 && (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty())) {
                      final TLRPC.Chat channel = getMessagesController().getChat(userInfo.personal_channel_id);
                      if (channel != null && (ChatObject.isPublic(channel) || !ChatObject.isNotInChat(channel))) {
-@@ -13360,7 +13372,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13510,7 +13522,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                  VIEW_TYPE_EMPTY2 = 31,
                  VIEW_TYPE_TEXT2 = 32,
@@ -86,26 +83,26 @@ index 0000000..0000000 100644
                          ;
  
          private Context mContext;
-@@ -13373,6 +13386,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13523,6 +13536,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
              View view;
              switch (viewType) {
 +                case VIEW_TYPE_NOW_PLAYING: {
-+                    view = new xie.fa.gram.ui.lastfm.NowPlayingCardView(mContext);
++                    view = new desu.inugram.ui.lastfm.NowPlayingCardView(mContext);
 +                    view.setTag(RecyclerListView.TAG_NOT_SECTION);
 +                    break;
 +                }
                  case VIEW_TYPE_HEADER: {
                      view = new HeaderCell(mContext, 18, resourcesProvider);
                      break;
-@@ -13895,6 +13913,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14047,6 +14065,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      detailCell.textView.setLoading(loadingSpan);
                      detailCell.valueTextView.setLoading(loadingSpan);
                      break;
 +                case VIEW_TYPE_NOW_PLAYING: {
 +                    TLRPC.User u = getMessagesController().getUser(userId);
-+                    if (holder.itemView instanceof xie.fa.gram.ui.lastfm.NowPlayingCardView) {
-+                        ((xie.fa.gram.ui.lastfm.NowPlayingCardView) holder.itemView).bind(
++                    if (holder.itemView instanceof desu.inugram.ui.lastfm.NowPlayingCardView) {
++                        ((desu.inugram.ui.lastfm.NowPlayingCardView) holder.itemView).bind(
 +                            currentAccount,
 +                            inu_lastFmUsername != null ? inu_lastFmUsername : "",
 +                            UserObject.isUserSelf(u)
@@ -116,7 +113,7 @@ index 0000000..0000000 100644
                  case VIEW_TYPE_ABOUT_LINK:
                      AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
                      if (position == userInfoRow) {
-@@ -14556,7 +14585,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14709,7 +14738,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              int type = holder.getItemViewType();
              return type != VIEW_TYPE_HEADER && type != VIEW_TYPE_DIVIDER && type != VIEW_TYPE_SHADOW &&
                      type != VIEW_TYPE_EMPTY && type != VIEW_TYPE_EMPTY2 && type != VIEW_TYPE_HEADER_EMPTY && type != VIEW_TYPE_BOTTOM_PADDING && type != VIEW_TYPE_SHARED_MEDIA &&
@@ -125,7 +122,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -14566,6 +14595,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14719,6 +14748,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public int getItemViewType(int position) {
@@ -135,7 +132,7 @@ index 0000000..0000000 100644
              if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                      position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                  return VIEW_TYPE_HEADER;
-@@ -16029,6 +16061,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16108,6 +16140,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, bizLocationRow, sparseIntArray);
              put(++pointer, birthdayRow, sparseIntArray);
              put(++pointer, inu_idRow, sparseIntArray);
@@ -147,14 +144,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -938,9 +938,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1024,9 +1024,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  break;
              }
  
 -            case 99:
--                presentFragment(new xie.fa.gram.ui.settings.InuSettingsActivity());
+-                presentFragment(new desu.inugram.ui.settings.InuSettingsActivity());
 +            case 99: {
-+                xie.fa.gram.ui.settings.InuSettingsActivity fragment = new xie.fa.gram.ui.settings.InuSettingsActivity();
++                desu.inugram.ui.settings.InuSettingsActivity fragment = new desu.inugram.ui.settings.InuSettingsActivity();
 +                fragment.setCurrentAccount(currentAccount);
 +                presentFragment(fragment);
                  break;

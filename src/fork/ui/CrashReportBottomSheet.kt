@@ -1,4 +1,4 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.content.Context
 import android.graphics.Typeface
@@ -13,7 +13,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
-import xie.fa.gram.helpers.CrashReporter
+import desu.inugram.helpers.CrashReporter
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -81,6 +81,16 @@ class CrashReportBottomSheet(context: Context) : BottomSheet(context, false) {
             text = descText
         }
         container.addView(description, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 28, 7, 28, 16))
+
+        CrashReporter.getCrashPluginHooks()?.let { hooks ->
+            val pluginHooks = TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f)
+                setTextColor(Theme.getColor(Theme.key_dialogTextGray3))
+                setTextIsSelectable(true)
+                text = LocaleController.getString(R.string.InuCrashPluginHooks) + "\n" + hooks
+            }
+            container.addView(pluginHooks, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 28, 0, 28, 16))
+        }
 
         fun secondaryButton(textRes: Int, onClick: () -> Unit) = makeButton(
             context, textRes,

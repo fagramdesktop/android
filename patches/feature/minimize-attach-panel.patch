@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13786,8 +13786,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14290,8 +14290,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -23,15 +23,15 @@ index 0000000..0000000 100644
 +            chatAttachAlert.init();
 +            chatAttachAlert.getCommentView().setText(chatActivityEnterView.getFieldText());
 +        }
-+        xie.fa.gram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
++        desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -30366,6 +30369,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31020,6 +31023,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
-+        xie.fa.gram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
++        desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
          if (openImport && getSendMessagesHelper().getImportingHistory(dialog_id) != null) {
              ImportingAlert alert = new ImportingAlert(getParentActivity(), null, this, themeDelegate);
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -641,6 +641,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -642,6 +642,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -2848,6 +2849,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -2882,6 +2883,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                      if (getAlpha() < 0.5f) return false;
                      return super.dispatchTouchEvent(event);
                  }
@@ -55,16 +55,16 @@ index 0000000..0000000 100644
 +                @Override
 +                protected void onDraw(Canvas canvas) {
 +                    super.onDraw(canvas);
-+                    xie.fa.gram.helpers.chat.AttachMinimizeHelper.drawBadge(ChatActivityEnterView.this, this, canvas);
++                    desu.inugram.helpers.chat.AttachMinimizeHelper.drawBadge(ChatActivityEnterView.this, this, canvas);
 +                }
              };
              attachButton.setScaleType(ImageView.ScaleType.CENTER);
-             attachButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
+             ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6113,6 +6113,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6164,6 +6164,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
      }
  
      public void init() {
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -7035,6 +7037,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7101,6 +7103,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
      private boolean confirmationAlertShown = false;
      protected boolean allowPassConfirmationAlert = false;
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -7065,7 +7085,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7131,7 +7151,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                  return;
              }
              confirmationAlertShown = true;
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -7085,8 +7105,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7151,8 +7171,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                      })
                      .setOnPreDismissListener(di -> {
                          confirmationAlertShown = false;
@@ -119,7 +119,7 @@ index 0000000..0000000 100644
 +                    inu_preservedGeneration = inu_selectionGeneration;
 +                    allowPassConfirmationAlert = true;
 +                    dismiss();
-+                    xie.fa.gram.helpers.chat.AttachMinimizeHelper.syncBadge((ChatActivity) this.baseFragment);
++                    desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge((ChatActivity) this.baseFragment);
 +                });
 +            }
 +            AlertDialog dialog = builder.create();

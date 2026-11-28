@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins.io
+package desu.inugram.helpers.plugins.io
 
-import xie.fa.gram.core.plugins.PluginAsset
-import xie.fa.gram.core.plugins.PluginAssetsParser
+import desu.inugram.core.plugins.PluginAsset
+import desu.inugram.core.plugins.PluginAssetsParser
 import java.io.File
 import java.io.IOException
 import java.util.zip.CRC32

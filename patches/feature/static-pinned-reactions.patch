@@ -11,12 +11,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -1189,6 +1189,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -1224,6 +1224,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
              fillRecentReactionsList(visibleReactions);
          }
          filterReactions(visibleReactions);
 +        if (type == TYPE_DEFAULT) {
-+            xie.fa.gram.helpers.chat.PinnedReactionsHelper.reorder(visibleReactions, hasStar, allReactionsAvailable);
++            desu.inugram.helpers.chat.PinnedReactionsHelper.reorder(visibleReactions, hasStar, allReactionsAvailable);
 +        }
          showExpandableReactions = !hitLimit && (!allReactionsAvailable && visibleReactions.size() > 16 || allReactionsAvailable && !UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).premiumFeaturesBlocked());
          if (type == TYPE_TAGS && !UserConfig.getInstance(currentAccount).isPremium()) {

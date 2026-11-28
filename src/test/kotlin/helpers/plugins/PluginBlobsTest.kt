@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.io.PluginBlobs
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

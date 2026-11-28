@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins.io
+package desu.inugram.helpers.plugins.io
 
-import xie.fa.gram.core.plugins.PluginInstalls
+import desu.inugram.core.plugins.PluginInstalls
 import java.io.File
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.Utilities

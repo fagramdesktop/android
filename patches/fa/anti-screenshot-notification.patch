@@ -16,7 +16,7 @@ index 0000000..0000000 100644
      }
  
      public void sendScreenshotMessage(TLRPC.EncryptedChat encryptedChat, ArrayList<Long> random_ids, TLRPC.Message resendMessage) {
-+        if (xie.fa.gram.InuConfig.ANTI_SCREENSHOT_NOTIFICATION.getValue()) {
++        if (desu.inugram.InuConfig.ANTI_SCREENSHOT_NOTIFICATION.getValue()) {
 +            return;
 +        }
          if (!(encryptedChat instanceof TLRPC.TL_encryptedChat)) {
@@ -26,11 +26,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2020,6 +2020,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2021,6 +2021,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public void sendScreenshotMessage(TLRPC.User user, int messageId, TLRPC.Message resendMessage) {
-+        if (xie.fa.gram.InuConfig.ANTI_SCREENSHOT_NOTIFICATION.getValue()) {
++        if (desu.inugram.InuConfig.ANTI_SCREENSHOT_NOTIFICATION.getValue()) {
 +            return;
 +        }
          if (user == null || messageId == 0 || user.id == getUserConfig().getClientUserId()) {

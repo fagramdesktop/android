@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.util.Log
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
-import xie.fa.gram.helpers.plugins.telegram.PluginMedia
-import xie.fa.gram.helpers.plugins.ui.NativePixels
+import desu.inugram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.telegram.PluginMedia
+import desu.inugram.helpers.plugins.ui.NativePixels
 import java.io.File
 import java.nio.ByteBuffer
 import org.json.JSONObject

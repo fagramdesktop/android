@@ -1,4 +1,4 @@
-package xie.fa.gram.core.urlcleaner
+package desu.inugram.core.urlcleaner
 
 import java.io.File
 import kotlin.test.Test

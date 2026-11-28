@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
@@ -9,8 +9,8 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.FrameLayout
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.InuConfig
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
@@ -279,7 +279,7 @@ object PhotoViewerHelper {
             }
 
             MENU_COPY_FRAME -> {
-                val bitmap = viewer.pipCreatePrimaryWindowViewBitmap() ?: viewer.centerImage.bitmap
+                val bitmap = viewer.inu_createCurrentFrameBitmap() ?: viewer.centerImage.bitmap
                 if (bitmap != null) copyBitmapToClipboard(bitmap, viewer.containerView)
             }
 

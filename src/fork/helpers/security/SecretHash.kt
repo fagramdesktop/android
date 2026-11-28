@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.security
+package desu.inugram.helpers.security
 
 import android.content.SharedPreferences
 import android.util.Base64

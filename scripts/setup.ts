@@ -17,6 +17,7 @@ import {
   hasLocalBranch,
   hasStgitStack,
   linkForkSource,
+  prepareVendoredCrates,
   readAllSeries,
   readPinnedUpstreamCommit,
   type SeriesPatch,
@@ -265,12 +266,14 @@ const taggedCache = await writeExcludedFile('CACHEDIR.TAG', [
 ].join('\n'))
 const syncedSubmodules = noSubmodules ? false : await syncSubmodules(worktreeDir, excludedSubmodules, ci)
 const patchedSubmodules = noSubmodules ? false : await applySubmodulePatches(worktreeDir, excludedSubmodules)
+const vendoredCrates = await prepareVendoredCrates()
 await ensureAdGuardFilter()
 await ensureGitExclude(worktreeDir, '.kotlin')
 await ensureGitExclude(worktreeDir, '.cxx')
-if (!pluginless) await cd(worktreeDir)`git config submodule.TMessagesProj_App/jni/lsplant.ignore all`
+if (!pluginless) await cd(worktreeDir)`git config submodule.TMessagesProj_App/jni/lsplant.ignore dirty`
+await cd(worktreeDir)`git config submodule.TMessagesProj/jni/wallet-engine.ignore dirty`
 const linkedAny = await linkForkSource(worktreeDir, pluginless)
 const generatedAny = await generateIconDrawables(worktreeDir)
 const generatedTl = pluginless ? false : await generateTl(undefined, worktreeDir)
 const generatedGrants = pluginless ? false : await generateGrants()
-success(configuredBuild || taggedCache || linkedAny || generatedAny || generatedTl || generatedGrants || syncedSubmodules || patchedSubmodules ? 'Setup complete' : 'Up to date')
+success(configuredBuild || taggedCache || linkedAny || generatedAny || generatedTl || generatedGrants || syncedSubmodules || patchedSubmodules || vendoredCrates ? 'Setup complete' : 'Up to date')

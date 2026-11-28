@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins.platform
+package desu.inugram.helpers.plugins.platform
 
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire.refuse
 import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcelable
@@ -12,11 +12,11 @@ import android.util.Size
 import android.util.SizeF
 import android.util.SparseArray
 import dalvik.system.DexClassLoader
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.io.PluginPaths
-import xie.fa.gram.helpers.plugins.JvmListener
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.QuickJs
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.io.PluginPaths
+import desu.inugram.helpers.plugins.JvmListener
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.QuickJs
 import java.io.File
 import java.io.Serializable
 import java.lang.reflect.Executable
@@ -75,24 +75,9 @@ object PluginJvm : SessionResource {
     /** keep in sync with rust `jvm::DEX_LIMIT_BYTES` and the number `android.jvm.d.ts` states */
     const val DEX_LIMIT_BYTES = 8L * 1024 * 1024
 
-    internal const val ENGINE_PACKAGE = "xie.fa.gram.helpers.plugins."
-    private const val INUGRAM_ENGINE_PACKAGE = "desu.inugram.helpers.plugins."
+    internal const val ENGINE_PACKAGE = "desu.inugram.helpers.plugins."
 
-    private const val FAGRAM_PREFIX = "xie.fa.gram."
-    private const val INUGRAM_PREFIX = "desu.inugram."
-
-    internal fun isEnginePackage(name: String): Boolean =
-        name.startsWith(ENGINE_PACKAGE) || name.startsWith(INUGRAM_ENGINE_PACKAGE)
-
-    internal fun compatClassCandidates(name: String): List<String> {
-        if (name.startsWith(FAGRAM_PREFIX)) {
-            return listOf(name, INUGRAM_PREFIX + name.removePrefix(FAGRAM_PREFIX))
-        }
-        if (name.startsWith(INUGRAM_PREFIX)) {
-            return listOf(name, FAGRAM_PREFIX + name.removePrefix(INUGRAM_PREFIX))
-        }
-        return listOf(name)
-    }
+    internal fun isEnginePackage(name: String): Boolean = name.startsWith(ENGINE_PACKAGE)
 
     private const val ROOT = "inu_plugin_dex"
 
@@ -202,23 +187,14 @@ object PluginJvm : SessionResource {
                 val previousLoaders = loaders.toList()
                 val parent = object : ClassLoader(PluginJvm::class.java.classLoader) {
                     override fun findClass(name: String): Class<*> {
-                        for (candidate in compatClassCandidates(name)) {
-                            for (loader in previousLoaders) {
-                                try { return Class.forName(candidate, false, loader) } catch (_: ClassNotFoundException) {}
-                            }
+                        for (loader in previousLoaders) {
+                            try { return Class.forName(name, false, loader) } catch (_: ClassNotFoundException) {}
                         }
                         throw ClassNotFoundException(name)
                     }
                 }
                 val prepared = try {
-                    PluginJvmClass.prepare(name, args.map(::decodeArg), { type ->
-                        var resolved: Class<*>? = null
-                        for (candidate in compatClassCandidates(type)) {
-                            resolved = runCatching { Class.forName(candidate, false, parent) }.getOrNull()
-                            if (resolved != null) break
-                        }
-                        (resolved ?: Class.forName(type, false, parent)).also(::checkClass)
-                    }, parent, session.plugin.id) { callback, self, arguments ->
+                    PluginJvmClass.prepare(name, args.map(::decodeArg), { type -> Class.forName(type, false, parent).also(::checkClass) }, parent, session.plugin.id) { callback, self, arguments ->
                         check(live && session.isCurrent()) { "defineClass: plugin has unloaded" }
                         val inputs = ArrayList<String>()
                         try {
@@ -520,12 +496,8 @@ object PluginJvm : SessionResource {
         }
 
         private fun classFor(name: String): Class<*> {
-            for (candidate in compatClassCandidates(name)) {
-                for (loader in loaders) {
-                    runCatching { return Class.forName(candidate, false, loader) }
-                }
-                val cls = runCatching { Class.forName(candidate, false, PluginJvm::class.java.classLoader) }.getOrNull()
-                if (cls != null) return cls
+            for (loader in loaders) {
+                runCatching { return Class.forName(name, false, loader) }
             }
             // without initializing: naming a class must not run its static block
             return try {
@@ -970,7 +942,7 @@ object PluginJvm : SessionResource {
 
     private class MemberTable(cls: Class<*>) {
         val methods: Map<String, List<MemberInfo>>
-        val constructors: List<MemberInfo> = cls.declaredConstructors.map { MemberInfo(it) }
+        val constructors: List<MemberInfo> = cls.declaredConstructors.filter(::isLinkable).map { MemberInfo(it) }
         val fields: Map<String, Field> = cls.declaredFields.associateBy { it.name }
         val superclass: Class<*>? = cls.superclass
         val interfaces: Array<Class<*>> = cls.interfaces
@@ -983,7 +955,7 @@ object PluginJvm : SessionResource {
 
         init {
             val methods = HashMap<String, ArrayList<MemberInfo>>()
-            for (method in cls.declaredMethods) methods.getOrPut(method.name) { ArrayList() }.add(MemberInfo(method))
+            for (method in cls.declaredMethods) if (isLinkable(method)) methods.getOrPut(method.name) { ArrayList() }.add(MemberInfo(method))
             this.methods = methods
         }
     }
@@ -1046,6 +1018,15 @@ object PluginJvm : SessionResource {
             ?: lineage.interfaces.firstNotNullOfOrNull { it.fields[name] }
         table.composedFields[name] = listOfNotNull(found)
         return found
+    }
+
+    /** ART resolves signature types lazily, so a member naming a class missing on this API level throws on first look */
+    internal fun isLinkable(member: Executable): Boolean = try {
+        member.parameterTypes
+        if (member is Method) member.returnType
+        true
+    } catch (e: LinkageError) {
+        false
     }
 
     private fun buildDescriptor(member: Executable): String {

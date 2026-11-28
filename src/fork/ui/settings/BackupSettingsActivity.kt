@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 
 import android.app.Activity
@@ -14,12 +14,12 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.cloud.CloudSettingsHelper
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.SharePicker
-import xie.fa.gram.helpers.cloud.SettingsBackupHelper
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.cloud.CloudSettingsHelper
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.SharePicker
+import desu.inugram.helpers.cloud.SettingsBackupHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Emoji
 import org.telegram.messenger.LocaleController

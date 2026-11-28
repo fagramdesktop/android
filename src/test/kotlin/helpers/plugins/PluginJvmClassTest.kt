@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.jvmfixture.JvmFixture
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Before
@@ -49,7 +49,7 @@ class PluginJvmClassTest {
     """)
 
     @Test fun a_super_routine_computes_the_super_arguments_from_the_constructors() = runWithEngine("""
-        const base = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmClassFixture');
+        const base = inu.jvm.cls('desu.inugram.jvmfixture.JvmClassFixture');
         const type = inu.jvm.defineClass('inu.test.DefinedComputedSuper', {
             superclass: base,
             constructors: [{
@@ -63,7 +63,7 @@ class PluginJvmClassTest {
     """)
 
     @Test fun get_super_in_a_routine_body_calls_the_bound_classes_super() = runWithEngine("""
-        const base = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmClassFixture');
+        const base = inu.jvm.cls('desu.inugram.jvmfixture.JvmClassFixture');
         const type = inu.jvm.defineClass('inu.test.DefinedGetSuper', {
             superclass: base,
             constructors: [{ params: ['int'], super: [{ arg: 0 }, { value: 'base' }] }],
@@ -86,7 +86,7 @@ class PluginJvmClassTest {
         });
         const instance = new type();
         instance.call('run');
-        inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture').setStaticField('task', instance);
+        inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture').setStaticField('task', instance);
         'ok';
     """) { engine, session ->
         val task = JvmFixture.task!!
@@ -110,7 +110,7 @@ class PluginJvmClassTest {
     """)
 
     @Test fun final_superclasses_and_missing_abstract_methods_are_refused() = runWithEngine("""
-        for (const parent of ['java.lang.String', 'xie.fa.gram.jvmfixture.JvmAbstractClassFixture']) {
+        for (const parent of ['java.lang.String', 'desu.inugram.jvmfixture.JvmAbstractClassFixture']) {
             let refused = false;
             try { inu.jvm.defineClass('inu.test.InvalidClass', { superclass: inu.jvm.cls(parent), constructors: [] }); }
             catch (error) { refused = error instanceof TypeError; }

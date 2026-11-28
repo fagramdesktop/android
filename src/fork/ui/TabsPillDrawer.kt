@@ -1,10 +1,15 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.AndroidUtilities.lerp
 import org.telegram.ui.ActionBar.Theme
@@ -12,15 +17,18 @@ import org.telegram.ui.Components.AnimatedFloat
 import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ScrollSlidingTextTabStrip
-import org.telegram.ui.Components.SizeNotifierFrameLayout
+import org.telegram.ui.Components.ViewPagerFixed
+import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory
 
 class TabsPillDrawer(
-    private val strip: ScrollSlidingTextTabStrip,
-    private val blurBehindHelper: BlurBehindHelper,
+    private val strip: View,
+    private val container: ViewGroup,
+    private val background: ClassicBarDrawable,
 ) {
     private var docked = false
     private val dockedT = AnimatedFloat(strip, 320L, CubicBezierInterpolator.EASE_OUT_QUINT)
     private val bgRect = RectF()
+    private val bgBounds = Rect()
     private val bgPath = Path()
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -31,21 +39,28 @@ class TabsPillDrawer(
         }
     }
 
-    fun getDockedProgress(): Float = dockedT.get()
-
     fun drawBackgroundAndClip(canvas: Canvas, color: Int) {
         val t = dockedT.set(docked)
         val w = strip.measuredWidth.toFloat()
         val h = strip.measuredHeight.toFloat()
-        val cw = strip.tabsContainer.measuredWidth.toFloat()
-        val margin = dp(12f).toFloat()
-        var cx = (w - cw) / 2f
-        if (cx < margin) cx = 0f
-        strip.tabsContainer.translationX = lerp(cx, 0f, t)
+        val margin = dp(MARGIN_DP).toFloat()
+        val first = container.getChildAt(0)
+        val last = container.getChildAt(container.childCount - 1)
+        val span = if (first != null && last != null) (last.right - first.left).toFloat() else w
+        var left = lerp(margin, 0f, t)
+        var right = lerp(w - margin, w, t)
+        if (first != null && span + 2 * margin <= w) {
+            val centered = (w - span) / 2f
+            container.translationX = lerp(centered - container.left - first.left + strip.scrollX, 0f, t)
+            left = lerp(centered, 0f, t)
+            right = lerp(centered + span, w, t)
+        } else {
+            container.translationX = 0f
+        }
         bgRect.set(
-            lerp(maxOf(margin, cx), 0f, t),
+            left,
             strip.paddingTop.toFloat(),
-            lerp(minOf(w - margin, cx + cw), w, t),
+            right,
             h - strip.paddingBottom + t * dp(4f),
         )
         val r = lerp(bgRect.height() / 2f, 0f, t)
@@ -57,19 +72,47 @@ class TabsPillDrawer(
         canvas.drawPath(bgPath, bgPaint)
         canvas.clipPath(bgPath)
         if (t > 0f) {
-            blurBehindHelper.draw(canvas, bgRect.bottom.toInt(), (0xFF * t).toInt())
+            bgRect.roundOut(bgBounds)
+            background.bounds = bgBounds
+            background.alpha = (0xFF * t).toInt()
+            background.draw(canvas)
         }
         canvas.translate(-strip.scrollX.toFloat(), 0f)
     }
 
+    fun updateSelector(selector: GradientDrawable, centerX: Float, pillHalf: Float, barHalf: Float, pillColor: Int, barColor: Int) {
+        val t = dockedT.get()
+        val height = strip.measuredHeight
+        val half = lerp(pillHalf, barHalf, t)
+        val dockExtra = t * dp(4f)
+        val top = lerp((strip.paddingTop + dp(4f)).toFloat(), (height - strip.paddingBottom - dp(3f)).toFloat(), t) + dockExtra
+        val bottom = lerp((height - strip.paddingBottom - dp(4f)).toFloat(), (height - strip.paddingBottom).toFloat(), t) + dockExtra
+        val topRad = lerp(dp(14f).toFloat(), dp(3f).toFloat(), t)
+        val botRad = lerp(dp(14f).toFloat(), 0f, t)
+        selector.cornerRadii = floatArrayOf(topRad, topRad, topRad, topRad, botRad, botRad, botRad, botRad)
+        selector.setColor(ColorUtils.blendARGB(pillColor, barColor, t))
+        selector.setBounds((centerX - half).toInt(), top.toInt(), (centerX + half).toInt(), bottom.toInt())
+    }
+
     companion object {
+        private const val MARGIN_DP = 12f
+
         @JvmStatic
-        fun attach(strip: ScrollSlidingTextTabStrip, contentView: SizeNotifierFrameLayout) {
+        fun attach(strip: ScrollSlidingTextTabStrip, factory: BlurredBackgroundDrawableViewFactory, resourcesProvider: Theme.ResourcesProvider?) {
             strip.layoutParams = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.LEFT or Gravity.TOP)
             strip.setPadding(0, dp(7f), 0, dp(7f))
             strip.clipToPadding = false
             strip.tabsContainer.setPadding(dp(12f), 0, dp(12f), 0)
-            strip.inu_pill = TabsPillDrawer(strip, BlurBehindHelper.create(strip, contentView, Theme.key_windowBackgroundWhite))
+            strip.setUseMinimalWidth(true)
+            strip.inu_pill = TabsPillDrawer(strip, strip.tabsContainer, ClassicBarDrawable(factory, strip, resourcesProvider))
+        }
+
+        @JvmStatic
+        fun attach(tabs: ViewPagerFixed.TabsView, factory: BlurredBackgroundDrawableViewFactory, resourcesProvider: Theme.ResourcesProvider?) {
+            tabs.layoutParams = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.LEFT or Gravity.TOP)
+            tabs.setPadding(0, dp(7f), 0, dp(7f))
+            tabs.clipToPadding = false
+            tabs.inu_pill = TabsPillDrawer(tabs, tabs.listView, ClassicBarDrawable(factory, tabs, resourcesProvider))
         }
     }
 }

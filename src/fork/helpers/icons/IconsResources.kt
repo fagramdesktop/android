@@ -1,6 +1,6 @@
 @file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 
-package xie.fa.gram.helpers.icons
+package desu.inugram.helpers.icons
 
 import android.content.res.AssetFileDescriptor
 import android.content.res.ColorStateList

@@ -16,7 +16,7 @@ index 0000000..0000000 100644
      }
  
      public EmojiThemes getDialogTheme(long dialogId) {
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldRemoveTheme(currentAccount, dialogId)) return null;
++        if (desu.inugram.helpers.chat.ChatHelper.shouldRemoveTheme(currentAccount, dialogId)) return null;
          ThemeKey themeKey = dialogEmoticonsMap.get(dialogId);
          if (themeKey == null) {
              themeKey = ThemeKey.fromSavedString(getEmojiSharedPreferences().getString("chatTheme_" + currentAccount + "_" + dialogId, null));
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
      }
  
      public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldRemoveWallpaper(currentAccount, dialogId)) return null;
++        if (desu.inugram.helpers.chat.ChatHelper.shouldRemoveWallpaper(currentAccount, dialogId)) return null;
          if (dialogId >= 0) {
              TLRPC.UserFull userFull = getMessagesController().getUserFull(dialogId);
              if (userFull != null) {
@@ -32,11 +32,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -43869,6 +43869,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -44189,6 +44189,11 @@ public class ChatActivity extends BaseFragment implements
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldRemoveTheme(currentAccount, dialog_id)) {
++        if (desu.inugram.helpers.chat.ChatHelper.shouldRemoveTheme(currentAccount, dialog_id)) {
 +            TLRPC.WallPaper wallPaper = ChatThemeController.getInstance(currentAccount).getDialogWallpaper(dialog_id);
 +            themeDelegate.setCurrentTheme(null, wallPaper, openAnimationStartTime != 0, null);
 +            return;

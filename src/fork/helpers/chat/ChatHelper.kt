@@ -1,10 +1,13 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -18,40 +21,42 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.core.content.edit
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.ActionKey
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.PluginImportHelper
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.ui.MessageActionSource
-import xie.fa.gram.helpers.plugins.ui.ActionSurface
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginChatHistory
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
-import xie.fa.gram.helpers.plugins.ui.RegisteredActionRow
-import xie.fa.gram.ui.settings.PluginsActivity
+import desu.inugram.helpers.plugins.ui.ActionKey
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.PluginImportHelper
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.ui.MessageActionSource
+import desu.inugram.helpers.plugins.ui.ActionSurface
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginChatHistory
+import desu.inugram.helpers.plugins.ui.PluginIcons
+import desu.inugram.helpers.plugins.ui.RegisteredActionRow
+import desu.inugram.helpers.plugins.telegram.PluginTranslation
+import desu.inugram.ui.settings.PluginsActivity
 // #else
-import xie.fa.gram.ui.settings.AboutActivity
+import desu.inugram.ui.settings.AboutActivity
 // #endif
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.StickerDownloadHelper
-import xie.fa.gram.helpers.WebAppHelper
-import xie.fa.gram.helpers.cloud.SettingsBackupHelper
-import xie.fa.gram.helpers.font.FontImportHelper
-import xie.fa.gram.helpers.icons.IconPackHelper
-import xie.fa.gram.helpers.media.MediaSendDebugHelper
-import xie.fa.gram.helpers.menu.MessageMenuConfig
-import xie.fa.gram.helpers.menu.reorderByMenu
-import xie.fa.gram.helpers.menu.reorderByKeys
-import xie.fa.gram.helpers.translate.TranslateHelper
-import xie.fa.gram.ui.MessageDetailsActivity
-import xie.fa.gram.ui.showInputDialog
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.StickerDownloadHelper
+import desu.inugram.helpers.WebAppHelper
+import desu.inugram.helpers.cloud.SettingsBackupHelper
+import desu.inugram.helpers.font.FontImportHelper
+import desu.inugram.helpers.icons.IconPackHelper
+import desu.inugram.helpers.media.MediaSendDebugHelper
+import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.menu.reorderByMenu
+import desu.inugram.helpers.menu.reorderByKeys
+import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.ui.MessageDetailsActivity
+import desu.inugram.ui.showInputDialog
 import java.io.File
 import java.util.Calendar
 import kotlin.math.roundToInt
@@ -64,6 +69,7 @@ import org.telegram.messenger.FileLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagePreviewParams
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
@@ -74,6 +80,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_keyboard
+import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
@@ -87,6 +94,7 @@ import org.telegram.ui.Components.AnimatedEmojiSpan
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ChatActivityEnterView
+import org.telegram.ui.Components.ChatScrimPopupContainerLayout
 import org.telegram.ui.Components.ColoredImageSpan
 import org.telegram.ui.Components.EditTextCaption
 import org.telegram.ui.Components.ItemOptions
@@ -108,6 +116,25 @@ object ChatHelper {
         InuConfig.EditedMessageDateModeItem.EDIT_DATE -> true
         InuConfig.EditedMessageDateModeItem.SEND_DATE -> false
         else -> AppGlobalConfig.getInstance(currentAccount).messagePrimaryEditedDate.get()
+    }
+
+    @JvmStatic
+    fun isReplyToInaccessibleChat(currentAccount: Int, msg: MessageObject): Boolean {
+        val replyTo = msg.messageOwner?.reply_to ?: return false
+        val dialogId = msg.dialogId
+        val peerId = replyTo.reply_to_peer_id
+        val replyFrom = replyTo.reply_from
+        val did = when {
+            peerId is TLRPC.TL_peerUser -> if (DialogObject.getPeerDialogId(peerId) != dialogId) return true else dialogId
+            peerId != null -> DialogObject.getPeerDialogId(peerId)
+            replyFrom == null -> dialogId
+            replyFrom.from_id != null -> if (replyFrom.from_id is TLRPC.TL_peerUser) return true else DialogObject.getPeerDialogId(replyFrom.from_id)
+            replyFrom.saved_from_peer != null -> DialogObject.getPeerDialogId(replyFrom.saved_from_peer)
+            else -> return true
+        }
+        if (did >= 0 || did == dialogId) return false
+        val chat = MessagesController.getInstance(currentAccount).getChat(-did) ?: return false
+        return !ChatObject.isPublic(chat) && (chat.left || chat.kicked)
     }
 
     private var skipNextReactionConfirm = false
@@ -1329,11 +1356,18 @@ object ChatHelper {
     @JvmStatic
     fun maybeHandleFileClick(fragment: BaseFragment, message: MessageObject): Boolean {
         val name = message.documentName ?: return false
-        return maybeHandleFile(fragment, name, message.mimeType) {
-            message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
-                ?: FileLoader.getInstance(fragment.currentAccount).getPathToMessage(message.messageOwner)
+        val fontAlbum = (fragment as? ChatActivity)?.getValidGroupedMessage(message)?.messages
+            ?.filter { it.documentName?.let(FontImportHelper::isFontFileName) == true }
+            ?.takeIf { it.size > 1 }
+            .orEmpty()
+        return maybeHandleFile(fragment, name, message.mimeType, fontAlbum) {
+            getMessageFile(fragment.currentAccount, message)
         }
     }
+
+    fun getMessageFile(account: Int, message: MessageObject): File? =
+        message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
+            ?: FileLoader.getInstance(account).getPathToMessage(message.messageOwner)?.takeIf { it.exists() }
 
     @JvmStatic
     fun maybeHandleRichDocumentClick(document: TLRPC.Document, file: File): Boolean {
@@ -1341,7 +1375,13 @@ object ChatHelper {
         return maybeHandleFile(fragment, FileLoader.getDocumentFileName(document), document.mime_type) { file }
     }
 
-    private fun maybeHandleFile(fragment: BaseFragment, name: String, mimeType: String?, resolveFile: () -> File?): Boolean {
+    private fun maybeHandleFile(
+        fragment: BaseFragment,
+        name: String,
+        mimeType: String?,
+        fontAlbum: List<MessageObject> = emptyList(),
+        resolveFile: () -> File?,
+    ): Boolean {
         val isSettings = name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX)
         val isPlugin = !isSettings && name.endsWith(".inu.js", ignoreCase = true)
         val isFont = !isSettings && !isPlugin && FontImportHelper.isFontFileName(name)
@@ -1365,7 +1405,7 @@ object ChatHelper {
                 R.string.InuPluginsOpenSettings,
             ) { AboutActivity() }
             // #endif
-            else -> FontImportHelper.startImportFromFile(fragment, file, name, mimeType)
+            else -> FontImportHelper.startImportFromFile(fragment, file, name, mimeType, fontAlbum)
         }
         return true
     }
@@ -1813,6 +1853,23 @@ object ChatHelper {
                 true
             }
 
+            // #if PLUGINS
+            ChatActivity.OPTION_TRANSLATE -> {
+                val providers = PluginTranslation.providers.filter { it.session.canDispatch() }
+                if (!InuConfig.PLUGINS_ENABLED.value || providers.isEmpty()) return false
+                openLongTapSubmenu(activity, popupLayout, cell) { swb ->
+                    val names = listOf("" to LocaleController.getString(R.string.InuTranslationProviderTelegram)) +
+                        providers.map { it.key to it.name }
+                    for ((key, name) in names) {
+                        swb.add(R.drawable.msg_translate, name) {
+                            TranslateHelper.triggerTranslate(activity, message, group, key)
+                            activity.closeMenu()
+                        }
+                    }
+                }
+            }
+            // #endif
+
             ChatActivity.OPTION_REPLY -> {
                 val noforwards = activity.isPeerNoForwards || MessageObject.inu_isNoForwards(message.messageOwner)
                 if (noforwards) return false
@@ -1861,8 +1918,12 @@ object ChatHelper {
         val swipeBack = popupLayout.swipeBack ?: return false
         val rp = activity.resourceProvider
         val swb = ItemOptions.swipeback(popupLayout, rp)
-        val foregroundIndex = popupLayout.addViewToSwipeBack(swb.linearLayout)
-        (swb.linearLayout.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.TOP
+        val scroll = ScrollView(activity.context).apply {
+            isVerticalScrollBarEnabled = false
+            addView(swb.linearLayout)
+        }
+        val foregroundIndex = popupLayout.addViewToSwipeBack(scroll)
+        (scroll.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.TOP
         swipeBack.inu_pinnedScrimForegroundIndex = foregroundIndex
 
         // anchorCell may be a narrow bottom-row button; size the submenu to the full menu width
@@ -1872,9 +1933,69 @@ object ChatHelper {
         swb.addGap()
         fill(swb)
 
+        val overlapBelow = reserveSubmenuRoom(popupLayout, swipeBack, swb.linearLayout)
+        swipeBack.inu_onForegroundClosed = Runnable {
+            swipeBack.removeView(scroll)
+            swipeBack.inu_pinnedScrimForegroundIndex = -1
+            if (overlapBelow > 0) {
+                popupLayout.layoutParams = (popupLayout.layoutParams as ViewGroup.MarginLayoutParams).apply { bottomMargin += overlapBelow }
+                swipeBack.inu_onVisibleBottomUpdate?.run()
+            }
+        }
         swipeBack.inu_setForegroundOffsetY(foregroundIndex, computeSubmenuOffsetY(swipeBack, anchorCell, swb.linearLayout))
         swipeBack.openForeground(foregroundIndex)
         return true
+    }
+
+    // a popup window moved after it's shown reaches the screen frames after its relayout, so the room a
+    // submenu may grow into upwards is reserved at show time as padding above the menu
+    @JvmStatic
+    fun reserveMenuRoomAbove(container: ChatScrimPopupContainerLayout, popupY: Int): Int {
+        val reserve = (popupY - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(8f)).coerceAtLeast(0)
+        container.setPadding(container.paddingLeft, container.paddingTop + reserve, container.paddingRight, container.paddingBottom)
+        return popupY - reserve
+    }
+
+    /** @return how far the popup grew over a reactions bar below it, to be given back on close */
+    private fun reserveSubmenuRoom(
+        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
+        swipeBack: PopupSwipeBackLayout,
+        submenu: LinearLayout,
+    ): Int {
+        val container = popupLayout.parent as? ChatScrimPopupContainerLayout ?: return 0
+        val frame = Rect()
+        container.getWindowVisibleDisplayFrame(frame)
+        val location = IntArray(2)
+        container.getLocationOnScreen(location)
+        val limit = minOf(container.inu_getAvailableHeight(), frame.bottom - location[1] - AndroidUtilities.dp(8f))
+        container.inu_setMaxHeight(limit)
+        // stock animates the info box itself, so the popup must not move under it
+        if (container.bottomView != null) return 0
+
+        val spec = MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000f), MeasureSpec.AT_MOST)
+        submenu.measure(spec, spec)
+        val missing = submenu.measuredHeight - swipeBack.measuredHeight - (limit - container.measuredHeight)
+        val bar = container.reactionsLayout?.takeIf { it.parent === container }
+        val barBelow = bar != null && container.inu_isBelow()
+        val overlapBelow = if (barBelow) missing.coerceIn(0, container.measuredHeight - popupLayout.bottom) else 0
+        val overlapAbove = if (bar != null && !barBelow) (missing - overlapBelow).coerceIn(0, popupLayout.top - container.paddingTop) else 0
+        val fromPadding = (missing - overlapBelow - overlapAbove).coerceIn(0, container.paddingTop)
+        if (overlapBelow + overlapAbove + fromPadding == 0) return 0
+
+        val popupParams = popupLayout.layoutParams as ViewGroup.MarginLayoutParams
+        popupLayout.layoutParams = popupParams.apply {
+            topMargin -= overlapAbove
+            bottomMargin -= overlapBelow
+        }
+        if (overlapAbove + fromPadding > 0) {
+            val menu = swipeBack.getChildAt(0)
+            menu.layoutParams = (menu.layoutParams as ViewGroup.MarginLayoutParams).apply { topMargin += overlapAbove + fromPadding }
+        }
+        if (fromPadding > 0) {
+            container.setPadding(container.paddingLeft, container.paddingTop - fromPadding, container.paddingRight, container.paddingBottom)
+            if (bar != null && !barBelow) bar.translationY += fromPadding
+        }
+        return overlapBelow
     }
 
     private fun computeSubmenuOffsetY(
@@ -1896,7 +2017,8 @@ object ChatHelper {
         for (i in 0 until 2.coerceAtMost(submenu.childCount)) {
             headerHeight += submenu.getChildAt(i).measuredHeight
         }
-        return (anchorY.toInt() - headerHeight).coerceIn(0, slack)
+        val menuTop = (swipeBack.getChildAt(0).layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        return (anchorY.toInt() - headerHeight).coerceIn(minOf(menuTop, slack), slack)
     }
 
     private fun hasCaption(selected: MessageObject, group: MessageObject.GroupedMessages?): Boolean =
@@ -1960,7 +2082,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun getDialogsTitle(account: Int): String {
+    fun getDialogsTitle(fragment: BaseFragment?, account: Int): String {
         val user = UserConfig.getInstance(account).getCurrentUser()
         return when (InuConfig.DIALOGS_TITLE_TEXT.value) {
             InuConfig.DialogsTitleTextItem.USERNAME -> {
@@ -1970,9 +2092,74 @@ object ChatHelper {
 
             InuConfig.DialogsTitleTextItem.FIRST_NAME -> getFirstNameOrDefault(user)
             InuConfig.DialogsTitleTextItem.CHATS -> LocaleController.getString(R.string.FilterChats)
+            InuConfig.DialogsTitleTextItem.FOLDER_NAME -> {
+                val filter = (fragment as? DialogsActivity)?.inu_getCurrentFilter()
+                if (filter == null || filter.isDefault) LocaleController.getString(R.string.FilterAllChats) else filter.name
+            }
+
             else -> LocaleController.getString(R.string.AppName)
         }
     }
+
+    @JvmStatic
+    fun overridesStoriesTitle(): Boolean =
+        InuConfig.DIALOGS_TITLE_TEXT.value != InuConfig.DialogsTitleTextItem.INUGRAM && !ParanoiaHelper.isDisguised()
+
+    @JvmStatic
+    fun sanitizeMessageText(text: String): String {
+        var out: CharArray? = null
+        var allowMarks = false
+        var marks = 0
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val width = Character.charCount(cp)
+            val type = Character.getType(cp).toByte()
+            val isMark = type == Character.NON_SPACING_MARK || cp == 0x0674 || cp in 0xFC5E..0xFC63
+            val drop = if (isMark) !allowMarks || ++marks > 2 else cp == 0x2066 || cp == 0x2067
+            if (!isMark) marks = 0
+            allowMarks = !drop && (isMark || cp > 32 && !Character.isWhitespace(cp) && type != Character.CONTROL &&
+                type != Character.FORMAT && type != Character.PRIVATE_USE && type != Character.SURROGATE && type != Character.UNASSIGNED)
+            if (drop) {
+                if (out == null) out = text.toCharArray()
+                out.fill('\u200C', i, i + width)
+            }
+            i += width
+        }
+        return if (out == null) text else String(out)
+    }
+
+    @JvmStatic
+    fun hideServicePaints(fragment: ChatActivity): IntArray {
+        val paints = getServicePaints(fragment)
+        return IntArray(paints.size) { i -> paints[i].alpha.also { paints[i].alpha = 0 } }
+    }
+
+    @JvmStatic
+    fun restoreServicePaints(fragment: ChatActivity, alphas: IntArray?) {
+        alphas ?: return
+        getServicePaints(fragment).forEachIndexed { i, paint -> paint.alpha = alphas[i] }
+    }
+
+    // drawn directly instead of through the child's render node: the node can be re-recorded
+    // outside the parent's drawChild (e.g. when only the child is invalidated)
+    @JvmStatic
+    fun drawScrimChildCopy(canvas: Canvas, child: View) {
+        val count = canvas.save()
+        canvas.translate(child.left.toFloat(), child.top.toFloat())
+        canvas.concat(child.matrix)
+        if (child.alpha < 1f) {
+            canvas.saveLayerAlpha(0f, 0f, child.width.toFloat(), child.height.toFloat(), (255 * child.alpha).toInt())
+        }
+        child.draw(canvas)
+        canvas.restoreToCount(count)
+    }
+
+    private fun getServicePaints(fragment: ChatActivity): Array<Paint> = arrayOf(
+        fragment.getThemedPaint(Theme.key_paint_chatActionBackground),
+        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
+        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
+    )
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)

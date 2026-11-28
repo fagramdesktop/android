@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39812,7 +39812,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40520,7 +40520,7 @@ public class ChatActivity extends BaseFragment implements
                      arrayList = new ArrayList<>();
                      arrayList.add(messageObject);
                  }
@@ -26,12 +26,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -6248,7 +6248,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -6300,7 +6300,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
      @Override
      public boolean canSelectStories() {
 -        return photoPathsArray != null && photoPathsArray.size() == 1 || videoPath != null;
-+        return !xie.fa.gram.InuConfig.HIDE_REPOST_TO_STORY.getValue() && (photoPathsArray != null && photoPathsArray.size() == 1 || videoPath != null);
++        return !desu.inugram.InuConfig.HIDE_REPOST_TO_STORY.getValue() && (photoPathsArray != null && photoPathsArray.size() == 1 || videoPath != null);
      }
  
      @Override
@@ -39,11 +39,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -280,6 +280,7 @@ public class StoriesController {
+@@ -281,6 +281,7 @@ public class StoriesController {
      }
  
      public boolean hasStories() {
-+        if (xie.fa.gram.InuConfig.HIDE_STORIES.getValue()) return false;
++        if (desu.inugram.InuConfig.HIDE_STORIES.getValue()) return false;
          return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
      }
  

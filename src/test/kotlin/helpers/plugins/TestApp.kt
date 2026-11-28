@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import androidx.collection.LongSparseArray
 import java.io.File

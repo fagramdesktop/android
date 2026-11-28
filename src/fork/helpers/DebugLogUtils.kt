@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.BuildVars
 
 object DebugLogUtils {
@@ -15,7 +15,7 @@ object DebugLogUtils {
         var frames = 0
         for (frame in Throwable().stackTrace) {
             val name = frame.className
-            if (!name.startsWith("org.telegram") && !name.startsWith("xie.fa.gram")) continue
+            if (!name.startsWith("org.telegram") && !name.startsWith("desu.inugram")) continue
             if (name.startsWith(DebugLogUtils::class.java.name) || name.substringAfterLast('.').contains("DebugHelper")) continue
             if (sb.isNotEmpty()) sb.append(" < ")
             sb.append(name.substringAfterLast('.')).append('.').append(frame.methodName).append(':').append(frame.lineNumber)

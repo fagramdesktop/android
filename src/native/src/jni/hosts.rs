@@ -9,8 +9,10 @@ use crate::api::platform::notifications::NotificationHost;
 use crate::api::platform::open_url::OpenUrlHost;
 use crate::api::platform::xposed::XposedHost;
 use crate::api::telegram::account::AccountHost;
+use crate::api::telegram::filters::FilterHost;
 use crate::api::telegram::reads::ReadsHost;
 use crate::api::telegram::rpc::RpcHost;
+use crate::api::telegram::text_entities::TextEntityHost;
 use crate::api::telegram::writes::WritesHost;
 use crate::api::timers::TimerHost;
 use crate::api::tl::proxy::{TlHost, ORDINAL_FALLBACK};
@@ -19,6 +21,7 @@ use crate::api::translation::TranslationHost;
 use crate::api::ui::actions::ActionHost;
 use crate::api::ui::dialogs::DialogHost;
 use crate::api::ui::files::FilesHost;
+use crate::api::ui::dialog_entries::DialogEntryHost;
 use crate::api::ui::history::HistoryHost;
 use crate::api::ui::icons::IconHost;
 use crate::api::ui::pages::UiHost;
@@ -136,6 +139,22 @@ impl TranslationHost for JniBridge {
 
   fn translation_result(&self, dispatch_id: i64, wire: &str) {
     self.call_void("translate", self.on_translation_result, &[Arg::Long(dispatch_id), Arg::Str(wire)]);
+  }
+}
+
+impl FilterHost for JniBridge {
+  fn message_filters_changed(&self, needs: i32) {
+    self.call_void("filterMessages", self.on_message_filters_changed, &[Arg::Int(needs)]);
+  }
+}
+
+impl TextEntityHost for JniBridge {
+  fn text_entities_changed(&self, needs: i32) {
+    self.call_void("registerTextEntity", self.on_text_entities_changed, &[Arg::Int(needs)]);
+  }
+
+  fn text_entity_settled(&self, tap_id: i64) {
+    self.call_void("registerTextEntity", self.on_text_entity_settled, &[Arg::Long(tap_id)]);
   }
 }
 
@@ -294,6 +313,10 @@ impl UtilsHost for JniBridge {
   fn format(&self, op: i32, value: i64) -> String {
     self.call_string_or_empty("format", self.on_format, &[Arg::Int(op), Arg::Long(value)])
   }
+
+  fn plural_form(&self, lang: &str, n: i32) -> String {
+    self.call_string_or_empty("pluralize", self.on_plural_form, &[Arg::Str(lang), Arg::Int(n)])
+  }
 }
 
 impl ScreenHost for JniBridge {
@@ -321,6 +344,26 @@ impl NotificationHost for JniBridge {
       self.on_notification_suppress,
       &[Arg::Int(token as i32), Arg::Int(account), Arg::Bool(on)],
     );
+  }
+
+  fn notification_post(&self, token: u32, options_json: &str) -> Option<String> {
+    self.call_refusal(
+      "notifications.post",
+      self.on_notification_post,
+      &[Arg::Int(token as i32), Arg::Str(options_json)],
+    )
+  }
+
+  fn notification_cancel(&self, token: u32) {
+    self.call_void("notifications.post", self.on_notification_cancel, &[Arg::Int(token as i32)]);
+  }
+
+  fn notification_cancel_by_id(&self, id: &str) {
+    self.call_void("notifications.cancel", self.on_notification_cancel_by_id, &[Arg::Str(id)]);
+  }
+
+  fn notification_listen_clicks(&self) {
+    self.call_void("notifications.onClick", self.on_notification_listen_clicks, &[]);
   }
 }
 
@@ -361,6 +404,32 @@ impl UiHost for JniBridge {
       self.on_ui_open_menu,
       &[Arg::Long(menu_id), Arg::Long(page_id), Arg::Str(anchor_key), Arg::Str(items_json)],
     )
+  }
+
+  fn ui_open_dialog_entry_menu(&self, menu_id: i64, tap_id: i64, items_json: &str) -> Option<String> {
+    self.call_refusal(
+      "openMenu",
+      self.on_ui_open_dialog_entry_menu,
+      &[Arg::Long(menu_id), Arg::Long(tap_id), Arg::Str(items_json)],
+    )
+  }
+
+  fn ui_open_text_entity_menu(&self, menu_id: i64, tap_id: i64, items_json: &str) -> Option<String> {
+    self.call_refusal(
+      "openMenu",
+      self.on_ui_open_text_entity_menu,
+      &[Arg::Long(menu_id), Arg::Long(tap_id), Arg::Str(items_json)],
+    )
+  }
+}
+
+impl DialogEntryHost for JniBridge {
+  fn dialog_entry_set(&self, token: u32, json: &str) -> Option<String> {
+    self.call_refusal("addDialogEntry", self.on_ui_dialog_entry_set, &[Arg::Int(token as i32), Arg::Str(json)])
+  }
+
+  fn dialog_entry_remove(&self, token: u32) {
+    self.call_void("addDialogEntry", self.on_ui_dialog_entry_remove, &[Arg::Int(token as i32)]);
   }
 }
 

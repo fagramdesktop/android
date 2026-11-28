@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.graphics.Bitmap
 import android.util.LruCache

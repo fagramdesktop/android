@@ -1,13 +1,13 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.helpers.dialogs.AccountOrderHelper
-import xie.fa.gram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.dialogs.AccountOrderHelper
+import desu.inugram.helpers.plugins.EngineDispatch
 
-import xie.fa.gram.helpers.plugins.AccountListener
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.ReadsListener
-import xie.fa.gram.helpers.plugins.WritesListener
+import desu.inugram.helpers.plugins.AccountListener
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.ReadsListener
+import desu.inugram.helpers.plugins.WritesListener
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities

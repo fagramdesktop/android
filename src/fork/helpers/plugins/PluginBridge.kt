@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
+import desu.inugram.core.plugins.PluginWire
 
 /**
  * Rust resolves these method ids at `nativeCreate`. Names and signatures are ABI;
@@ -29,6 +29,8 @@ class PluginBridge(
     val canvas: CanvasListener,
     notifications: NotificationListener,
     translation: TranslationListener,
+    filters: MessageFiltersListener,
+    textEntities: TextEntitiesListener,
     val jvm: JvmListener? = null,
     val xposed: XposedListener? = null,
 ) : CoreListener by core,
@@ -43,6 +45,8 @@ class PluginBridge(
     CanvasListener by canvas,
     NotificationListener by notifications,
     TranslationListener by translation,
+    MessageFiltersListener by filters,
+    TextEntitiesListener by textEntities,
     JvmListener by (jvm ?: MissingJvm),
     XposedListener by (xposed ?: MissingXposed) {
 

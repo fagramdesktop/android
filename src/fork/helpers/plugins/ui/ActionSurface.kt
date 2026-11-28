@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.core.plugins.PluginPermissions
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlJson
+import desu.inugram.core.plugins.PluginPermissions
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlJson
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.DialogObject

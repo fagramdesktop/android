@@ -3,6 +3,7 @@
     <string name="InuOpenInDiscussion">ディスカッションで開く</string>
     <string name="InuBanUserConfirm">%1$s をこのグループから BAN しますか？</string>
     <string name="InuSettings">FAgram 設定</string>
+    <string name="InuSettingNotFound">このバージョンの Inugram ではこの設定は利用できません</string>
     <string name="InuSettingsInfo">犬は何してるの？</string>
     <string name="InuExperimental">実験的機能</string>
     <string name="InuGeneral">一般</string>
@@ -49,7 +50,6 @@
     <string name="InuDisableRounding">数値の丸めを無効化</string>
     <string name="InuDisableRoundingInfo">1.2K → 1,234</string>
     <string name="InuShowAllRecentStickers">最近のスタンプをすべて表示</string>
-    <string name="InuNoStickerExtraPadding">下の余分な余白を削除</string>
     <string name="InuHideKeyboardOnScroll">スクロール時にキーボードを隠す</string>
     <string name="InuDisablePullToNext">次のチャンネルへの引き下げを無効化</string>
     <string name="InuDisableSensitive">センシティブフィルターを無効化</string>
@@ -80,6 +80,7 @@
     <string name="InuBottomTabs">下部タブ</string>
     <string name="InuNavigation">ナビゲーション</string>
     <string name="InuHideContactsTab">連絡先タブを非表示</string>
+    <string name="InuBottomTabsHideOnScroll">スクロール時に非表示</string>
     <string name="InuCompactMode">コンパクトモード</string>
     <string name="InuCompactModeInfo">タイトルを非表示にし、タブを小さくします</string>
     <string name="InuMaterial3BottomTabs">下部タブ</string>
@@ -87,8 +88,6 @@
     <string name="InuDialogsFabMainAction">メイン動作</string>
     <string name="InuDialogsFabSecondaryAction">サブ動作</string>
     <string name="InuDialogsFabHideOnScroll">スクロール時に非表示</string>
-    <string name="InuDialogsFabOffsetForBottomBar">下部バーに合わせてオフセット</string>
-    <string name="InuDialogsFabOffsetForBottomBarInfo">無効化すると画面サイズによってはうまく動作しない場合があります</string>
     <string name="InuDialogsFabLeftSide">左側に移動</string>
     <string name="InuDialogsFabActionNewMessage">新規メッセージ</string>
     <string name="InuDialogsFabActionNewStory">新規ストーリー</string>
@@ -127,6 +126,8 @@
     <string name="InuHideHashtagSuggestions">ハッシュタグ候補を非表示</string>
     <string name="InuHideRichEditorButton">リッチテキストエディターボタンを非表示</string>
     <string name="InuHideAllChatsTab">「すべてのチャット」タブを非表示</string>
+    <string name="InuFolderTabsAtBottom">タブを下部に表示</string>
+    <string name="InuFolderTabsAtBottomInfo">クラシックのフォルダーバーを下部に移動できるのは、Material 3 の下部タブ使用時か下部タブが無効の場合のみです。</string>
     <string name="InuHideCallActionButton">タイトルの通話ボタンを非表示</string>
     <string name="InuDisableProfileScrollSnap">プロフィールのスクロールスナップを無効化</string>
     <string name="InuDisableProfileScrollSnapInfo">スクロール時にプロフィールヘッダーを固定位置にスナップしない</string>
@@ -172,6 +173,15 @@
     <string name="InuFrameCopied">フレームをクリップボードにコピーしました</string>
     <string name="InuDisableDraftUpload">下書きのアップロードを無効化</string>
     <string name="InuDisableDraftUploadInfo">下書きはローカルのみに保存され、デバイス間で同期されません</string>
+    <string name="InuCompactModeChannels">チャンネル</string>
+    <string name="InuCompactModeGroups">グループ</string>
+    <string name="InuCompactModeDms">個人チャット</string>
+    <string name="InuDontAutoplayWidgets">ウィジェットを自動再生しない</string>
+    <string name="InuDontAutoplayWidgetsInfo">メッセージ内のインタラクティブウィジェットはタップするまで開始されません</string>
+    <string name="InuWidgetPlaceholderTitle">インタラクティブウィジェット</string>
+    <string name="InuWidgetPlaceholderTap">タップして読み込む</string>
+    <string name="InuWidgetPlaceholderLoading">読み込み中…</string>
+    <string name="InuWidgetPlaceholderPreview">プレビュー無効</string>
     <string name="InuCallConfirmation">通話前に確認</string>
     <string name="InuCallConfirmationTitle">通話の確認</string>
     <string name="InuCallConfirmationText">**%1$s** に発信しますか？</string>
@@ -343,7 +353,7 @@
     <string name="InuDisableScrimBlurInfo">コンテキストメニューやプレビューの背景のぼかしを単純な暗転に置き換えます。ラグが減ることがあります。</string>
 
     <string name="InuReduceMenuMotion">メニューのモーションを軽減</string>
-    <string name="InuReduceMenuMotionInfo">コンテキストメニューのスタッガー表示をスキップし、メッセージメニューのアニメーションを簡素化します</string>
+    <string name="InuReduceMenuMotionInfo">コンテキストメニューのスタッガー表示をスキップし、メッセージメニューのアニメーションを簡素化し、ヘッダーメニューにシンプルなポップアップを使用します</string>
 
     <string name="InuProfilePhotoGradientFade">プロフィール写真のぼかしを無効化</string>
 
@@ -356,6 +366,7 @@
     <string name="InuNonIslandSharedMediaTabs">共有メディアのタブ</string>
     <string name="InuNonIslandGlobalSearch">グローバル検索</string>
     <string name="InuNonIslandChatElements">チャット要素</string>
+    <string name="InuNonIslandHeaders">ヘッダー</string>
     <string name="InuNonIslandHint">クラシック UI は、新しい (>12.6) 「Liquid Glass」UI の変更の一部を、可能な範囲で以前のフラットなデザインに戻します。\n視覚的なバグがいくつか残っている可能性があるのでご注意ください。</string>
 
     <string name="InuHideFadeView">フェードビューを非表示</string>
@@ -431,6 +442,12 @@
     <string name="InuTextClassifierModeOff">オフ</string>
     <string name="InuTextClassifierModeOffInfo">テキスト分類を無効にするとテキスト選択の応答性が向上します</string>
 
+    <string name="InuSelectionProcessText">追加のテキスト操作</string>
+    <string name="InuWebSearch">ウェブ検索</string>
+    <string name="InuSelectionProcessTextInfo">メッセージのテキスト選択メニューに他のアプリが提供する操作を表示</string>
+    <string name="InuSelectionProcessTextItems">操作</string>
+    <string name="InuSelectionProcessTextReset">デフォルトに戻す</string>
+
     <string name="InuSuggestCustomEmojiAfter">カスタム絵文字を通常絵文字の後に提案</string>
     <string name="InuSuggestCustomEmojiAfterInfo">「:shortcode」候補ポップアップで、アニメ/カスタム絵文字を通常絵文字の前ではなく後に表示します</string>
 
@@ -463,6 +480,8 @@
     <string name="InuEventLogBanConfirm">**%1$s** を BAN しますか？</string>
     <string name="InuEventLogShowDiff">diff として表示</string>
     <string name="InuShowPinnedPanel">ピン留めメッセージを表示</string>
+    <string name="InuShowFilteredMessages">非表示のメッセージを表示</string>
+    <string name="InuHideFilteredMessages">非表示のメッセージを隠す</string>
     <string name="InuAppIconStock">標準</string>
     <string name="InuAppIconLicenseInugram">仮アイコンです。より良いものを提供していただけたら嬉しいです</string>
     <string name="InuAppIconLicenseTelegram">**Telegram** によるアイコン。All rights reserved.</string>
@@ -492,6 +511,12 @@
     <string name="InuUpdateInstalledNotification">アップデートをインストールしました。タップして再起動。</string>
     <string name="InuUpdateNotificationChannel">アプリのアップデート</string>
     <string name="InuUpdateFailedToInstall">インストール失敗 (%1$d)</string>
+    <string name="InuWhatsNew">新機能</string>
+    <string name="InuWhatsNewOnUpdate">アップデート後に変更履歴を表示</string>
+    <string name="InuWhatsNewBadge">NEW</string>
+    <string name="InuWhatsNewDontShowAgain">今後表示しない</string>
+    <string name="InuWhatsNewDisabled">変更履歴は今後表示されません</string>
+    <string name="InuWhatsNewDisabledInfo">**Inugram 設定 › 新機能** からいつでも確認できます</string>
     <string name="InuRefetchWebPreview">ウェブプレビューを再取得</string>
     <string name="InuSendStickers">スタンプを送信</string>
     <string name="InuSendGifs">GIF を送信</string>
@@ -555,6 +580,12 @@
     <string name="InuDownloadDirectory">ダウンロードフォルダー</string>
     <string name="InuDownloadDirectoryApplied">新しくダウンロードするファイルにのみ適用されます</string>
     <string name="InuMentionInsertTitle">メンションを挿入</string>
+    <string name="InuSendWithoutVia">via なしで送信</string>
+    <string name="InuSendWithoutViaConfirm">この結果を通常のメッセージとして（「via」なしで）送信しますか？</string>
+    <string name="InuSendWithoutViaRestrictedConfirm">このチャットではインラインボットが制限されています。代わりに通常のメッセージとして送信しますか？</string>
+    <string name="InuSendWithoutViaButtonsWarning">この結果には送信されないインラインボタンがあります。一部のボットはインタラクションにこれを利用しています。</string>
+    <string name="InuSendWithoutViaButtonsLost">インラインボタンは送信されません</string>
+    <string name="InuSendWithoutPack">パックなしで送信</string>
     <string name="InuPasscode">パスコード</string>
     <string name="InuPasscodeNeeded">先に Telegram のパスコードを設定してください。</string>
     <string name="InuPasscodeShowInSettings">FAgram の設定に表示</string>
@@ -739,8 +770,11 @@
     <string name="InuLogsCopySystemInfo">システム情報をコピー</string>
     <string name="InuLogsSystemInfoCopied">システム情報をクリップボードにコピーしました</string>
     <string name="InuLogsHeapUsage">ヒープ: %1$s / %2$s</string>
+    <string name="InuLogsRunGc">ガベージコレクションを実行</string>
     <string name="InuLogsMakeHeapDump">ヒープダンプを作成</string>
     <string name="InuLogsMakingHeapDump">ヒープダンプを作成中…</string>
+    <string name="InuLogsHeapDumpSaved">ヒープダンプを保存しました</string>
+    <string name="InuLogsHeapDumpSaveError">ヒープダンプの保存に失敗しました</string>
     <string name="InuLogsHeapDumpWarning">.hprof ファイルは**絶対に**誰とも共有しないでください — アプリのメモリのスナップショットであり、**メッセージやトークンなどの機密情報を含みます**。\n\n**自分だけで**確認してください。\n\nアプリはしばらくフリーズします。</string>
 
     <string name="InuLookAndFeel">外観とスタイル</string>
@@ -783,6 +817,7 @@
     <string name="InuCrashTitleOom">FAgram のメモリが不足しました</string>
     <string name="InuCrashDescHeapDump">ヒープダンプも保存されました。共有しないでください！プライベートな情報が含まれています！自分で確認して、気づいたことを教えていただけると、大変助かります。</string>
     <string name="InuCrashOomEnableLogs">FAgram 設定 > アプリについて でデバッグモードを有効にすると、次回以降の OOM 発生時にヒープダンプを作成します。</string>
+    <string name="InuCrashPluginHooks">クラッシュ前後にプラグインのフックが実行されていました。以下のいずれかが原因の可能性があります:</string>
     <string name="InuCrashShareHeapDump">ヒープダンプを保存</string>
 
     <string name="InuDeleteOwnMessages">自分のメッセージを削除</string>
@@ -842,6 +877,7 @@
     <string name="InuPluginReposUpToDate">アップデートはありません</string>
     <string name="InuPluginReposErrorLink">チャンネルのユーザー名またはリンクを入力してください</string>
     <string name="InuPluginReposErrorNotChannel">公開チャンネルではありません</string>
+    <string name="InuPluginReposAddConfirm">**%1$s** をプラグインリポジトリとして追加しますか？</string>
     <string name="InuPluginReposErrorExists">このリポジトリは既に追加されています</string>
     <string name="InuPluginRepoEmpty">このリポジトリにはプラグインがありません</string>
     <string name="InuPluginRepoErrorLoad">リポジトリを読み込めませんでした</string>
@@ -870,6 +906,7 @@
     <string name="InuPluginGrantOpenUrl">リンクを開く</string>
     <string name="InuPluginGrantAppVisibility">アプリの表示状態を監視</string>
     <string name="InuPluginGrantNotificationsSuppress">通知を抑制</string>
+    <string name="InuPluginGrantNotificationsPost">通知の送信</string>
     <string name="InuPluginGrantClipboardRead">クリップボードを読み取る</string>
     <string name="InuPluginGrantFetch">インターネットアクセス</string>
     <string name="InuPluginGrantAccountRead">アカウントデータを読み取る</string>
@@ -877,6 +914,9 @@
     <string name="InuPluginGrantOnUpdate">更新を監視</string>
     <string name="InuPluginGrantInterceptUpdate">更新をインターセプト</string>
     <string name="InuPluginGrantInterceptSend">送信メッセージをインターセプト</string>
+    <string name="InuPluginRewrittenBy">%1$s によって書き換えられました。</string>
+    <string name="InuPluginRewriteRevert">元に戻す ></string>
+    <string name="InuPluginGrantFilterMessages">チャット内のメッセージを非表示・変更</string>
     <string name="InuPluginGrantInterceptRpc">API リクエストをインターセプト</string>
     <string name="InuPluginGrantInvokeRpc">Raw API アクセス</string>
     <string name="InuPluginGrantTakeout">データエクスポートセッション</string>
@@ -1001,4 +1041,29 @@
     <string name="InuCloudSyncDateNever">なし</string>
     <string name="InuCloudSyncAccount">同期アカウント</string>
     <string name="InuCloudSyncAccountPick">同期アカウントを選択</string>
+    <string name="InuWalletPrivateKey">秘密鍵</string>
+    <string name="InuWalletPrivateKeyInfo">秘密鍵、またはウォレットのアドレスと12単語を入力してください。</string>
+    <string name="InuWalletPrivateKeyInvalid">有効な秘密鍵ではありません</string>
+    <string name="InuWalletPrivateKeyHint">秘密鍵、またはアドレスと12単語</string>
+    <string name="InuWalletRecoverSearching">ウォレットの履歴を検索中…</string>
+    <string name="InuWalletRecoverInvalid">有効な12単語ではありません</string>
+    <string name="InuWalletRecoverNotFound">この12単語への鍵の変更が見つかりませんでした。アドレスと単語を確認するか、もう一度お試しください。</string>
+    <string name="InuWalletRecoverReplaced">このウォレットの最新の12単語ではありません</string>
+    <string name="InuWalletRecoverFailed">ウォレットの履歴を読み込めませんでした。もう一度お試しください。</string>
+    <string name="InuWalletReplaceKey">鍵を12単語に置き換える</string>
+    <string name="InuWalletReplaceKeyTitle">鍵を12単語に置き換えますか？</string>
+    <string name="InuWalletReplaceKeyInfo">ジェネレーターで作られた鍵は他人に見られている可能性があります。置き換え後は秘密鍵が使えなくなり、アドレスと新しい12単語でウォレットを復元できます。</string>
+    <string name="InuWalletReplaceKeyButton">置き換え</string>
+    <string name="InuWalletKeyReplaced">鍵を置き換えました</string>
+    <string name="InuWalletKeyReplacedInfo">今後はアドレスと新しい12単語でこのウォレットを復元できます。</string>
+    <string name="InuWalletPrivateKeyBackupUnavailable">秘密鍵からインポートしたウォレットは、他のアプリで復元できないため Telegram にバックアップできません。鍵はご自身で安全に保管してください。</string>
+    <string name="InuSendServerError">Telegram でメッセージの配信に問題が発生しています。再試行中…</string>
+    <string name="InuLinkedChats">アカウント間チャット</string>
+    <string name="InuLinkedChatsInfo">チャットを別のアカウントのチャットリストに追加し、アカウントを切り替えずにそこから利用できます。</string>
+    <string name="InuLinkedChatsAdd">アカウントに追加</string>
+    <string name="InuLinkedChatsRemove">このアカウントから削除</string>
+    <string name="InuQrNotFoundInImage">この画像に QR コードが見つかりません</string>
+    <string name="InuCrossAccountForwardDone">%1$s 経由で転送しました</string>
+    <string name="InuCrossAccountForwardFailed">%1$s 経由で転送できませんでした: %2$s</string>
+    <string name="InuCrossAccountForwardNotDelivered">メッセージがもう一方のアカウントに届きませんでした</string>
 </resources>

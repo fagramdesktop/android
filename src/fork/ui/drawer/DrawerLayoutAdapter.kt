@@ -1,19 +1,19 @@
-package xie.fa.gram.ui.drawer
+package desu.inugram.ui.drawer
 
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.helpers.dialogs.AccountOrderHelper
-import xie.fa.gram.helpers.dialogs.DialogsFabHelper
-import xie.fa.gram.helpers.dialogs.DrawerHelper
-import xie.fa.gram.helpers.dialogs.PullActionHelper
-import xie.fa.gram.helpers.menu.DrawerMenuConfig
+import desu.inugram.InuConfig
+import desu.inugram.helpers.dialogs.AccountOrderHelper
+import desu.inugram.helpers.dialogs.DialogsFabHelper
+import desu.inugram.helpers.dialogs.DrawerHelper
+import desu.inugram.helpers.dialogs.PullActionHelper
+import desu.inugram.helpers.menu.DrawerMenuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginActions
 // #endif
-import xie.fa.gram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.security.PasscodeHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
@@ -37,6 +37,9 @@ class DrawerLayoutAdapter(
 
     private val items = ArrayList<Item?>(11)
     public val accountNumbers = ArrayList<Int>()
+
+    // view types of the expandable account rows, between the header divider and the menu
+    private val accountBlock = ArrayList<Int>()
     private var accountsShown: Boolean
 
     @JvmField
@@ -49,11 +52,11 @@ class DrawerLayoutAdapter(
         resetItems()
     }
 
-    private fun getAccountRowsCount(): Int {
-        var count = accountNumbers.size + 1
-        if (canAddAccount()) count++
-        return count
-    }
+    private fun getAccountRowsCount(): Int = accountBlock.size
+
+    private fun getAccountIndex(position: Int): Int = position - 2
+
+    private fun getMenuIndex(position: Int): Int = position - 2 - (if (accountsShown) getAccountRowsCount() else 0)
 
     // accountNumbers excludes hidden accounts, so it can't gate the add-account
     // row — use the real activated count against the hard cap instead.
@@ -95,16 +98,16 @@ class DrawerLayoutAdapter(
 
     override fun isEnabled(holder: RecyclerView.ViewHolder): Boolean {
         val t = holder.itemViewType
-        return t == 3 || t == 4 || t == 5 || t == 6 || t == 7
+        return t == 3 || t == TYPE_ACCOUNT || t == TYPE_ADD_ACCOUNT || t == 6 || t == 7
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val view: View = when (viewType) {
             0 -> DrawerProfileCell(mContext, mDrawerLayoutContainer, ::toggleAccountsShown).also { profileCell = it }
-            2 -> DividerCell(mContext)
+            2 -> DividerCell(mContext) { Theme.getColor(if (it == Theme.key_divider) Theme.key_dialogGrayLine else it) }.apply { setPadding(AndroidUtilities.dp(16f), AndroidUtilities.dp(8f), AndroidUtilities.dp(16f), AndroidUtilities.dp(8f)) }
             3 -> DrawerActionCell(mContext)
-            4 -> DrawerUserCell(mContext)
-            5 -> DrawerAddCell(mContext)
+            TYPE_ACCOUNT -> DrawerUserCell(mContext)
+            TYPE_ADD_ACCOUNT -> DrawerAddCell(mContext)
             7 -> DrawerProxyCell(mContext)
             else -> EmptyCell(mContext, AndroidUtilities.dp(8f))
         }
@@ -125,22 +128,18 @@ class DrawerLayoutAdapter(
 
             3 -> {
                 val cell = holder.itemView as DrawerActionCell
-                var pos = position - 2
-                if (accountsShown) pos -= getAccountRowsCount()
-                items[pos]!!.bind(cell)
+                items[getMenuIndex(position)]!!.bind(cell)
                 cell.setPadding(0, 0, 0, 0)
             }
 
-            4 -> {
+            TYPE_ACCOUNT -> {
                 val cell = holder.itemView as DrawerUserCell
-                cell.setAccount(accountNumbers[position - 2])
+                cell.setAccount(accountNumbers[getAccountIndex(position)])
             }
 
             7 -> {
                 val cell = holder.itemView as DrawerProxyCell
-                var pos = position - 2
-                if (accountsShown) pos -= getAccountRowsCount()
-                val item = items[pos]
+                val item = items[getMenuIndex(position)]
                 if (item != null) cell.bind(item.text ?: "", item.icon)
                 val hasProxies = SharedConfig.proxyList.isNotEmpty()
                 cell.setSwitchVisible(hasProxies)
@@ -152,17 +151,11 @@ class DrawerLayoutAdapter(
 
     override fun getItemViewType(i: Int): Int {
         if (i == 0) return 0
-        if (i == 1) return 1
+        if (i == 1) return 2
         var idx = i - 2
         if (accountsShown) {
-            if (idx < accountNumbers.size) return 4
-            if (canAddAccount()) {
-                if (idx == accountNumbers.size) return 5
-                if (idx == accountNumbers.size + 1) return 2
-            } else {
-                if (idx == accountNumbers.size) return 2
-            }
-            idx -= getAccountRowsCount()
+            if (idx < accountBlock.size) return accountBlock[idx]
+            idx -= accountBlock.size
         }
         if (idx < 0 || idx >= items.size) return 2
         val id = items[idx]?.id ?: return 2
@@ -171,22 +164,20 @@ class DrawerLayoutAdapter(
     }
 
     fun getId(position: Int): Int {
-        var pos = position - 2
-        if (accountsShown) pos -= getAccountRowsCount()
+        val pos = getMenuIndex(position)
         if (pos < 0 || pos >= items.size) return -1
         return items[pos]?.id ?: -1
     }
 
     fun getAttachMenuBot(position: Int): TLRPC.TL_attachMenuBot? {
-        var pos = position - 2
-        if (accountsShown) pos -= getAccountRowsCount()
+        val pos = getMenuIndex(position)
         if (pos < 0 || pos >= items.size) return null
         return items[pos]?.bot
     }
 
     fun swapAccounts(fromPosition: Int, toPosition: Int): Boolean {
-        val from = fromPosition - 2
-        val to = toPosition - 2
+        val from = getAccountIndex(fromPosition)
+        val to = getAccountIndex(toPosition)
         if (from < 0 || to < 0 || from >= accountNumbers.size || to >= accountNumbers.size) return false
         val tmp = accountNumbers[from]
         accountNumbers[from] = accountNumbers[to]
@@ -205,6 +196,10 @@ class DrawerLayoutAdapter(
             }
         }
         AccountOrderHelper.sort(accountNumbers)
+        accountBlock.clear()
+        repeat(accountNumbers.size) { accountBlock.add(TYPE_ACCOUNT) }
+        if (canAddAccount()) accountBlock.add(TYPE_ADD_ACCOUNT)
+        accountBlock.add(2)
 
         items.clear()
         if (!UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated()) return
@@ -226,12 +221,12 @@ class DrawerLayoutAdapter(
 
                 DrawerMenuConfig.Item.DIVIDER -> addDivider()
 
-                // Mirrors the overflow menu: a pending compose-draft swaps "New Group" for "New Message".
-                DrawerMenuConfig.Item.NEW_GROUP -> if (DialogsFabHelper.hasNewMessage()) {
-                    items.add(Item(17, LocaleController.getString(R.string.NewMessageTitle), R.drawable.menu_topic_add))
-                } else {
-                    items.add(Item(2, LocaleController.getString(R.string.NewGroup), R.drawable.msg_groups))
-                }
+                // Mirrors the overflow menu: "New Message" replaces "New Group" when the FAB lacks it.
+                DrawerMenuConfig.Item.NEW_GROUP ->
+                    items.add(Item(if (!DialogsFabHelper.hasNewMessage()) 17 else 2, LocaleController.getString(entry.item.labelRes), entry.item.iconRes))
+
+                DrawerMenuConfig.Item.NEW_CHANNEL ->
+                    items.add(Item(ITEM_NEW_CHANNEL, LocaleController.getString(R.string.NewChannel), R.drawable.msg_channel))
 
                 DrawerMenuConfig.Item.CONTACTS ->
                     items.add(Item(6, LocaleController.getString(R.string.Contacts), R.drawable.msg_contacts))
@@ -276,9 +271,12 @@ class DrawerLayoutAdapter(
     }
 
     companion object {
+        const val TYPE_ACCOUNT = 4
+        const val TYPE_ADD_ACCOUNT = 5
         const val ITEM_PROXY = 9
         const val ITEM_ARCHIVE = 18
         const val ITEM_PLUGINS = 19
+        const val ITEM_NEW_CHANNEL = 20
     }
 
     class Item private constructor(

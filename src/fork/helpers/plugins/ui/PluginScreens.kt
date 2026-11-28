@@ -1,12 +1,12 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.EngineDispatch
 
-import xie.fa.gram.core.plugins.ScreenRef
-import xie.fa.gram.core.plugins.ScreenStack
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.ui.settings.SettingsPageActivity
+import desu.inugram.core.plugins.ScreenRef
+import desu.inugram.core.plugins.ScreenStack
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.ui.settings.SettingsPageActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.DialogObject

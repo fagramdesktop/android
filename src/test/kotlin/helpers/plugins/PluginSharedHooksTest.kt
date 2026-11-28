@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.platform.PluginXposed
-import xie.fa.gram.jvmfixture.JvmFixture
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.platform.PluginXposed
+import desu.inugram.jvmfixture.JvmFixture
 import java.lang.reflect.Member
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -173,7 +173,7 @@ class PluginSharedHooksTest {
     @Test fun the_original_recursing_into_itself_dispatches_every_level_to_every_plugin() {
         val first = createPlugin("recursion first")
         val second = createPlugin("recursion second")
-        val target = Class.forName("xie.fa.gram.jvmfixture.JvmFixtureKt")
+        val target = Class.forName("desu.inugram.jvmfixture.JvmFixtureKt")
             .getDeclaredMethod("countHookDepth", Int::class.java)
         first.js.onXposedBefore = { arrayOf("P1", "=") }
         second.js.onXposedBefore = { arrayOf("P1", "=") }
@@ -242,7 +242,7 @@ class PluginSharedHooksTest {
         try {
             engines.forEachIndexed { index, engine ->
                 assertEquals("ready", engine.evaluate("""
-                    const fixture = inu.jvm.cls('xie.fa.gram.jvmfixture.JvmFixture');
+                    const fixture = inu.jvm.cls('desu.inugram.jvmfixture.JvmFixture');
                     inu.xposed.hookMethod(fixture.getDeclaredMethod('computeHookSum(II)I'), {
                         before(ctx) { ctx.args[0] += ${index + 1}; },
                         after(ctx) { ctx.setReturnValue(ctx.returnValue * ${index + 2}); },

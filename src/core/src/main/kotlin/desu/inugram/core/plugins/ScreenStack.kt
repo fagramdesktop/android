@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 /**
  * A navigation-stack entry, compared by value in [ScreenStack.diff]. Activity recreation

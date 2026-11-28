@@ -16,19 +16,19 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -2745,6 +2745,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -2719,6 +2719,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
              @Override
              public void draw(@NonNull Canvas canvas) {
-+                if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++                if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
                  super.draw(canvas);
                  bottomFadeDrawable.draw(canvas);
              }
-@@ -7353,6 +7354,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7371,6 +7372,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
          @Override
          protected void onDraw(@NonNull Canvas canvas) {
-+            if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++            if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
              gradientProtectionDrawable.setColor(Theme.multAlpha(Theme.getColor(bgKeyColor, resourcesProvider), 0.5f));
              gradientProtectionDrawable.draw(canvas);
              gradientProtectionDrawable2.setColor(Theme.multAlpha(Theme.getColor(bgKeyColor, resourcesProvider), 0.95f));
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++        if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
          canvas.drawRect(0, 0, getMeasuredWidth(), fadeStart + fadeHeight, paint);
      }
  }
@@ -48,11 +48,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -1367,6 +1367,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1334,6 +1334,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          bottomFadeView = new View(context) {
              @Override
              public void draw(@NonNull Canvas canvas) {
-+                if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++                if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
                  super.draw(canvas);
                  fadeDrawable.setBounds(0, getMeasuredHeight() - systemInsets.bottom - dp(72), getMeasuredWidth(), getMeasuredHeight());
                  fadeDrawable.draw(canvas);
@@ -60,11 +60,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
-@@ -55,6 +55,7 @@ public class ChatInputViewsContainer extends FrameLayout {
+@@ -56,6 +56,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
          fadeView = new View(context) {
              @Override
              protected void dispatchDraw(@NonNull Canvas canvas) {
-+                if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++                if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
                  if (backgroundWithFadeDrawable != null) {
                      backgroundWithFadeDrawable.draw(canvas);
                  }
@@ -72,19 +72,19 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-@@ -104,6 +104,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -164,6 +164,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
++        if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
          super.onDraw(canvas);
-         fadeDrawableTop.draw(canvas);
-         fadeDrawableBottom.draw(canvas);
+         if (Theme.isCompactMode(resourcesProvider)) {
+             drawCompactFades(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -407,7 +407,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -425,7 +425,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
  
@@ -92,18 +92,18 @@ index 0000000..0000000 100644
 +        tabsViewWrapper = new FrameLayout(context) {
 +            @Override
 +            public boolean onTouchEvent(android.view.MotionEvent event) {
-+                if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) return false;
++                if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return false;
 +                return super.onTouchEvent(event);
 +            }
 +        };
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
-@@ -1090,6 +1096,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1112,6 +1118,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
          }
-+        if (xie.fa.gram.helpers.chat.ChatHelper.shouldHideFadeView()) {
++        if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) {
 +            fadeView.setVisibility(View.GONE);
 +            return;
 +        }

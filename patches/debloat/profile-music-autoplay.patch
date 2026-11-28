@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3683,6 +3683,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3763,6 +3763,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          return playMessage(messageObject, false);
      }
  
@@ -39,14 +39,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3930,8 +3930,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3893,8 +3893,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      MediaController.getInstance().currentSavedMusicList = savedMusicList;
                      MediaController.getInstance().getPlaylist().clear();
                      MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
 -                    if (!sameList) MediaController.getInstance().playMessage(savedMusicList.list.get(0));
 -                    showDialog(new AudioPlayerAlert(getContext(), getResourceProvider()));
 +                    if (!sameList) {
-+                        if (xie.fa.gram.InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY.getValue()) {
++                        if (desu.inugram.InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY.getValue()) {
 +                            MediaController.getInstance().inu_prepareMessage(savedMusicList.list.get(0));
 +                        } else {
 +                            MediaController.getInstance().playMessage(savedMusicList.list.get(0));

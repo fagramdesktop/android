@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.search
+package desu.inugram.helpers.search
 
 import android.os.SystemClock
 import android.util.LruCache
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject

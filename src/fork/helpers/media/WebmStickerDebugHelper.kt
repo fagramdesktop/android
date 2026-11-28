@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.os.SystemClock
-import xie.fa.gram.helpers.DebugLogUtils
+import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AnimatedFileDrawableStream
 import org.telegram.messenger.FileLoadOperation

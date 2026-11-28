@@ -1,13 +1,13 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.PluginManifestParser
-import xie.fa.gram.helpers.plugins.ui.PluginAppVisibility
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.helpers.plugins.ui.PluginAppVisibility
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
@@ -23,11 +23,7 @@ import org.telegram.ui.Components.BulletinFactory
  * holds and ordinary apps cannot. Source is read only from the drop directory, never from extras.
  */
 object PluginDevServer {
-    const val ACTION = "xie.fa.gram.plugins.DEV"
-    val COMPAT_ACTIONS = arrayOf(
-        "xie.fa.gram.plugins.DEV",
-        "desu.inugram.plugins.DEV"
-    )
+    const val ACTION = "desu.inugram.plugins.DEV"
     const val DIR = "plugin-dev"
 
     private const val SENDER_PERMISSION = "android.permission.DUMP"
@@ -55,16 +51,14 @@ object PluginDevServer {
     private fun register(context: Context) {
         if (registered) return
         try {
-            val filter = IntentFilter().apply {
-                COMPAT_ACTIONS.forEach { addAction(it) }
-            }
+            val filter = IntentFilter(ACTION)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 context.registerReceiver(receiver, filter, SENDER_PERMISSION, null, Context.RECEIVER_EXPORTED)
             } else {
                 context.registerReceiver(receiver, filter, SENDER_PERMISSION, null)
             }
             registered = true
-            PluginLog.HOST.d("dev", "listening on $ACTION (and compat actions), drop dir ${dropDir(context)}")
+            PluginLog.HOST.d("dev", "listening on $ACTION, drop dir ${dropDir(context)}")
         } catch (e: Exception) {
             PluginLog.HOST.e("dev", "could not register", e)
         }
@@ -83,7 +77,7 @@ object PluginDevServer {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action !in COMPAT_ACTIONS) return
+            if (intent.action != ACTION) return
             when (intent.getStringExtra("cmd")) {
                 "eval" -> return answerLater(isOrderedBroadcast, goAsync()) { startEval(context, intent, it) }
                 "memory" -> return answerLater(isOrderedBroadcast, goAsync()) { startMemory(context, intent, it) }

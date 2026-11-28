@@ -1,4 +1,4 @@
-package xie.fa.gram.core.diff
+package desu.inugram.core.diff
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

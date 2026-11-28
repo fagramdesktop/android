@@ -1,9 +1,9 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
 import android.graphics.Canvas
 import android.view.View
-import xie.fa.gram.helpers.theme.M3SectionsHelper
+import desu.inugram.helpers.theme.M3SectionsHelper
 import kotlin.math.max
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController

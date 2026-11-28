@@ -1,4 +1,4 @@
-package xie.fa.gram.core.diff
+package desu.inugram.core.diff
 
 enum class DiffKind { EQUAL, INSERT, DELETE }
 

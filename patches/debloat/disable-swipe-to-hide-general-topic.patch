@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -2452,6 +2452,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2463,6 +2463,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                  return makeMovementFlags(0, 0);
              }
              TLRPC.TL_forumTopic topic = forumTopics.get(position).topic;
-+            if (topic.id == 1 && xie.fa.gram.InuConfig.DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC.getValue()) {
++            if (topic.id == 1 && desu.inugram.InuConfig.DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC.getValue()) {
 +                return makeMovementFlags(0, 0);
 +            }
              if (selectedTopics.isEmpty() && viewHolder.itemView instanceof TopicDialogCell && topic.id == 1) {

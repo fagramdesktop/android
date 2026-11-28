@@ -1,9 +1,9 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
 import android.graphics.Paint
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import xie.fa.gram.helpers.plugins.tl.TlJson
+import desu.inugram.helpers.plugins.tl.TlJson
 import org.json.JSONArray
 import org.telegram.utils.code.highlight.CodeHighlighting
 import org.telegram.messenger.Emoji

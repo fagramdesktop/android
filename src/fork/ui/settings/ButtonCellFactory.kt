@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
 import android.graphics.Color
@@ -8,8 +8,8 @@ import android.text.TextPaint
 import android.text.TextUtils
 import org.telegram.messenger.Emoji
 import android.view.View
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.ui.PluginIcons
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.RecyclerListView
 import org.telegram.ui.Components.UItem

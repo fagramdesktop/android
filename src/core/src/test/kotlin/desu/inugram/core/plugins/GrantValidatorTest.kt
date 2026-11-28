@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import java.io.File
 import java.nio.file.Files

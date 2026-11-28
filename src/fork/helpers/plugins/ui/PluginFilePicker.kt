@@ -1,17 +1,17 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.core.plugins.OwnerRegistry
-import xie.fa.gram.helpers.plugins.PluginLog
-import xie.fa.gram.helpers.plugins.SessionResource
+import desu.inugram.core.plugins.OwnerRegistry
+import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.SessionResource
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.io.PluginBlobs
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject

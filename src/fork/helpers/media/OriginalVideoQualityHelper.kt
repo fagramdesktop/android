@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.media.MediaCodecList
 import android.media.MediaExtractor
@@ -159,17 +159,6 @@ object OriginalVideoQualityHelper {
 
     @JvmStatic
     fun isHevc(codecMime: String?): Boolean = codecMime == HEVC_MIME
-
-    /**
-     * Whether the file can be uploaded byte-for-byte instead of being remuxed:
-     * a codec every client can decode, inside a container Telegram labels as mp4.
-     */
-    @JvmStatic
-    fun canSendAsIs(videoPath: String?, codecMime: String?): Boolean {
-        if (codecMime != MediaController.VIDEO_MIME_TYPE && codecMime != HEVC_MIME) return false
-        val name = videoPath?.substringAfterLast('/')?.lowercase() ?: return false
-        return name.endsWith(".mp4") || name.endsWith(".m4v") || name.endsWith(".mov")
-    }
 
     /**
      * Stock only trusts an Exynos allowlist here (stories have no avc fallback, so a

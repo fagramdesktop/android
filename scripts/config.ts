@@ -63,6 +63,42 @@ export const submodulePatches: SubmodulePatch[] = [
     submodule: 'TMessagesProj_App/jni/lsplant',
     patch: join(rootDir, 'patches-native/lsplant-unhook-backup-id.patch'),
   },
+  {
+    submodule: 'TMessagesProj_App/jni/lsplant',
+    patch: join(rootDir, 'patches-native/lsplant-hook-backup-race.patch'),
+  },
+  {
+    submodule: 'TMessagesProj/jni/wallet-engine',
+    patch: join(rootDir, 'patches-native/wallet-engine-private-key.patch'),
+  },
+  {
+    submodule: 'TMessagesProj_Modules/media',
+    patch: join(rootDir, 'patches-native/media-auto-quality.patch'),
+  },
+  {
+    submodule: 'TMessagesProj_Modules/media',
+    patch: join(rootDir, 'patches-native/media-format-document-id.patch'),
+  },
+]
+
+export interface VendoredCrate {
+  name: string
+  version: string
+  sha256: string
+  patch: string
+}
+
+export const nativeVendorDir = join(rootDir, 'src/native/vendor')
+
+// crates.io crates carried with patches: unpacked into nativeVendorDir and wired in through
+// [patch.crates-io] in src/native/Cargo.toml
+export const vendoredCrates: VendoredCrate[] = [
+  {
+    name: 'rquickjs-sys',
+    version: '0.14.0',
+    sha256: 'cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423',
+    patch: join(rootDir, 'patches-native/rquickjs-sys-security.patch'),
+  },
 ]
 
 export const debugAppId = 'xie.fa.gram.beta'
@@ -79,20 +115,20 @@ export const forkSyncFiles: ForkSyncFile[] = [
   // code
   {
     source: 'src/fork',
-    target: 'TMessagesProj/src/inu/kotlin/xie/fa/gram',
+    target: 'TMessagesProj/src/inu/kotlin/desu/inugram',
     directory: true,
   },
   {
     source: 'src/fork-app',
-    target: 'TMessagesProj_App/src/main/kotlin/xie/fa/gram',
+    target: 'TMessagesProj_App/src/main/kotlin/desu/inugram',
     directory: true,
   },
   // the plugin bridge's own suite, against the real stock classes.
-  // `./gradlew :TMessagesProj:connectedDebugAndroidTest`
+  // `pnpm run gradle :TMessagesProj:connectedDebugAndroidTest`
   {
     source: 'src/test/kotlin',
     pluginsOnly: true,
-    target: 'TMessagesProj/src/androidTest/kotlin/xie/fa/gram',
+    target: 'TMessagesProj/src/androidTest/kotlin/desu/inugram',
     directory: true,
   },
   // the js oracles, for the suites that run one rather than restating what it asserts. Test assets
@@ -250,6 +286,7 @@ export const ICON_SELECTION: { pack: IconifyJSON, icons: string[], options?: Svg
       'text-wrap',
       'text-wrap-disabled',
       'alert-triangle-filled',
+      'corner-down-left',
     ],
   },
 ]

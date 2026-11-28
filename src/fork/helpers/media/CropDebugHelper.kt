@@ -1,11 +1,11 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.RectF
 import android.view.View
 import android.widget.Toast
-import xie.fa.gram.helpers.DebugLogUtils
+import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MediaController

@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.Context
 import android.graphics.PorterDuff
@@ -16,8 +16,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import xie.fa.gram.core.plugins.JsLiterals
-import xie.fa.gram.core.plugins.PluginAssetsParser
+import desu.inugram.core.plugins.JsLiterals
+import desu.inugram.core.plugins.PluginAssetsParser
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R

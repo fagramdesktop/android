@@ -1,8 +1,8 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
-import xie.fa.gram.core.plugins.ScreenChangeAction.POP
-import xie.fa.gram.core.plugins.ScreenChangeAction.PUSH
-import xie.fa.gram.core.plugins.ScreenChangeAction.REPLACE
+import desu.inugram.core.plugins.ScreenChangeAction.POP
+import desu.inugram.core.plugins.ScreenChangeAction.PUSH
+import desu.inugram.core.plugins.ScreenChangeAction.REPLACE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

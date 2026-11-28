@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PluginLogBudgetTest {
     @Test fun concurrent_callers_share_one_log_budget() {
-        val type = Class.forName("xie.fa.gram.helpers.plugins.PluginManager\$LogBudget")
+        val type = Class.forName("desu.inugram.helpers.plugins.PluginManager\$LogBudget")
         val budget = type.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
         val charge = type.getDeclaredMethod("charge", Long::class.javaPrimitiveType).apply { isAccessible = true }
         val passed = AtomicInteger()

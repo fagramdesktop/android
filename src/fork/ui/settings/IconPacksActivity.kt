@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -15,9 +15,9 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.icons.IconPackHelper
-import xie.fa.gram.helpers.theme.M3SectionsHelper
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.icons.IconPackHelper
+import desu.inugram.helpers.theme.M3SectionsHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -50,7 +50,7 @@ class IconPacksActivity : SettingsPageActivity() {
             setText(LocaleController.getString(R.string.InuIconPacksApply), false)
             setOnClickListener { apply() }
         })
-        actionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
+        simpleActionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
             override fun onItemClick(id: Int) {
                 if (id == -1 && onBackPressed(true)) finishFragment()
             }

@@ -1,14 +1,15 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.content.pm.PackageManager
 import android.os.Build
 import android.view.View
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
@@ -192,6 +193,10 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 AndroidUtilities.replaceArrows(
                     AndroidUtilities.replaceSingleTag(cameraApiText) {
                         SharedSettings.roundVideoCamera2Enabled.set(!newRecorder)
+                        if (newRecorder) {
+                            SharedConfig.useCamera2Force = null
+                            MessagesController.getGlobalMainSettings().edit().remove("useCamera2Force_2").apply()
+                        }
                         listView.adapter.update(true)
                     },
                     true,

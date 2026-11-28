@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.theme
+package desu.inugram.helpers.theme
 
 import android.graphics.drawable.Drawable
 import android.view.ViewOutlineProvider
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.utils.ViewOutlineProviderImpl
 import org.telegram.ui.ActionBar.Theme

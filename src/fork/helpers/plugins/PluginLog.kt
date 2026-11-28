@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.util.Log
-import xie.fa.gram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginManifest
 
 /**
  * logcat filters match tags exactly, and `inu dev` keeps only the pushed plugins' channels.

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.content.Context
 import android.content.SharedPreferences

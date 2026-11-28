@@ -1,4 +1,4 @@
-package xie.fa.gram.core.urlcleaner
+package desu.inugram.core.urlcleaner
 
 /**
  * Strips tracking query parameters from URLs using AdGuard `$removeparam` rules.

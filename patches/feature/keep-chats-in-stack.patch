@@ -13,12 +13,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -22606,7 +22606,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -23201,7 +23201,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  if (AndroidUtilities.isTablet() && parentLayout != null && parentLayout.getFragmentStack().size() > 1) {
                      finishFragment();
 -                } else {
-+                } else if (parentDialog != null || !xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue()) {
++                } else if (parentDialog != null || !desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue()) {
                      removeSelfFromStack(true);
                  }
              }
@@ -26,30 +26,30 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7121,7 +7121,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7241,7 +7241,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (!getMessagesController().checkCanOpenChat(args, ProfileActivity.this)) {
                  return;
              }
 -            boolean removeFragment = arguments.getBoolean("removeFragmentOnChatOpen", true);
-+            boolean removeFragment = arguments.getBoolean("removeFragmentOnChatOpen", true) && !xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue();
++            boolean removeFragment = arguments.getBoolean("removeFragmentOnChatOpen", true) && !desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue();
              if (!AndroidUtilities.isTablet() && removeFragment) {
                  getNotificationCenter().removeObserver(ProfileActivity.this, NotificationCenter.closeChats);
                  getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-@@ -9225,7 +9225,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9471,7 +9471,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      TLRPC.EncryptedChat encryptedChat = (TLRPC.EncryptedChat) args[0];
                      Bundle args2 = new Bundle();
                      args2.putInt("enc_id", encryptedChat.id);
 -                    presentFragment(new ChatActivity(args2), true);
-+                    presentFragment(new ChatActivity(args2), !xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue());
++                    presentFragment(new ChatActivity(args2), !desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue());
                  });
              }
          } else if (id == NotificationCenter.encryptedChatUpdated) {
-@@ -9334,7 +9334,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9580,7 +9580,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      sharedMediaLayout.setChatInfo(chatInfo);
                  }
              }
 -        } else if (id == NotificationCenter.closeChats) {
-+        } else if (id == NotificationCenter.closeChats && (parentDialog != null || !xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue())) {
++        } else if (id == NotificationCenter.closeChats && (parentDialog != null || !desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue())) {
              removeSelfFromStack(true);
          } else if (id == NotificationCenter.closeProfileActivity) {
              final long dialogId = (long) args[0];
@@ -57,15 +57,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -2702,6 +2702,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
-         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.notificationsSettingsUpdated);
-         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.chatSwitchedForum);
-         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.closeChats);
-+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.dialogDeleted);
-         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.openedChatChanged);
+@@ -2714,6 +2714,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.chatSwitchedForum);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.closeChats);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.openedChatChanged);
++        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.dialogDeleted);
  
          updateTopicsList(false, false);
-@@ -2736,6 +2737,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         SelectAnimatedEmojiDialog.preload(currentAccount);
+@@ -2747,6 +2748,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.notificationsSettingsUpdated);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.chatSwitchedForum);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.closeChats);
@@ -73,14 +73,14 @@ index 0000000..0000000 100644
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.openedChatChanged);
  
          TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);
-@@ -2864,8 +2866,17 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2875,8 +2877,17 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
              updateChatInfo(true);
          } else if (id == NotificationCenter.chatSwitchedForum) {
  
 -        } else if (id == NotificationCenter.closeChats) {
-+        } else if (id == NotificationCenter.closeChats && (parentDialog != null || !xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue())) {
++        } else if (id == NotificationCenter.closeChats && (parentDialog != null || !desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue())) {
              removeSelfFromStack(true);
-+        } else if (id == NotificationCenter.dialogDeleted && xie.fa.gram.InuConfig.KEEP_CHATS_IN_STACK.getValue()) {
++        } else if (id == NotificationCenter.dialogDeleted && desu.inugram.InuConfig.KEEP_CHATS_IN_STACK.getValue()) {
 +            long topicId = args[1] instanceof Long ? (Long) args[1] : 0;
 +            if ((long) args[0] == -chatId && topicId == 0) {
 +                if (parentLayout != null && parentLayout.getLastFragment() == this) {

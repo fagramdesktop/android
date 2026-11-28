@@ -4,6 +4,7 @@ Date: Tue, 12 May 2026 14:58:17 +0200
 Subject: force system font for ui
 
 ---
+ TMessagesProj/build.gradle                    |  1 +
  .../telegram/messenger/AndroidUtilities.java  |  6 ++
  .../java/org/telegram/messenger/Emoji.java    |  4 +-
  .../telegram/messenger/RichMessageLayout.java |  6 ++
@@ -24,13 +25,25 @@ Subject: force system font for ui
  .../org/telegram/ui/iv/RichBlockChrome.java   |  1 +
  .../org/telegram/ui/iv/RichDocumentCell.java  |  1 +
  .../java/org/telegram/ui/iv/RichMapCell.java  |  1 +
- 20 files changed, 79 insertions(+), 54 deletions(-)
+ 21 files changed, 80 insertions(+), 54 deletions(-)
 
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index 0000000..0000000 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -109,6 +109,7 @@ dependencies {
+     // inu
+     implementation 'org.maplibre.gl:android-sdk:13.1.0'
+     implementation 'com.caverock:androidsvg-aar:1.4'
++    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+     androidTestImplementation 'androidx.test:runner:1.6.2'
+     androidTestImplementation 'junit:junit:4.13.2'
+     androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -2390,7 +2390,13 @@ public class AndroidUtilities {
+@@ -2499,7 +2499,13 @@ public class AndroidUtilities {
      }
  
      public static Typeface getTypeface(String assetPath) {
@@ -39,7 +52,7 @@ index 0000000..0000000 100644
 +
 +    public static Typeface inu_getTypeface(String assetPath, boolean inu_forPaint) {
          synchronized (typefaceCache) {
-+            Typeface inu_override = inu_forPaint ? null : xie.fa.gram.helpers.font.FontHelper.onGetTypeface(typefaceCache, assetPath);
++            Typeface inu_override = inu_forPaint ? null : desu.inugram.helpers.font.FontHelper.onGetTypeface(typefaceCache, assetPath);
 +            if (inu_override != null) return inu_override;
              if (!typefaceCache.containsKey(assetPath)) {
                  try {
@@ -52,7 +65,7 @@ index 0000000..0000000 100644
          if (SharedConfig.useSystemEmoji || cs == null || cs.length() == 0) {
              return cs;
          }
-+        scale *= xie.fa.gram.helpers.font.FontHelper.getEmojiScale();
++        scale *= desu.inugram.helpers.font.FontHelper.getEmojiScale();
          Spannable s;
          if (!createNew && cs instanceof Spannable) {
              s = (Spannable) cs;
@@ -62,7 +75,7 @@ index 0000000..0000000 100644
              boolean needRestore = false;
 -            float ty = emojiDrawingYOffset - (size - scale * size) / 2;
 +            float ty = emojiDrawingYOffset - (size - scale * size) / 2
-+                - xie.fa.gram.helpers.font.FontHelper.getEmojiBaselineOffset(fontMetrics);
++                - desu.inugram.helpers.font.FontHelper.getEmojiBaselineOffset(fontMetrics);
              if (ty != 0) {
                  needRestore = true;
                  canvas.save();
@@ -70,37 +83,37 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -224,6 +224,8 @@ public class RichMessageLayout {
+@@ -232,6 +232,8 @@ public class RichMessageLayout {
          density = AndroidUtilities.density;
          textPaint.setTextSize(dp(fontSize));
          numTextPaint.setTextSize(dp(fontSize));
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(textPaint);
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(numTextPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(textPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(numTextPaint);
      }
  
      /** Uses the message renderer for editable inline buttons without laying out a message. */
-@@ -370,6 +372,8 @@ public class RichMessageLayout {
+@@ -389,6 +391,8 @@ public class RichMessageLayout {
          density = AndroidUtilities.density;
          textPaint.setTextSize(dp(SharedConfig.fontSize));
          numTextPaint.setTextSize(dp(SharedConfig.fontSize));
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(textPaint);
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(numTextPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(textPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(numTextPaint);
          isPart = false;
  
          richMessage = null;
-@@ -7517,6 +7521,7 @@ public class RichMessageLayout {
+@@ -7636,6 +7640,7 @@ public class RichMessageLayout {
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
-+            xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(audioTimePaint);
++            desu.inugram.helpers.font.FontHelper.applyDefaultFont(audioTimePaint);
  
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(dp(24));
-@@ -7859,6 +7864,7 @@ public class RichMessageLayout {
+@@ -8021,6 +8026,7 @@ public class RichMessageLayout {
              this.previewX = root.padLeft + dp(10);
              this.hasPreview = MessageObject.isDocumentHasThumb(document);
              observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
-+            xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(sizePaint);
++            desu.inugram.helpers.font.FontHelper.applyDefaultFont(sizePaint);
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(buttonSize / 2);
              final int progressX = hasPreview ? previewX + (dp(86) - buttonSize) / 2 : buttonX;
@@ -112,7 +125,7 @@ index 0000000..0000000 100644
      public SimpleTextView(Context context) {
          super(context);
          textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(textPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(textPaint);
          setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
      }
  
@@ -120,7 +133,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7858,8 +7858,10 @@ public class Theme {
+@@ -7957,8 +7957,10 @@ public class Theme {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -131,27 +144,27 @@ index 0000000..0000000 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -7978,6 +7980,7 @@ public class Theme {
+@@ -8077,6 +8079,7 @@ public class Theme {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
-+        xie.fa.gram.helpers.font.FontHelper.onThemePaintsCreated();
++        desu.inugram.helpers.font.FontHelper.onThemePaintsCreated();
      }
  
      public static void applyDialogsTheme() {
-@@ -8230,6 +8233,7 @@ public class Theme {
+@@ -8329,6 +8332,7 @@ public class Theme {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
-+        xie.fa.gram.helpers.font.FontHelper.onThemePaintsCreated();
++        desu.inugram.helpers.font.FontHelper.onThemePaintsCreated();
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -8937,6 +8941,7 @@ public class Theme {
+@@ -9064,6 +9068,7 @@ public class Theme {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));
-+        xie.fa.gram.helpers.font.FontHelper.onThemePaintsCreated();
++        desu.inugram.helpers.font.FontHelper.onThemePaintsCreated();
      }
  
      private static ColorFilter currentShareColorFilter;
@@ -159,7 +172,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3658,10 +3658,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3704,10 +3704,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              }
                          }
  
@@ -178,11 +191,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -705,6 +705,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -708,6 +708,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
          if (customPaints) {
              if (statusPaint == null) {
                  statusPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-+                xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(statusPaint);
++                desu.inugram.helpers.font.FontHelper.applyDefaultFont(statusPaint);
              }
              statusPaint.setTextSize(dp(callCellStyle ? 13f : 15));
              if (currentStatusPaint == Theme.dialogs_offlinePaint) {
@@ -190,7 +203,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
-@@ -124,6 +124,7 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
+@@ -126,6 +126,7 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
  
          textPaint.setTextSize(AndroidUtilities.dp(13));
          textPaint.setTypeface(AndroidUtilities.bold());
@@ -206,7 +219,7 @@ index 0000000..0000000 100644
          private int cacheType = AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES;
          public TextViewEmojis(Context context) {
              super(context);
-+            xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(this);
++            desu.inugram.helpers.font.FontHelper.applyDefaultFont(this);
          }
  
          private ColorFilter emojiColorFilter;
@@ -218,7 +231,7 @@ index 0000000..0000000 100644
              this.startFromEnd = startFromEnd;
              this.enforceByLetter = enforceByLetter;
              this.startEndDiff = startEndDiff;
-+            xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(textPaint);
++            desu.inugram.helpers.font.FontHelper.applyDefaultFont(textPaint);
          }
  
          public void setAllowCancel(boolean allowCancel) {
@@ -348,9 +361,9 @@ index 0000000..0000000 100644
 -                }
 -            }
 +            ArrayList<PaintTypeface> typefaces = new ArrayList<PaintTypeface>();
-+            final int inu_gen = xie.fa.gram.helpers.font.FontLibrary.buildEditorRoster(typefaces);
++            final int inu_gen = desu.inugram.helpers.font.FontLibrary.buildEditorRoster(typefaces);
              AndroidUtilities.runOnUIThread(() -> {
-+                if (!xie.fa.gram.helpers.font.FontLibrary.isRosterCurrent(inu_gen)) {
++                if (!desu.inugram.helpers.font.FontLibrary.isRosterCurrent(inu_gen)) {
 +                    return;
 +                }
                  PaintTypeface.typefaces = typefaces;
@@ -435,11 +448,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java
-@@ -96,6 +96,7 @@ public class RichAudioCell extends RichBlockCell
+@@ -98,6 +98,7 @@ public class RichAudioCell extends RichBlockCell
          setWillNotDraw(false);
  
          observerTag = DownloadController.getInstance(currentAccount).generateObserverTag();
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(audioTimePaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(audioTimePaint);
  
          radialProgress = new RadialProgress2(this, resourcesProvider);
          radialProgress.setCircleRadius(dp(24));
@@ -451,18 +464,18 @@ index 0000000..0000000 100644
      public RichBlockChrome() {
          markerPaint.setTextSize(dp(16));
          markerPaint.setTextAlign(Paint.Align.CENTER);
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(markerPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(markerPaint);
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
-@@ -89,6 +89,7 @@ public class RichDocumentCell extends RichBlockCell implements Theme.Colorable,
+@@ -92,6 +92,7 @@ public class RichDocumentCell extends RichBlockCell implements Theme.Colorable,
          setWillNotDraw(false);
          setMinimumHeight(dp(66));
          observerTag = DownloadController.getInstance(currentAccount).generateObserverTag();
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(sizePaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(sizePaint);
          radialProgress = new RadialProgress2(this, resourcesProvider);
          radialProgress.setCircleRadius(dp(24));
          radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
@@ -470,11 +483,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java
-@@ -76,6 +76,7 @@ public class RichMapCell extends RichBlockCell
+@@ -77,6 +77,7 @@ public class RichMapCell extends RichBlockCell
  
          hintPaint.setTextSize(dp(15));
          hintPaint.setTextAlign(Paint.Align.CENTER);
-+        xie.fa.gram.helpers.font.FontHelper.applyDefaultFont(hintPaint);
++        desu.inugram.helpers.font.FontHelper.applyDefaultFont(hintPaint);
  
          imageReceiver = new ImageReceiver(this);
  

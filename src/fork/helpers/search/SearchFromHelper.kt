@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.search
+package desu.inugram.helpers.search
 
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController

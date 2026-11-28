@@ -1,4 +1,4 @@
-package xie.fa.gram.core.fileid
+package desu.inugram.core.fileid
 
 // test vectors from https://github.com/mtcute/mtcute/tree/master/packages/file-id, MIT license.
 

@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
+import desu.inugram.helpers.plugins.ui.PluginIcons
 import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Test

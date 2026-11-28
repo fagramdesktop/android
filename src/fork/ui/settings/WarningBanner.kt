@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -9,8 +9,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import xie.fa.gram.core.plugins.GrantTier
-import xie.fa.gram.core.plugins.SourceObfuscation
+import desu.inugram.core.plugins.GrantTier
+import desu.inugram.core.plugins.SourceObfuscation
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R

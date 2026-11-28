@@ -1,14 +1,14 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.DispatchDeadline
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginLog
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.helpers.plugins.TranslationListener
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlJson
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.DispatchDeadline
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.helpers.plugins.TranslationListener
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlJson
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.tgnet.TLRPC

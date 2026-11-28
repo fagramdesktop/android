@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins.tl
+package desu.inugram.helpers.plugins.tl
 
-import xie.fa.gram.core.plugins.TlTables
+import desu.inugram.core.plugins.TlTables
 
 /** flags come from stock serialization, not the schema: stock can be on an older layer */
 object TlFlags {

@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginPermissions
+import desu.inugram.core.plugins.PluginPermissions
 
 /** Push wakeups decrypt on stageQueue and call `processUpdates` with no activity; keep the cohort small. */
 object BootCohort {
@@ -12,6 +12,7 @@ object BootCohort {
         "interceptRpc",
         "interceptUpdate",
         "interceptSendMessage",
+        "filterMessages",
         "onUpdate",
         "unsafe.notificationCenter",
     )

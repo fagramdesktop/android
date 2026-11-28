@@ -1,35 +1,42 @@
-package xie.fa.gram
+package desu.inugram
 
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import xie.fa.gram.helpers.CrashReporter
-import xie.fa.gram.helpers.LoginHelper
-import xie.fa.gram.helpers.ProxyVpnHelper
-import xie.fa.gram.helpers.ShortcutHelper
-import xie.fa.gram.helpers.SplashScreenHelper
-import xie.fa.gram.helpers.UrlCleanerHelper
-import xie.fa.gram.helpers.cloud.CloudSettingsHelper
-import xie.fa.gram.helpers.dialogs.DrawerHelper
-import xie.fa.gram.helpers.font.FontHelper
-import xie.fa.gram.helpers.maps.MapsHelper
-import xie.fa.gram.helpers.media.MediaSendDebugHelper
+import desu.inugram.helpers.CrashReporter
+import desu.inugram.helpers.LoginHelper
+import desu.inugram.helpers.ProxyVpnHelper
+import desu.inugram.helpers.ShortcutHelper
+import desu.inugram.helpers.SplashScreenHelper
+import desu.inugram.helpers.UrlCleanerHelper
+import desu.inugram.helpers.cloud.CloudSettingsHelper
+import desu.inugram.helpers.dialogs.DrawerHelper
+import desu.inugram.helpers.dialogs.LinkedChatsHelper
+import desu.inugram.helpers.font.FontHelper
+import desu.inugram.helpers.maps.MapsHelper
+import desu.inugram.helpers.media.MediaSendDebugHelper
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.platform.PluginNotifications
+import desu.inugram.ui.settings.PluginReposActivity
 // #endif
-import xie.fa.gram.helpers.security.PasscodeHelper
-import xie.fa.gram.helpers.theme.MonetHelper
-import xie.fa.gram.helpers.theme.NonIslandHelper
-import xie.fa.gram.helpers.update.ApkInstaller
-import xie.fa.gram.helpers.update.UpdateHelper
+import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.theme.MonetHelper
+import desu.inugram.helpers.theme.NonIslandHelper
+import desu.inugram.helpers.update.ApkInstaller
+import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
+import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.AnimatedFloat
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ChatActivityEnterView
@@ -44,6 +51,7 @@ object InuHooks {
     fun preInit(context: Context) {
         CrashReporter.install()
         InuConfig.load(context)
+        CrashReporter.collectNativeExit(context)
     }
 
     /**
@@ -74,6 +82,7 @@ object InuHooks {
         PluginManager.init(context)
         // #endif
         Utilities.globalQueue.postRunnable { UrlCleanerHelper.preload() }
+        if (BuildConfig.INU_BUILD_TYPE == "debug") SearchRegistry.verifySlugs()
     }
 
     @JvmStatic
@@ -120,9 +129,13 @@ object InuHooks {
     }
 
     @JvmStatic
-    fun handleIntent(activity: LaunchActivity, intent: Intent?): Boolean {
+    fun handleIntent(activity: LaunchActivity, intent: Intent?, restore: Boolean): Boolean {
         return PasscodeHelper.tryHandleDeepLink(activity, intent)
             || SearchRegistry.tryHandleDeepLink(activity, intent)
+            // #if PLUGINS
+            || PluginReposActivity.tryHandleDeepLink(activity, intent)
+            || PluginNotifications.tryHandleClick(intent, restore)
+            // #endif
             || tryHandleFunDeepLink(activity, intent)
             || ShortcutHelper.handleAction(activity, intent)
     }
@@ -131,13 +144,17 @@ object InuHooks {
         val uri = intent?.data ?: return false
         if (uri.scheme != "tg") return false
         val host = uri.host ?: uri.schemeSpecificPart?.removePrefix("//")?.substringBefore('/')
-        val (icon, text) = when (host) {
-            "nya" -> R.raw.msg_emoji_cat to "meow~"
-            "woof" -> R.raw.msg_emoji_activities to "woof :3"
+        val (emojiId, text) = when (host) {
+            "nya" -> 6323275213672810256L to "meow~"
+            "woof" -> 5776133475794950313L to "woof :3"
             else -> return false
         }
-        val fragment = activity.actionBarLayout?.lastFragment ?: return false
-        BulletinFactory.of(fragment).createSimpleBulletin(icon, text).show()
+        val account = UserConfig.selectedAccount
+        if (!UserConfig.getInstance(account).isClientActivated) return true
+        AnimatedEmojiDrawable.getDocumentFetcher(account).fetchDocument(emojiId) { document ->
+            val fragment = activity.actionBarLayout?.lastFragment ?: return@fetchDocument
+            BulletinFactory.of(fragment).createEmojiBulletin(document, text).show()
+        }
         return true
     }
 
@@ -153,12 +170,23 @@ object InuHooks {
             MonetHelper.refreshMonetThemeIfChanged()
         }
         CrashReporter.maybeShowReportSheet(launchActivity)
+        UpdateHelper.maybeShowWhatsNew(launchActivity)
         ProxyVpnHelper.reconcile()
         DrawerHelper.refreshUpdateState()
         MediaSendDebugHelper.startWatchingCache()
         // #if PLUGINS
         PluginManager.onAppInteractive()
         // #endif
+    }
+
+    @JvmStatic
+    fun onFragmentResume(fragment: BaseFragment) {
+        LinkedChatsHelper.onFragmentResume(fragment)
+    }
+
+    @JvmStatic
+    fun onFragmentPause(fragment: BaseFragment) {
+        LinkedChatsHelper.onFragmentPause(fragment)
     }
 
     @JvmStatic

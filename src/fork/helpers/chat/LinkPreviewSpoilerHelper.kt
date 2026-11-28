@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -12,7 +12,7 @@ import android.graphics.RectF
 import android.graphics.Region
 import android.view.MotionEvent
 import androidx.core.graphics.ColorUtils
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities.dpf2
 import org.telegram.messenger.LiteMode
 import org.telegram.messenger.MessageObject
@@ -90,6 +90,11 @@ object LinkPreviewSpoilerHelper {
     fun hasLinkPreviewSpoiler(msg: MessageObject?): Boolean {
         if (!InuConfig.LINK_PREVIEW_SPOILER.value || msg == null) return false
         return isLinkCoveredBySpoiler(msg)
+    }
+
+    @JvmStatic
+    fun hasMediaOrLinkPreviewSpoiler(msg: MessageObject): Boolean {
+        return msg.hasMediaSpoilers() || hasLinkPreviewSpoiler(msg)
     }
 
     /** message-level gate for stock autoplay decisions, which run before the cell state is bound. */

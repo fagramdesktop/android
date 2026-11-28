@@ -1,4 +1,4 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.content.Context
 import android.content.DialogInterface

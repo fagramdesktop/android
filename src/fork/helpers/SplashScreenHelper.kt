@@ -1,10 +1,10 @@
-package xie.fa.gram.helpers
+package desu.inugram.helpers
 
 import android.app.Activity
 import android.content.res.Resources
 import android.os.Build
-import xie.fa.gram.helpers.theme.MonetHelper
-import xie.fa.gram.helpers.theme.MonetHelper.ThemeMode
+import desu.inugram.helpers.theme.MonetHelper
+import desu.inugram.helpers.theme.MonetHelper.ThemeMode
 import org.telegram.messenger.R
 import org.telegram.ui.LauncherIconController
 import org.telegram.ui.LauncherIconController.LauncherIcon

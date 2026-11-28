@@ -11,9 +11,11 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 - navigation drawer, like in older Telegram versions; can be used alongside or instead of the bottom tabs
   - 🐶 an option to (ab)use predictive back to open the drawer
+  - 🐶 md3 predictive back closes an open drawer
   - customizable drawer items
+  - 🐶 material 3 styling: pill rows, rounded edge, inline account list, floating theme toggle
 - monet (material you) theme support - *based on [NagramX](https://github.com/risin42/NagramX)*, 🐶 improved. plus a quick switcher in appearance settings (light/dark/amoled/auto)
-- 🐶 classic ui mode for folders bar, shared media tabs, global search and chat elements (reverts the >12.6 "liquid glass" look)
+- 🐶 classic ui mode for folders bar, shared media tabs, global search, chat elements and screen headers (reverts the >12.6 "liquid glass" look)
 - icon packs: stackable `.icons` packs (svg/png/webp icons and `lottie:` animations + metadata.json), installed from a file or by opening them in a chat; bundled solar pack by [@r4in80w](https://t.me/r4in80w) - *ported from [NagramX](https://github.com/risin42/NagramX)*
 - notification icon: Telegram (default) or Inugram
 - 🐶 animated splash screen follows the selected app icon and Monet theme (Android 12+)
@@ -21,11 +23,11 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - override Telegram's detected device performance class
 - 🐶 disable animated avatars in chats independently of video autoplay from Power Saving → Effects in chats
 - 🐶 customizable animation speed multiplier (incl. instant)
-- estimated registration date in profile - *ported & datapoints from [NagramX](https://github.com/risin42/NagramX)*
+- estimated registration date in profile - *ported from [NagramX](https://github.com/risin42/NagramX), datapoints from [telegram-id-age-research](https://github.com/sepiol026-wq/telegram-id-age-research)*
 - join/creation date in group & channel profiles
 - show linked channel in discussion group profile similar to personal channel
 - hide own phone number from ui
-- fonts: manage a list of fonts used in the media editor text tool; device system fonts can be toggled on/off. install fonts from .ttf/.otf/.ttc files right from the chats.
+- fonts: manage a list of fonts used in the media editor text tool; device system fonts can be toggled on/off. install fonts from .ttf/.otf/.ttc files right from the chats (whole family at once when sent as an album).
 - extra meme-style outlined text style in the media editor text tool
 - 🐶 app-font *stack*: pick a user-provided TTF/OTF/TTC family as the whole-app font, optionally with fallbacks (e.g. for other scripts)
 - 🐶 separate monospace font: pick any roster font for code blocks (inline + pre), previewed live alongside the stack
@@ -33,7 +35,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 old (pre-12.6) mention/reaction indicator
 - 🐶 toggleable scrim blur
 - toggle to disable glass glare
-- 🐶 reduce menu motion: skip context menu stagger and reaction bar slide-in/scale animations
+- 🐶 reduce menu motion: skip context menu stagger and reaction bar slide-in/scale animations, plain popups instead of glass header menus
 - material 3:
   - switches
   - sliders
@@ -56,14 +58,17 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## dialogs list / main page
 
-- bottom tabs: 🐶 compact mode, hide contacts tab, hide bar entirely
+- bottom tabs: 🐶 compact mode, hide contacts tab, hide bar entirely, hide on scroll
 - bottom tabs: material design 3 style with a pill indicator behind the selected icon
 - double-tap account tab to switch to next account
 - long-tap "chats" tab to pick folder from menu
+- cross-account chats (experimental, off by default): add a chat to another account's chat list, then open it and send messages from there without switching accounts
+- 🐶 cross-account forwards: switch account in the forward picker to forward messages from one account to a chat of another (relayed through the private chat between the two accounts, then cleaned up)
 - folder display modes: titles / titles+icons / icons-only
 - folder unread counter modes: hide / regular / exclude muted / 🐶 exclude muted non-dms
 - hide "all chats" folder tab
-- custom title text: Inugram / @username / first name / "Chats"
+- move folder tabs to the bottom of the chat list and forward picker
+- custom title text: Inugram / @username / first name / "Chats" / active folder name
 - 🐶 dialogs fab customization: main + secondary actions, hide-on-scroll, left-side
 - 🐶 "create as supergroup" toggle in group creation
 - 🐶 deeplink / username / cached peer ID quick-open from global search
@@ -76,7 +81,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 ## chats
 
 - customizable sticker size - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
-- 🐶 remove extra bottom padding under stickers
 - 🐶 full-quality sticker previews in sticker sheets & emoji panel (instead of blurry 90px thumbs; only on unmetered network or when already downloaded)
 - show all recent stickers
 - minimize sticker creator button in recent stickers
@@ -84,6 +88,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - "Refresh" in the sticker/emoji pack menu
 - edited-message display: compact pencil indicator and configurable primary timestamp
 - toggleable message bubble tails
+- 🐶 compact mode per chat type (channels, groups, private chats)
 - 🐶 jump-to-discussion button from comments
 - jump-to-beginning button in calendar popup - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
 - remember all clicked replies when jumping back via the down-button
@@ -106,6 +111,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - web preview replacements (e.g. twitter→fixupx), optionally applied when pasting links
 - 🐶 strip tracking params (utm_*, fbclid, si, erid, …) from links before opening and/or when pasting — *rules from AdGuard URL Tracking filter*
 - 🐶 resolve trackable share redirects (TikTok, SoundCloud and more) when pasting/opening
+- 🐶 unwrap redirect links (Google, YouTube, Facebook, Instagram, VK, Steam) along with tracking param stripping
 - 🐶 web preview refetch from menu
 - 🐶 disable web preview limit on twitter-like websites
 - 🐶 spoiler web previews: when the preview-generating link is under a spoiler, cover the whole preview card too
@@ -117,6 +123,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - remove single message's file from cache from the message menu
 - "Repeat" in message menu - re-send the same message to the same chat
 - "Save to Downloads" for stickers & custom emoji (both in chat and in egs/sheets)
+- "Send without pack" in the sticker preview menu: re-uploads the sticker (once, later sends reuse the upload) so it arrives without a link to its pack
 - customizable message context menu - reorder and hide items + long-tap forward/reply items + quick actions row (*ported from [NagramX](https://github.com/risin42/NagramX)*)
 - customizable chat menu + extra actions:
   - Recent actions
@@ -125,7 +132,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - Delete my messages
   - Statistics / Administrators / Permissions / Invite links (admin shortcuts)
 - 🐶 disable custom wallpaper and theme per chat
-- per-forum client-side topics layout override (tabs/list) from the profile menu
+- per-forum client-side topics layout override (tabs/list/sidebar) from the profile menu
 - read-only chat "admin" page for non-admins
 - split media restriction toggles for stickers / gifs / games / inline
 - show id in profile, show user json
@@ -147,9 +154,12 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - show forward count next to the view count on channel posts
 - long-tap forward bar (above input) to cycle between regular / without sender / without caption
 - long-tap a mention in a message to insert a name-mention into the input with custom text
+- send inline bot results as regular messages (without "via @bot"): long-tap a result, or toggle it in the send menu of the media preview; in chats where inline bots are restricted, results are still shown and sent this way
 - 🐶 restrict/ban menu items the avatar long-tap menu
 - hide messages from blocked users: with a spoiler or completely - *partially ported from [Nekogram](https://github.com/Nekogram/Nekogram)*
+  - "show hidden messages" in the chat menu, to see a chat as sent until it is closed
   - also hide messages from a custom list of users/channels without blocking them (via settings picker or profile menu)
+  - never applied inside the peer's own chat (their DM, or the hidden channel itself)
   - optionally also hide replies to those users
 
 ## message input / formatting
@@ -161,6 +171,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 customizable text classifier (native / improved / off) - reduces false positive expansions
 - show custom emoji *after* regular ones in `:smile` emoji suggestion popup
 - "delete for both/all" default checkbox state
+- 🐶 edit text messages that are still sending: the queued request is rewritten in place (keeps order), or the edit is applied right after the send lands
 - hide "send as" picker (long-tap stickers button to reveal)
 - round recorder:
   - zoom slider below the video feed
@@ -168,6 +179,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - gentler exponential zoom curve (like in normal camera apps)
   - toggle to disable dual-camera mode
   - new experimental (stock) Camera2 recorder, enabled by default
+  - 640p output and up to 4 Mbps bitrate in Camera2 recorder settings
 - stock experimental voice/round recorder settings visible in release builds
 
 ## photo viewer
@@ -190,6 +202,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 - passkey login
 - qr login
+- scan qr codes from gallery (link desktop, web apps, contacts)
 - password autofill hints in login (for password managers)
 - account limit raised to 8 (premium gating disabled)
 - 🐶 customizable account order
@@ -207,9 +220,13 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - optionally hide the Money wallet and show Gram Earnings as 0 with no transactions or stats while enabled
   - optional launcher long-press shortcut to enter it quickly (hidden while active)
 - biometric confirmation before deleting/clearing a chat or logging out - *inspired by [Cherrygram](https://github.com/arsLan4k1390/Cherrygram)*
+- import the Money wallet from raw ed25519 private key (+ support for 12 words rotation) - *engine patch from [gettele/money](https://github.com/gettele/money)*
+  - replace an imported key with 12 new words via an on-chain key rotation, offered once right after import - *inspired by [tele](https://github.com/nitreojs/tele)*
+- "View in Explorer" for Money wallet addresses: in the My Money menu and on the profile wallet card
 
 ## behavior
 
+- 🐶 bulletin with the error code when the server keeps failing to deliver a message, so it doesn't just look stuck
 - call confirmation
 - HD call audio on Bluetooth
 - 🐶 reaction confirmation in non-joined chats
@@ -217,6 +234,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - support `tg://user?id=…` links (opens the profile; user must be known locally)
 - 🐶 disable swipe-down to minimize the in-app browser (only the minimize button collapses it)
 - predictive back mode selector
+  - 🐶 md3 predictive back for bottom sheets, the photo viewer and stories
 - disable pull-to-next-channel
 - disable swipe-to-unarchive
 - 🐶 disable swipe-to-hide the General topic in the forum topics list
@@ -224,23 +242,26 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - disable notification chat bubbles
 - 🐶 keep previous chats in the back stack when opening another chat
 - 🐶 disable cloud drafts upload
+- 🐶 don't autoplay widgets: widget messages show a placeholder and only start their engine after a tap
 - 🐶 disable wallpaper parallax
-- 🐶 disable scroll-snap in profile
-- 🐶 reduce profile motion (skip various enter animations, disable avatar scale-on-scroll effect)
+- 🐶 disable scroll-snap in profile and settings
+- 🐶 reduce profile motion (skip various enter animations, disable avatar scale-on-scroll effect, also in settings)
 - 🐶 prefer "Media" tab in profile over Gifts/Posts
 - "Send a gift" in profile menu (stock hides it without billing), optional "Gift" header action button
 - 🐶 recyclerlistview instant-tap
-- open bottom-tab menus early by swiping up; flat highlight (not ripple) on menu hover
+- open bottom-tab menus early by swiping up; open header menus by dragging down from the button and release on an item; flat highlight (not ripple) on menu hover
 - faster downloads/uploads
 - auto-disable the configured proxy while a VPN is active
 - batch import proxy links from clipboard (one per line)
 - send MP4 files attached through Files as playable videos without conversion
+- enable muting, quality changes, and cropping for AV1 and other video formats when Android provides a compatible decoder; conversion selects a decoder matching the video format, including software decoders
 - sort attach panel albums by photo count instead of recency
 - 🐶 optimized attachment menu setting: [smoother animations](https://github.com/teidesu/inugram/pull/56) when opening photos and videos, large photos open at up to 1920px, with full quality loaded when zooming or editing; disables background blur in the media viewer
 - 🐶 "Minimize" option in the attach panel discard prompt to keep the selection (e.g. to choose a message to reply to)
 - choose the media save folder (Inugram/Telegram) used for saved photos, videos, music and downloads
-- original video quality option in quality picker, including audio removal without re-encoding video
+- original video quality option in quality picker: send unedited videos unchanged regardless of codec or container; remove audio from H.264/HEVC videos without re-encoding
 - remember last used settings in polls + reasonable defaults
+- 🐶 "Web search" (stock in-app browser search engine) and actions from other apps (e.g. "Ask Claude") in the message text selection overflow menu (reorderable, toggleable)
 
 ## annoyances
 
@@ -267,16 +288,25 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## 🐶 bugfixes (vs stock)
 
+- bot widgets: engine and renderer updated ahead of stock to close memory-safety holes reachable from widget scripts and hostile markup
+- no extra bottom padding under stickers
+- 12/24-hour time follows the system locale again when the system clock format is automatic (stock switched to the Telegram language's format after any configuration change)
 - android 16 "expanded" dark theme no longer force-inverts the app
+- launcher widget descriptions and the system Accounts settings entry show their text again (stock release builds discarded every stock string resource, including ones referenced from widget/account xml)
 - channel update queue no longer replays the same update indefinitely after an earlier queued update advances PTS
 - flaky networks: server time offset no longer reset to the epoch by a `bad_msg_notification` inside a container (messages sent meanwhile were dated 1 Jan 1970); session resets on old retransmitted server messages re-send pending requests with fresh msg_id/seqno instead of stale ones (which made the server reject them and cascaded into more resets)
+- an account no longer stays on "Waiting for network" after airplane mode/network changes until restart (the last connectivity broadcast could arrive before the network was reported usable, latching that account offline)
 - network stays awake in background for up to 2 minutes while generic requests (sends, getDifference) are pending, instead of pausing after 10 seconds regardless
 - text messages no longer show the "sent" tick on transport quick ack (server received the packet, not the send); the clock stays until the server confirms the message, which on bad links could be minutes later
 - sticker cutout/eraser edits no longer progressively fade and/or darken transparent PNGs
 - connection status title no longer gets stuck on "Updating..." when its transition animation is cancelled
 - accelerated video playback no longer applies an unnecessary pitch shift; live speed-slider changes use Android's low-latency audio mixer path
 - "Save to Downloads" copies uncached documents after downloading instead of requiring a second attempt
+- auto video quality no longer sticks to the lowest track: bandwidth is measured from total download throughput instead of per-request timing (which read far too low with parallel requests and collapsed after a suspended connection), stream transfers are counted correctly, and an already cached low quality no longer overrides a better fit
+- "Auto" in the video quality menu now always shows the quality being played (stock only compared against the first of the variants at each resolution, and never refreshed when the player switched quality)
+- video quality menu checkmark is no longer black and barely visible on light themes
 - cancelling a video download kept restarting it after streaming the video in PhotoViewer (the player's loader thread swallowed its shutdown interrupt, survived the viewer close, and re-requested the file on every cancel; also a file-reference refresh landing mid-cancel resurrected the operation into an uncancellable zombie)
+- downloads no longer stall forever after a second `FILE_REFERENCE_EXPIRED` in a row (the cached refresh response held the same stale ref, which consumed the waiting download before the fresh server request went out, so its answer had nobody to resume)
 - "Save to Downloads" preserves the original filename on Android 10+
 - downloaded photos/videos no longer show up in the system gallery on devices whose scanner indexes app-private dirs (stock never wrote `.nomedia` into the media cache dirs; only on Android 11+, where the gallery-visible copies live elsewhere)
 - gboard image paste no longer skips PhotoViewer
@@ -284,11 +314,14 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - reordering an attach-panel album preserves per-photo captions and no longer duplicates its album caption
 - photo crop silently not applied to the sent image
 - high-quality photo cropping in PhotoViewer (crop *before* downscaling)
+- drawings on HD photos no longer shrink the photo into a corner on low-end devices (the low-memory downscale path leaves a bogus bitmap density that the canvas then scaled by)
 - sticker creator output sent as photo when high-quality default is on
 - sticker-pack Edit button no longer ignores slower taps or inherits the recent-stickers Create button's long-press action
 - sticker editor send/favorites menu uses the editor's dark background instead of the app's light theme; other scrim menus also respect their local theme
+- non-square lottie animations (QR login, folder in/out, 2FA, calls log, voice mic icons, ...) no longer stretched to their square-ish target size (stock's new tlottie renderer scales axes independently; rlottie fitted and centered them)
 - non-square webm stickers rendered off-center in the emoji panel (precached frames were blitted top-left and scaled by width only)
 - webm sticker permanently stuck blank until the app is restarted (an image load cancelled mid-flight published a decoder-less drawable into the animation cache, whose stream stayed cancelled and which never retried decoding)
+- webm sticker stuck blank when its download finished between the stream's availability check and its wait (the finish notification was lost and the decoder thread blocked forever)
 - webm stickers played too fast (frame pacing was driven by the container's declared fps instead of frame timestamps, so variable-rate or mis-probed webm ran at up to 2x)
 - recyclerlistview double-tap requires same view
 - list ripple left behind when the pressed row moves because another row changed height (selector was only re-synced on scroll)
@@ -299,13 +332,16 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - share sheet search results unclickable near the top (the touch dead zone under the search field double-counted the status bar inset, swallowing taps on the first row of results)
 - chat list crash while flinging when RecyclerView exposes a stale child without a ViewHolder
 - dialogs list pull-to-reveal-archive glitches
+- dialogs list jumping when opening/closing forum topics (the collapsed avatar column was laid out with the filter tabs' padding, then snapped after the next dialog update; closing re-anchored against the wrong padding and left the top chats under the tabs)
 - inline code in dialog previews no longer inherits chat-bubble colors
 - chat previews no longer persist the scroll position, so opening the chat normally afterwards still starts where you left off
 - big emoji jumping around in emoji-only messages when a visible reply preview shared its spans (stock bug: per-span draw-position cache fought over by both layouts), plus oversized animated emoji in reply previews (stock bug: `cloneSpan` overwrote the resized value with the old size)
 - pinned dialog reorder scrolling/glitching mid-drag in the archive (stock bug: async list diffing dispatched the move after the drag swap)
 - forwards from users with hidden forward privacy: the optimistic message shows the anonymized name right away (when their profile is cached), and the server-confirmed hidden header is applied in place instead of showing the linked author until chat reopen
+- own channel posts with author profiles enabled no longer show the text signature (the optimistic message lacked the `from_id` flag the cell checks, and the server's `post_author` was copied onto it)
 - shared media player visual glitches
 - profile pinned-music sheet bugfixes
+- profile rows right above shared media (e.g. business hours, location) no longer vanish for a few frames when scrolling back up quickly after the media docked (the media pages kept drawing over them until the header animation ended)
 - shared media pager: fling mid-animation to chain tabs or reverse (was ignored until settled); at the edge tab the fling falls through to swipe-to-close
 - shared media grid cells (the opened one's neighbour especially) going blank after opening a photo — the viewer hides the source cell's image receiver a frame or more after resolving it, and restores it by re-resolving by message id; if the grid recycled that cell onto another message in between, the wrong cell was blanked and the restore landed elsewhere, so it never came back. deferred hides now verify the cell still shows what they were resolved for, and a cell rebound to a different message drops any inherited hidden flag
 - second copy of the photo showing over the shared media grid during the open/close transition (our own regression: stock's transition draws a list-space copy through a hole in the viewer's background, which is invisible while the main content is hidden — our keyboard fix keeps that content drawn, so the shared media provider now opts out of the second copy like ChatActivity does)
@@ -316,7 +352,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - context menus no longer let the list behind them scroll when a drag starts just before the menu window takes input
 - dialogs shown over a story (or another attached sheet) no longer lose their dismiss callback (stock bug: the fragment handed the dialog to the sheet and dropped the listener)
 - custom emoji reaction burst respects litemode (stock only gated the "around" animation of regular emoji)
-- reaction counter shift during long-tap menu
+- reactions with equal counts swapping places after sending one or reopening the chat; ties are now ordered by the reaction list position, like other clients
 - media caption hiding and then revealing top-down when reactions first appear on the message
 - reactions silently disappearing right after being sent (stale server read race); for a few seconds after a send, server answers that lose or undercount your own reaction are corrected from the local state
 - seen reactions coming back to the unread reactions counter (stock only told the server once the local counter hit 0, so every server count reload resurrected them); each read is now reported via `readMessageContents`
@@ -325,10 +361,14 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - reaction effect and haptic skipped whenever the in-chat counter was already 0, and never played for reactions reached via the jump button (the jump marked them read before the message was even shown)
 - album reactions counted once per bottom-row photo; a stale reactions update could also mark a just-seen reaction unread again
 - in-memory unread reactions count overwritten by a stale database copy after deleting messages
+- unread reactions counter stuck in groups after reading a reaction on another device (the read only arrives as a message edit, which stock ignores outside private chats); the count is now re-requested from the server
 - channel reactions: toggling "Enable Reactions" was silently discarded on back (unsaved-changes check only compared the emoji selection, never the enabled state), and re-enabling always saved the prefilled list as an explicit set instead of "All"
 - rounded section backgrounds ignored the alpha of the fading container they lived in, so they stayed fully opaque during the animation and only popped away on the next unrelated redraw (e.g. toggling "Enable Reactions" in channel reactions)
 - sticky date pill jump and color shift when replacing an inline date separator
 - bubble jump when ime height changes mid send-animation
+- forwarded header ripple starting from the middle instead of the touch point
+- profile description link highlight misplaced when the link wraps into a collapsed line
+- out-of-bubble panels (inline buttons, reply/forward/name, sticker time) darkening while the message menu is open and snapping back after it closes, without wallpaper sampling: the list drew the lifted message under the scrim too, doubling the translucent fill
 - out-of-bubble panels (reply/forward/name) on custom wallpapers jumping tint when the keyboard opens (wallpaper-sampling offset flipped by the action bar height via a stale keyboard-layout conditional)
 - markdown `__`/`**`/`~~`/`||` no longer parsed inside auto-detected links on send
 - "regular" formatting option with mixed-span selections
@@ -358,6 +398,8 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - duplicate edit-info and profile-photo actions in the standalone self-profile overflow menu
 - stale unread badges on global-search top peers
 - stale unread mention pointer after reading mention on another device (mention button jumping to old message)
+- unread mentions counter stuck after reading a mention on another device while someone reacted to it (the message edit stored the mention as read without touching the counter, so the read update that followed was ignored)
+- chat bottom bar button (mute/unmute, join, etc.) ripple always starting slightly left of the center instead of at the touch point
 - folder pins silently missing when the pinned dialog isn't in the local dialogs cache (now fetched from server)
 - folder tab unread counters slowly drifting to zero (badge disappearing while the list still shows unread chats) as chats got read
 - photo/video gallery performance improvements
@@ -391,6 +433,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - fix deeplinking to a non-primary album member sometimes mis-anchoring
 - a bunch of stock memory/resource leaks (incl. `NativeByteBuffer` wrapper pool growing unbounded on write-heavy threads, reply-line sticker emoji never detaching and pinning closed chats via the global emoji cache, story viewer input/mention observers, `BotLocation` caching an activity context, saved messages tag hint timers re-posting forever after the chat is closed, detached/measuring message cells registering animated emoji in the global cache, instant view sheets never unregistering their observers)
 - correctly handle "Open in..." in ChatAttachAlert: open editor before sending + support multi-attach
+- connecting to proxies with an IPv6 address or a hostname resolving to IPv6
 - avatar of a bubble right below a topic separator (forum "All" tab) only clickable in its lower part
 - opt out of android media resumption, so a phantom telegram player chip no longer reappears in quick settings after a reboot or once the app process is gone
 - fix profile crash when a contact's note is removed server-side while the open animation is running (note row built from stale user info, bound against fresh)
@@ -405,6 +448,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - chat drifting a few px off the input when hiding the keyboard while a message animation runs (aosp recyclerview bug: end-anchored padding delta applied twice across pre+post layout)
 - crash expanding/loading more votes in poll results (sections adapter diffed against an empty hash list on the first update, re-inserting every already-laid-out item)
 - crash tapping the story privacy badge on a story from a user with no first name (e.g. deleted account)
+- chat wallpaper stuck as a smeared/see-through dark-theme pattern after the system theme flipped while the app was in the background or killed (a pending wallpaper load for the old theme committed after the new theme's load, which then kept it)
 - expanded story reactions no longer remain above the app after dismissing the reply keyboard with the system back gesture
 - stop spamming doomed admin-list requests (`COMMUNITY_FILTER_INVALID`) on every open of a community you're not an admin of
 - crash in the forward picker inside a community when the community's info updates (stock updates an action bar avatar view that picker mode never creates)
@@ -424,3 +468,10 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - a sent message moves into its server order once confirmed (e.g. a photo that finished uploading after a later text moves below that text), so the local order matches what the recipient sees
 - hashtag search in another channel (`#tag@channel`): no more huge empty gap above the results, last message in "show as chat" no longer hidden under the bottom bar, long-tapping a reaction on a channel post shows the reaction instead of failing to load reactors
 - search result previews with a media thumbnail no longer drift to the right while scrolling
+- unread counter in search results is sized and centered like in the chat list (stock kept the old badge metrics after shrinking the counter text, leaving extra space under the number)
+- audio in rich messages looks like a regular music message (title, artist, time, cover art, seekbar while playing), and long tracks in instant view no longer overlap the duration with the seekbar
+- inline bot restriction checked against the stickers permission instead of the inline one: inline results were blocked in chats that only banned stickers, and offered (then failed with `CHAT_SEND_INLINE_FORBIDDEN`) in chats that only banned inline bots
+- album caption quotes: wrong width and clipped expand/collapse in compact mode, dead tap zone on the right, missing press animation when tapped right of the first image (stock bug: each album cell keeps its own caption copy, only the left one draws it)
+- widget images: hostile PNG chunk lengths no longer crash or hang the app, and deflate bombs are capped at the declared image size
+- zalgo capped at 2 combining marks per character in messages and captions, like desktop (stock stripped every accent from messages over 200 chars and left captions uncapped)
+- unsent messages no longer bunch up next to an older message you jump to (e.g. from search) and make the chat skip the history between them when scrolling down

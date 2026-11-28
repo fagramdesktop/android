@@ -1,13 +1,13 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.platform.PluginJvmRoutine
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.jvmfixture.JvmFixture
-import xie.fa.gram.jvmfixture.JvmSuperBase
-import xie.fa.gram.jvmfixture.JvmSuperChild
-import xie.fa.gram.jvmfixture.JvmSuperConcrete
-import xie.fa.gram.jvmfixture.JvmSuperGrandchild
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.platform.PluginJvmRoutine
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.jvmfixture.JvmFixture
+import desu.inugram.jvmfixture.JvmSuperBase
+import desu.inugram.jvmfixture.JvmSuperChild
+import desu.inugram.jvmfixture.JvmSuperConcrete
+import desu.inugram.jvmfixture.JvmSuperGrandchild
 import org.json.JSONArray
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

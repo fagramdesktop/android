@@ -1,11 +1,11 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.PluginInstall
-import xie.fa.gram.core.plugins.PluginInstalls
-import xie.fa.gram.core.plugins.PluginManifestParser
-import xie.fa.gram.core.plugins.PluginOrigin
-import xie.fa.gram.helpers.plugins.io.PluginFs
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.PluginInstall
+import desu.inugram.core.plugins.PluginInstalls
+import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.core.plugins.PluginOrigin
+import desu.inugram.helpers.plugins.io.PluginFs
 import java.io.File
 import java.io.IOException
 import org.json.JSONArray

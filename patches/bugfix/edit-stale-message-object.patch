@@ -12,13 +12,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -27444,6 +27444,17 @@ public class ChatActivity extends BaseFragment implements
-                     xie.fa.gram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
+@@ -28067,6 +28067,17 @@ public class ChatActivity extends BaseFragment implements
+                     desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);
                      messages.set(index, messageObject);
 +                    if (old != messageObject && (editingMessageObject == old || chatActivityEnterView != null && chatActivityEnterView.editingMessageObject == old)) {
-+                        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-+                            FileLog.d("InuRx[" + classGuid + "] editing object replaced old=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(old) + " new=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(messageObject));
++                        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                            FileLog.d("InuRx[" + classGuid + "] editing object replaced old=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(old) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject));
 +                        }
 +                        if (editingMessageObject == old) {
 +                            editingMessageObject = messageObject;
@@ -34,7 +34,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -688,7 +688,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -689,7 +689,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean destroyed;
  

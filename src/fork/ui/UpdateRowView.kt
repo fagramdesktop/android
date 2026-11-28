@@ -1,4 +1,4 @@
-package xie.fa.gram.ui
+package desu.inugram.ui
 
 import android.app.Activity
 import android.content.Context
@@ -6,7 +6,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.widget.FrameLayout
-import xie.fa.gram.helpers.update.UpdateHelper
+import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
@@ -96,7 +96,7 @@ class UpdateRowView(context: Context) : FrameLayout(context) {
                 refresh(true)
             }
             MediaActionDrawable.ICON_CANCEL -> {
-                UpdateHelper.cancelDownload(account)
+                UpdateHelper.cancelDownload()
                 refresh(true)
             }
             else -> {
@@ -109,7 +109,7 @@ class UpdateRowView(context: Context) : FrameLayout(context) {
 
     fun refresh(animated: Boolean) {
         if (!SharedConfig.isAppUpdateAvailable()) return
-        val account = UserConfig.selectedAccount
+        val account = UpdateHelper.downloadAccount
         val doc = SharedConfig.pendingAppUpdate.document
         val fileName = FileLoader.getAttachFileName(doc)
         val path = FileLoader.getInstance(account).getPathToAttach(doc, true)

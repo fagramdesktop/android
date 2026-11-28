@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -2860,6 +2860,10 @@ public class LocaleController {
+@@ -2894,6 +2894,10 @@ public class LocaleController {
      }
  
      public static String formatShortNumber(int number, int[] rounded) {
-+        if (xie.fa.gram.InuConfig.DISABLE_ROUNDING.getValue()) {
++        if (desu.inugram.InuConfig.DISABLE_ROUNDING.getValue()) {
 +            if (rounded != null) rounded[0] = number;
 +            return String.format(Locale.getDefault(), "%,d", number);
 +        }

@@ -1,12 +1,12 @@
-package xie.fa.gram.helpers.plugins.tl
+package desu.inugram.helpers.plugins.tl
 
 import android.util.Base64
 import android.util.SparseArray
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.core.plugins.TlTables
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.TlListener
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.core.plugins.TlTables
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.TlListener
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 import java.nio.ByteBuffer

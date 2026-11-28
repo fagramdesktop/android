@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2420,6 +2420,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2416,6 +2416,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (waitingForDialogsAnimationEnd(parentPage) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer.hasFragment() || communityId != 0) {
                  return 0;
              }
-+            if (folderId == 1 && !actionBar.isActionModeShowed(null) && xie.fa.gram.InuConfig.DISABLE_SWIPE_TO_UNARCHIVE.getValue()) {
++            if (folderId == 1 && !actionBar.isActionModeShowed(null) && desu.inugram.InuConfig.DISABLE_SWIPE_TO_UNARCHIVE.getValue()) {
 +                return 0;
 +            }
              if (swipingFolder && swipeFolderBack) {

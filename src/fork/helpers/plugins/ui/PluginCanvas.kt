@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.PluginWire.refuse
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BlendMode
@@ -20,14 +20,14 @@ import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.Build
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.font.FontId
-import xie.fa.gram.helpers.font.FontLibrary
-import xie.fa.gram.helpers.plugins.CanvasListener
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.font.FontId
+import desu.inugram.helpers.font.FontLibrary
+import desu.inugram.helpers.plugins.CanvasListener
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.io.PluginBlobs
 import java.io.File
 import java.util.ArrayDeque
 import java.nio.ByteBuffer

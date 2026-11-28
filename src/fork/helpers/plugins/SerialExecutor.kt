@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import java.util.ArrayDeque
 import java.util.concurrent.Executor

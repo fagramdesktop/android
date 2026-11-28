@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 /** Tracks resources by owner, usually a running plugin, so teardown can release all of its resources. Thread-safe. */
 class OwnerRegistry<O : Any, T> {

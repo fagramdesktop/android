@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.tgnet.TLRPC
 
 object SuggestionFilter {

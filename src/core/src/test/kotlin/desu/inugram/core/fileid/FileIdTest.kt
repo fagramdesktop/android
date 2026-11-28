@@ -1,4 +1,4 @@
-package xie.fa.gram.core.fileid
+package desu.inugram.core.fileid
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows

@@ -3,6 +3,7 @@
     <string name="InuOpenInDiscussion">在讨论中打开</string>
     <string name="InuBanUserConfirm">将 %1$s 从本群封禁？</string>
     <string name="InuSettings">FAgram 设置</string>
+    <string name="InuSettingNotFound">此版本的 Inugram 不支持该设置</string>
     <string name="InuSettingsInfo">汪汪在干啥？</string>
     <string name="InuExperimental">实验性</string>
     <string name="InuGeneral">通用</string>
@@ -49,7 +50,6 @@
     <string name="InuDisableRounding">禁用数字取整</string>
     <string name="InuDisableRoundingInfo">1.2K → 1,234</string>
     <string name="InuShowAllRecentStickers">显示全部最近贴纸</string>
-    <string name="InuNoStickerExtraPadding">去除底部多余的内边距</string>
     <string name="InuHideKeyboardOnScroll">滚动时隐藏键盘</string>
     <string name="InuDisablePullToNext">禁用下拉到下一个频道</string>
     <string name="InuDisableSensitive">禁用敏感内容过滤</string>
@@ -80,6 +80,7 @@
     <string name="InuBottomTabs">底部标签</string>
     <string name="InuNavigation">导航</string>
     <string name="InuHideContactsTab">隐藏联系人标签</string>
+    <string name="InuBottomTabsHideOnScroll">滚动时隐藏</string>
     <string name="InuCompactMode">紧凑模式</string>
     <string name="InuCompactModeInfo">隐藏标题并缩小标签</string>
     <string name="InuMaterial3BottomTabs">底部标签</string>
@@ -87,8 +88,6 @@
     <string name="InuDialogsFabMainAction">主要操作</string>
     <string name="InuDialogsFabSecondaryAction">次要操作</string>
     <string name="InuDialogsFabHideOnScroll">滚动时隐藏</string>
-    <string name="InuDialogsFabOffsetForBottomBar">为底部栏留出偏移</string>
-    <string name="InuDialogsFabOffsetForBottomBarInfo">禁用后在部分屏幕尺寸下可能效果不佳</string>
     <string name="InuDialogsFabLeftSide">移到左侧</string>
     <string name="InuDialogsFabActionNewMessage">新消息</string>
     <string name="InuDialogsFabActionNewStory">新快拍</string>
@@ -127,6 +126,8 @@
     <string name="InuHideHashtagSuggestions">隐藏话题标签建议</string>
     <string name="InuHideRichEditorButton">隐藏富文本编辑器按钮</string>
     <string name="InuHideAllChatsTab">隐藏「所有聊天」标签</string>
+    <string name="InuFolderTabsAtBottom">在底部显示标签</string>
+    <string name="InuFolderTabsAtBottomInfo">仅在使用 Material 3 底部标签或禁用底部标签时，才能将经典文件夹栏移至底部。</string>
     <string name="InuHideCallActionButton">隐藏标题中的通话按钮</string>
     <string name="InuDisableProfileScrollSnap">禁用资料滚动吸附</string>
     <string name="InuDisableProfileScrollSnapInfo">滚动时不让资料头部吸附到固定位置</string>
@@ -172,6 +173,15 @@
     <string name="InuFrameCopied">帧已复制到剪贴板</string>
     <string name="InuDisableDraftUpload">禁用草稿上传</string>
     <string name="InuDisableDraftUploadInfo">草稿仅保存在本地，不在设备间同步</string>
+    <string name="InuCompactModeChannels">频道</string>
+    <string name="InuCompactModeGroups">群组</string>
+    <string name="InuCompactModeDms">私聊</string>
+    <string name="InuDontAutoplayWidgets">不自动播放小组件</string>
+    <string name="InuDontAutoplayWidgetsInfo">消息中的交互式小组件仅在点击后才会启动</string>
+    <string name="InuWidgetPlaceholderTitle">交互式小组件</string>
+    <string name="InuWidgetPlaceholderTap">点击加载</string>
+    <string name="InuWidgetPlaceholderLoading">加载中…</string>
+    <string name="InuWidgetPlaceholderPreview">预览已禁用</string>
     <string name="InuCallConfirmation">通话前询问</string>
     <string name="InuCallConfirmationTitle">确认通话</string>
     <string name="InuCallConfirmationText">呼叫 **%1$s**？</string>
@@ -342,7 +352,7 @@
     <string name="InuDisableScrimBlurInfo">将上下文菜单和预览背后的模糊替换为纯色压暗。可能减轻卡顿。</string>
 
     <string name="InuReduceMenuMotion">减少菜单动画</string>
-    <string name="InuReduceMenuMotionInfo">跳过上下文菜单的逐项延迟出现，简化消息菜单动画</string>
+    <string name="InuReduceMenuMotionInfo">跳过上下文菜单的逐项延迟出现，简化消息菜单动画，并在标题栏菜单中使用简单弹窗</string>
 
     <string name="InuProfilePhotoGradientFade">禁用资料头像模糊</string>
 
@@ -355,6 +365,7 @@
     <string name="InuNonIslandSharedMediaTabs">共享媒体标签</string>
     <string name="InuNonIslandGlobalSearch">全局搜索</string>
     <string name="InuNonIslandChatElements">聊天元素</string>
+    <string name="InuNonIslandHeaders">标题栏</string>
     <string name="InuNonIslandHint">经典界面会将新版 (>12.6) 「Liquid Glass」界面的部分改动尽力还原为旧的扁平设计。\n可能仍有一些视觉缺陷，请知悉。</string>
 
     <string name="InuHideFadeView">隐藏渐隐视图</string>
@@ -430,6 +441,12 @@
     <string name="InuTextClassifierModeOff">关闭</string>
     <string name="InuTextClassifierModeOffInfo">禁用文本分类器可提升文本选择响应速度</string>
 
+    <string name="InuSelectionProcessText">更多文本操作</string>
+    <string name="InuWebSearch">网页搜索</string>
+    <string name="InuSelectionProcessTextInfo">在消息文本选择菜单中显示其他应用提供的操作</string>
+    <string name="InuSelectionProcessTextItems">操作</string>
+    <string name="InuSelectionProcessTextReset">恢复默认</string>
+
     <string name="InuSuggestCustomEmojiAfter">自定义表情排在普通之后</string>
     <string name="InuSuggestCustomEmojiAfterInfo">在「:shortcode」建议弹窗中，将动画/自定义表情显示在普通表情之后而非之前</string>
 
@@ -462,6 +479,8 @@
     <string name="InuEventLogBanConfirm">封禁 **%1$s**？</string>
     <string name="InuEventLogShowDiff">以 diff 显示</string>
     <string name="InuShowPinnedPanel">显示置顶消息</string>
+    <string name="InuShowFilteredMessages">显示隐藏的消息</string>
+    <string name="InuHideFilteredMessages">隐藏已隐藏的消息</string>
     <string name="InuAppIconStock">原版</string>
     <string name="InuAppIconLicenseInugram">占位图标，欢迎提供更好的</string>
     <string name="InuAppIconLicenseTelegram">图标版权归 **Telegram** 所有。保留所有权利。</string>
@@ -491,6 +510,12 @@
     <string name="InuUpdateInstalledNotification">更新已安装，点击重启</string>
     <string name="InuUpdateNotificationChannel">应用更新</string>
     <string name="InuUpdateFailedToInstall">安装失败 (%1$d)</string>
+    <string name="InuWhatsNew">新功能</string>
+    <string name="InuWhatsNewOnUpdate">更新后显示更新日志</string>
+    <string name="InuWhatsNewBadge">新</string>
+    <string name="InuWhatsNewDontShowAgain">不再显示</string>
+    <string name="InuWhatsNewDisabled">将不再显示更新日志</string>
+    <string name="InuWhatsNewDisabledInfo">你可以随时在 **Inugram 设置 › 新功能** 中查看</string>
     <string name="InuRefetchWebPreview">重新获取网页预览</string>
     <string name="InuSendStickers">发送贴纸</string>
     <string name="InuSendGifs">发送 GIF</string>
@@ -554,6 +579,12 @@
     <string name="InuDownloadDirectory">下载文件夹</string>
     <string name="InuDownloadDirectoryApplied">仅适用于新下载的文件</string>
     <string name="InuMentionInsertTitle">插入提及</string>
+    <string name="InuSendWithoutVia">不带 via 发送</string>
+    <string name="InuSendWithoutViaConfirm">将此结果作为普通消息发送（不带「via」）？</string>
+    <string name="InuSendWithoutViaRestrictedConfirm">此聊天中内联机器人受到限制。改为作为普通消息发送此结果？</string>
+    <string name="InuSendWithoutViaButtonsWarning">此结果包含不会被发送的内联按钮。部分机器人依赖它们实现交互。</string>
+    <string name="InuSendWithoutViaButtonsLost">内联按钮不会被发送</string>
+    <string name="InuSendWithoutPack">不带贴纸包发送</string>
     <string name="InuPasscode">密码锁</string>
     <string name="InuPasscodeNeeded">请先设置 Telegram 密码锁。</string>
     <string name="InuPasscodeShowInSettings">在 FAgram 设置中显示</string>
@@ -738,8 +769,11 @@
     <string name="InuLogsCopySystemInfo">复制系统信息</string>
     <string name="InuLogsSystemInfoCopied">系统信息已复制到剪贴板</string>
     <string name="InuLogsHeapUsage">堆内存: %1$s / %2$s</string>
+    <string name="InuLogsRunGc">运行垃圾回收</string>
     <string name="InuLogsMakeHeapDump">生成堆转储</string>
     <string name="InuLogsMakingHeapDump">正在生成堆转储…</string>
+    <string name="InuLogsHeapDumpSaved">堆转储已保存</string>
+    <string name="InuLogsHeapDumpSaveError">保存堆转储失败</string>
     <string name="InuLogsHeapDumpWarning">**切勿**与任何人分享生成的 .hprof 文件 —— 它是应用内存的快照，**包含敏感信息**（消息、令牌等）。\n\n**仅**自行查看。\n\n应用将会冻结一段时间。</string>
 
     <string name="InuLookAndFeel">外观与样式</string>
@@ -783,6 +817,7 @@
     <string name="InuCrashDescOom">抱歉。崩溃日志对内存不足问题帮助不大 —— 堆转储才有用。</string>
     <string name="InuCrashDescHeapDump">同时保存了堆转储。请勿分享！里面包含隐私数据！如果愿意，可以自己查看一下，并把你的发现告诉开发者——会非常有帮助。</string>
     <string name="InuCrashOomEnableLogs">在 FAgram 设置 > 关于 中启用调试模式，以便在今后每次内存不足时生成堆转储。</string>
+    <string name="InuCrashPluginHooks">崩溃前后有插件钩子在运行，可能是以下插件之一导致的：</string>
     <string name="InuCrashShareHeapDump">保存堆转储</string>
 
     <string name="InuDeleteOwnMessages">删除我的消息</string>
@@ -842,6 +877,7 @@
     <string name="InuPluginReposUpToDate">没有可用更新</string>
     <string name="InuPluginReposErrorLink">请输入频道用户名或链接</string>
     <string name="InuPluginReposErrorNotChannel">这不是公开频道</string>
+    <string name="InuPluginReposAddConfirm">将 **%1$s** 添加为插件仓库？</string>
     <string name="InuPluginReposErrorExists">该仓库已添加</string>
     <string name="InuPluginRepoEmpty">此仓库中没有插件</string>
     <string name="InuPluginRepoErrorLoad">无法加载仓库</string>
@@ -870,6 +906,7 @@
     <string name="InuPluginGrantOpenUrl">打开链接</string>
     <string name="InuPluginGrantAppVisibility">监视应用可见性</string>
     <string name="InuPluginGrantNotificationsSuppress">抑制通知</string>
+    <string name="InuPluginGrantNotificationsPost">发送通知</string>
     <string name="InuPluginGrantClipboardRead">读取剪贴板</string>
     <string name="InuPluginGrantFetch">访问互联网</string>
     <string name="InuPluginGrantAccountRead">读取账号数据</string>
@@ -877,6 +914,9 @@
     <string name="InuPluginGrantOnUpdate">监视更新</string>
     <string name="InuPluginGrantInterceptUpdate">拦截更新</string>
     <string name="InuPluginGrantInterceptSend">拦截发出的消息</string>
+    <string name="InuPluginRewrittenBy">已被 %1$s 改写。</string>
+    <string name="InuPluginRewriteRevert">还原 ></string>
+    <string name="InuPluginGrantFilterMessages">隐藏或修改聊天中的消息</string>
     <string name="InuPluginGrantInterceptRpc">拦截 API 请求</string>
     <string name="InuPluginGrantInvokeRpc">原始 API 访问</string>
     <string name="InuPluginGrantTakeout">数据导出会话</string>
@@ -1010,4 +1050,29 @@
     <string name="InuBuiltInFolderBasicGroups">普通群组</string>
     <string name="InuBuiltInFolderSupergroups">超级群组</string>
     <string name="InuBuiltInFolderAdmin">管理员</string>
+    <string name="InuWalletPrivateKey">私钥</string>
+    <string name="InuWalletPrivateKeyInfo">输入私钥，或钱包地址及其 12 个助记词。</string>
+    <string name="InuWalletPrivateKeyInvalid">私钥无效</string>
+    <string name="InuWalletPrivateKeyHint">私钥，或地址和 12 个助记词</string>
+    <string name="InuWalletRecoverSearching">正在搜索钱包历史…</string>
+    <string name="InuWalletRecoverInvalid">这不是有效的 12 个助记词</string>
+    <string name="InuWalletRecoverNotFound">未找到更换为这 12 个助记词的密钥变更。请检查地址和助记词，或重试。</string>
+    <string name="InuWalletRecoverReplaced">这不是该钱包最新的 12 个助记词</string>
+    <string name="InuWalletRecoverFailed">无法加载钱包历史。请重试。</string>
+    <string name="InuWalletReplaceKey">将密钥替换为 12 个助记词</string>
+    <string name="InuWalletReplaceKeyTitle">将密钥替换为 12 个助记词？</string>
+    <string name="InuWalletReplaceKeyInfo">生成器产生的密钥可能已被他人看到。替换后私钥将失效，可通过地址和新的 12 个助记词恢复钱包。</string>
+    <string name="InuWalletReplaceKeyButton">替换</string>
+    <string name="InuWalletKeyReplaced">密钥已替换</string>
+    <string name="InuWalletKeyReplacedInfo">现在可通过地址和新的 12 个助记词恢复此钱包。</string>
+    <string name="InuWalletPrivateKeyBackupUnavailable">从私钥导入的钱包无法备份到 Telegram，因为其他应用无法恢复它们。请自行妥善保管密钥。</string>
+    <string name="InuSendServerError">Telegram 投递消息时遇到问题，正在重试…</string>
+    <string name="InuLinkedChats">跨账号聊天</string>
+    <string name="InuLinkedChatsInfo">将聊天添加到另一个账号的聊天列表中，无需切换账号即可在那里使用。</string>
+    <string name="InuLinkedChatsAdd">添加到账号</string>
+    <string name="InuLinkedChatsRemove">从此账号中移除</string>
+    <string name="InuQrNotFoundInImage">此图片中未找到二维码</string>
+    <string name="InuCrossAccountForwardDone">已通过 %1$s 转发</string>
+    <string name="InuCrossAccountForwardFailed">无法通过 %1$s 转发：%2$s</string>
+    <string name="InuCrossAccountForwardNotDelivered">消息未送达另一个账号</string>
 </resources>

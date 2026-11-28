@@ -11,12 +11,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -5150,7 +5150,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5207,7 +5207,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
          messageSendPreview.setItemOptions(options);
  
 -        messageSendPreview.show();
-+        xie.fa.gram.helpers.chat.ChatActionsHelper.showSendPreview(this, options, messageSendPreview);
++        desu.inugram.helpers.chat.ChatActionsHelper.showSendPreview(this, options, messageSendPreview);
  
          try {
              view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);

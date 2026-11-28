@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
 import android.content.SharedPreferences
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.json.JSONArray
 import org.json.JSONObject
 

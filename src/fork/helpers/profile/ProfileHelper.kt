@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.profile
+package desu.inugram.helpers.profile
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,18 +14,18 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.collection.LongSparseArray
 import androidx.core.graphics.ColorUtils
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.ActionKey
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.ui.ActionSurface
-import xie.fa.gram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.ActionKey
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.ui.ActionSurface
+import desu.inugram.helpers.plugins.ui.PluginActions
 // #endif
-import xie.fa.gram.helpers.WebAppHelper
-import xie.fa.gram.helpers.chat.BlockedMessagesHelper
-import xie.fa.gram.helpers.chat.ChatHelper
-import xie.fa.gram.helpers.chat.ForumDisplayHelper
-import xie.fa.gram.ui.settings.RadioDialogBuilder
+import desu.inugram.helpers.WebAppHelper
+import desu.inugram.helpers.chat.BlockedMessagesHelper
+import desu.inugram.helpers.chat.ChatHelper
+import desu.inugram.helpers.chat.ForumDisplayHelper
+import desu.inugram.ui.settings.RadioDialogBuilder
 import java.util.Date
 import java.util.WeakHashMap
 import org.json.JSONArray
@@ -602,8 +602,8 @@ object ProfileHelper {
                 return match.groupValues[1]
             }
         }
-        if (isSelf && xie.fa.gram.helpers.lastfm.LastFmStorage.isShowOnProfile(currentAccount)) {
-            val stored = xie.fa.gram.helpers.lastfm.LastFmStorage.getUsername(currentAccount).trim()
+        if (isSelf && desu.inugram.helpers.lastfm.LastFmStorage.isShowOnProfile(currentAccount)) {
+            val stored = desu.inugram.helpers.lastfm.LastFmStorage.getUsername(currentAccount).trim()
             if (stored.isNotEmpty()) {
                 return stored
             }

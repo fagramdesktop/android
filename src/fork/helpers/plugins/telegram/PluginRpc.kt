@@ -1,23 +1,23 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.plugins.PluginLog
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.core.plugins.PluginRefusal
-import xie.fa.gram.core.plugins.BoundedLru
-import xie.fa.gram.core.plugins.DispatchDeadline
-import xie.fa.gram.core.plugins.GrantCatalog
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.core.plugins.ScopeMatch
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.QuickJs
-import xie.fa.gram.helpers.plugins.RpcListener
-import xie.fa.gram.helpers.plugins.tl.TlHandles
-import xie.fa.gram.helpers.plugins.tl.TlJson
-import xie.fa.gram.helpers.plugins.tl.TlNames
-import xie.fa.gram.helpers.plugins.tl.TlReflect
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.core.plugins.PluginRefusal
+import desu.inugram.core.plugins.BoundedLru
+import desu.inugram.core.plugins.DispatchDeadline
+import desu.inugram.core.plugins.GrantCatalog
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.core.plugins.ScopeMatch
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.RpcListener
+import desu.inugram.helpers.plugins.tl.TlHandles
+import desu.inugram.helpers.plugins.tl.TlJson
+import desu.inugram.helpers.plugins.tl.TlNames
+import desu.inugram.helpers.plugins.tl.TlReflect
 import android.os.Looper
 import java.util.Collections
 import java.util.IdentityHashMap
@@ -832,7 +832,7 @@ object PluginRpc : SessionResource {
      * install-time validation only sees the scopes a grant names, so an unscoped `invokeRpc` grant
      * would otherwise reach `auth.exportLoginToken`
      */
-    private fun takeoverRefusal(permissions: xie.fa.gram.core.plugins.PluginPermissions, method: String): String? {
+    private fun takeoverRefusal(permissions: desu.inugram.core.plugins.PluginPermissions, method: String): String? {
         if (!GrantCatalog.isTakeoverMethod(method)) return null
         if (permissions.has("unsafe.disableApiFiltering")) return null
         return PluginWire.encodePluginError("forbidden", "'$method' is an account-takeover method and is never available to plugins")

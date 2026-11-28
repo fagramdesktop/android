@@ -1,51 +1,55 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import android.content.Context
 import android.os.SystemClock
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.FsQuota
-import xie.fa.gram.core.plugins.GrantCatalog
-import xie.fa.gram.core.plugins.GrantValidator
-import xie.fa.gram.core.plugins.PluginAsset
-import xie.fa.gram.core.plugins.PluginAssetsException
-import xie.fa.gram.core.plugins.PluginAssetsParser
-import xie.fa.gram.core.plugins.PluginInstalls
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginManifestParser
-import xie.fa.gram.core.plugins.PluginPermissions
-import xie.fa.gram.core.plugins.PluginOrigin
-import xie.fa.gram.core.plugins.TlTables
-import xie.fa.gram.helpers.ShortcutHelper
-import xie.fa.gram.helpers.plugins.io.PluginAssetFiles
-import xie.fa.gram.helpers.plugins.io.PluginBlobs
-import xie.fa.gram.helpers.plugins.io.PluginFetch
-import xie.fa.gram.helpers.plugins.io.PluginFs
-import xie.fa.gram.helpers.plugins.io.PluginLocalStorage
-import xie.fa.gram.helpers.plugins.io.PluginSqlite
-import xie.fa.gram.helpers.plugins.io.PluginPaths
-import xie.fa.gram.helpers.plugins.io.PluginTransfers
-import xie.fa.gram.helpers.plugins.platform.PluginJvm
-import xie.fa.gram.helpers.plugins.platform.PluginNotifications
-import xie.fa.gram.helpers.plugins.platform.PluginPlatform
-import xie.fa.gram.helpers.plugins.platform.PluginXposed
-import xie.fa.gram.helpers.plugins.telegram.PluginAccounts
-import xie.fa.gram.helpers.plugins.telegram.PluginMedia
-import xie.fa.gram.helpers.plugins.telegram.PluginOptimisticSend
-import xie.fa.gram.helpers.plugins.telegram.PluginRpc
-import xie.fa.gram.helpers.plugins.telegram.PluginSends
-import xie.fa.gram.helpers.plugins.telegram.PluginTranslation
-import xie.fa.gram.helpers.plugins.telegram.PluginUpdates
-import xie.fa.gram.helpers.plugins.tl.TlReflect
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginAppVisibility
-import xie.fa.gram.helpers.plugins.ui.PluginCanvas
-import xie.fa.gram.helpers.plugins.ui.PluginFilePicker
-import xie.fa.gram.helpers.plugins.ui.PluginChatHistory
-import xie.fa.gram.helpers.plugins.ui.PluginUi
-import xie.fa.gram.helpers.update.UpdateHelper
-import xie.fa.gram.ui.settings.PluginInfoActivity
-import xie.fa.gram.ui.settings.findGrantsBeyond
-import xie.fa.gram.ui.settings.sortedGrants
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.FsQuota
+import desu.inugram.core.plugins.GrantCatalog
+import desu.inugram.core.plugins.GrantValidator
+import desu.inugram.core.plugins.PluginAsset
+import desu.inugram.core.plugins.PluginAssetsException
+import desu.inugram.core.plugins.PluginAssetsParser
+import desu.inugram.core.plugins.PluginInstalls
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.core.plugins.PluginPermissions
+import desu.inugram.core.plugins.PluginOrigin
+import desu.inugram.core.plugins.TlTables
+import desu.inugram.helpers.LocaleHelper
+import desu.inugram.helpers.ShortcutHelper
+import desu.inugram.helpers.plugins.io.PluginAssetFiles
+import desu.inugram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.io.PluginFetch
+import desu.inugram.helpers.plugins.io.PluginFs
+import desu.inugram.helpers.plugins.io.PluginLocalStorage
+import desu.inugram.helpers.plugins.io.PluginSqlite
+import desu.inugram.helpers.plugins.io.PluginPaths
+import desu.inugram.helpers.plugins.io.PluginTransfers
+import desu.inugram.helpers.plugins.platform.PluginJvm
+import desu.inugram.helpers.plugins.platform.PluginNotifications
+import desu.inugram.helpers.plugins.platform.PluginPlatform
+import desu.inugram.helpers.plugins.platform.PluginXposed
+import desu.inugram.helpers.plugins.telegram.PluginAccounts
+import desu.inugram.helpers.plugins.telegram.PluginMedia
+import desu.inugram.helpers.plugins.telegram.PluginOptimisticSend
+import desu.inugram.helpers.plugins.telegram.PluginRpc
+import desu.inugram.helpers.plugins.telegram.PluginSends
+import desu.inugram.helpers.plugins.telegram.PluginMessageFilters
+import desu.inugram.helpers.plugins.telegram.PluginTextEntities
+import desu.inugram.helpers.plugins.telegram.PluginTranslation
+import desu.inugram.helpers.plugins.telegram.PluginUpdates
+import desu.inugram.helpers.plugins.tl.TlReflect
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginAppVisibility
+import desu.inugram.helpers.plugins.ui.PluginCanvas
+import desu.inugram.helpers.plugins.ui.PluginFilePicker
+import desu.inugram.helpers.plugins.ui.PluginChatHistory
+import desu.inugram.helpers.plugins.ui.PluginDialogEntries
+import desu.inugram.helpers.plugins.ui.PluginUi
+import desu.inugram.helpers.update.UpdateHelper
+import desu.inugram.ui.settings.PluginTextSheet
+import desu.inugram.ui.settings.findGrantsBeyond
+import desu.inugram.ui.settings.sortedGrants
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildVars
@@ -54,6 +58,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
+import org.telegram.messenger.SharedConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.LaunchActivity
@@ -66,7 +71,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Engine ops run on [EngineDispatch.scheduler]; structural list/flag mutations on the ui thread. */
 object PluginManager {
-    const val SAFE_MODE_ACTION = "xie.fa.gram.action.SAFE_MODE"
+    const val SAFE_MODE_ACTION = "desu.inugram.action.SAFE_MODE"
     const val PLUGIN_API_VERSION = GrantCatalog.PLUGIN_API
     private const val PLATFORM = "android"
 
@@ -86,6 +91,7 @@ object PluginManager {
      * it through [getDispatchTargets]. Ui-thread owned
      */
     @Volatile private var scratch: Plugin? = null
+    private var unannouncedCrash: Plugin? = null
 
     // the engine queue reads the order to sort interceptor chains while the ui thread mutates it
     @Volatile
@@ -153,6 +159,7 @@ object PluginManager {
         PluginPaths.emptyTrash()
         PluginActions.retainInstalls(live)
         PluginTranslation.retainInstalls(live)
+        PluginNotifications.sweepOrphans(live)
     }
 
     fun isEngineEnabled(): Boolean = InuConfig.PLUGINS_ENABLED.value
@@ -394,6 +401,7 @@ object PluginManager {
 
     fun remove(plugin: Plugin) {
         plugin.enabled = false
+        plugin.failure = null
         // same queue as stop()'s completion, so the wipe is ordered after the engine is gone
         stop(plugin) { wipeInstall(plugin.id) }
         plugin.file.delete()
@@ -419,6 +427,8 @@ object PluginManager {
         PluginRpc.refreshChainOrder()
         PluginSends.refreshOrder()
         PluginUpdates.refreshOrder()
+        PluginMessageFilters.refreshOrder()
+        PluginTextEntities.refreshOrder()
     }
 
     /** also the install flow's gate. `@plugin-api` reads like minSdkVersion: a shipped level never breaks */
@@ -529,6 +539,8 @@ object PluginManager {
             canvas = PluginCanvas.listenerFor(session),
             notifications = PluginNotifications.listenerFor(session),
             translation = PluginTranslation.listenerFor(session),
+            filters = PluginMessageFilters.listenerFor(session),
+            textEntities = PluginTextEntities.listenerFor(session),
             jvm = jvm,
             xposed = PluginXposed.listenerFor(session, jvm),
         )
@@ -554,23 +566,25 @@ object PluginManager {
             appBuild = appBuild,
             apiVersion = PLUGIN_API_VERSION,
             layer = TLRPC.LAYER,
-            language = getLanguage(),
+            languages = getLanguages(),
             header = session.manifest.raw,
         )
     }
 
-    private fun getLanguage(): String = LocaleController.getInstance().currentLocaleInfo?.langCode ?: ""
+    private fun getLanguages(): List<String> =
+        LocaleController.getInstance().currentLocaleInfo?.let(LocaleHelper::candidatesFor).orEmpty()
+            .map { it.toLanguageTag().lowercase() }
 
-    private var lastLanguage: String? = null
+    private var lastLanguages: List<String>? = null
 
     /** `LocaleController` has no language-changed event, but posts `reloadInterface` after applying one */
     private fun watchLanguage() {
         AndroidUtilities.runOnUIThread {
-            lastLanguage = getLanguage()
+            lastLanguages = getLanguages()
             NotificationCenter.getGlobalInstance().addObserver({ _, _, _ ->
-                val language = getLanguage()
-                if (language != lastLanguage) {
-                    lastLanguage = language
+                val languages = getLanguages()
+                if (languages != lastLanguages) {
+                    lastLanguages = languages
                     EngineDispatch.scheduler.postRunnable {
                         for (plugin in getDispatchTargets()) plugin.session?.let(::installInfo)
                     }
@@ -616,6 +630,7 @@ object PluginManager {
         wipeSessionScratch(installId)
         PluginFs.wipe(installId)
         PluginAssetFiles.wipe(installId)
+        PluginNotifications.wipe(installId)
         // a class cannot be unloaded, so staged dex outlives the engine
         PluginJvm.wipe(installId)
     }
@@ -635,10 +650,13 @@ object PluginManager {
         PluginOptimisticSend,
         PluginUi,
         PluginChatHistory,
+        PluginDialogEntries,
         PluginFilePicker,
         PluginFetch,
         PluginActions,
         PluginTranslation,
+        PluginMessageFilters,
+        PluginTextEntities,
         PluginNotifications,
         PluginCanvas,
         PluginXposed,
@@ -719,21 +737,26 @@ object PluginManager {
                 plugin.enabled = false
                 PluginStore.persist(plugins)
                 stop(plugin)
-                announceCrash(plugin, failure)
+                unannouncedCrash = plugin
+                announcePendingCrash()
             }
             notifyChanged()
         }
     }
 
-    private fun announceCrash(plugin: Plugin, failure: PluginFailure) {
-        if (!PluginAppVisibility.isForeground) return
+    /** ui thread. Without a resumed, unlocked ui the crash waits for the next resume */
+    fun announcePendingCrash() {
+        if (!LaunchActivity.isResumed || SharedConfig.isWaitingForPasscodeEnter) return
+        val plugin = unannouncedCrash ?: return
+        unannouncedCrash = null
+        val failure = plugin.failure?.takeIf { it.disables } ?: return
         BulletinFactory.global().createSimpleBulletin(
             R.raw.error,
             formatString(R.string.InuPluginCrashed, plugin.manifest.name),
             failure.describe(),
             getString(R.string.ViewAction),
         ) {
-            if (plugin in plugins) LaunchActivity.getSafeLastFragment()?.presentFragment(PluginInfoActivity(plugin))
+            LaunchActivity.instance?.let { PluginTextSheet.createForFailure(it, plugin.manifest.name, failure).show() }
         }.show()
     }
 

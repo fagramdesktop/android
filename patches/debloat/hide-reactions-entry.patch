@@ -11,11 +11,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -1624,6 +1624,7 @@ public class ReactionsLayoutInBubble {
+@@ -1647,6 +1647,7 @@ public class ReactionsLayoutInBubble {
      }
  
      public void animateReaction(VisibleReaction reaction) {
-+        if (xie.fa.gram.InuConfig.HIDE_REACTIONS_ENTRY.getValue()) return;
++        if (desu.inugram.InuConfig.HIDE_REACTIONS_ENTRY.getValue()) return;
          if (reaction.documentId == 0 && animatedReactions.get(reaction) == null) {
              ImageReceiver imageReceiver = new ImageReceiver();
              imageReceiver.setParentView(parentView);

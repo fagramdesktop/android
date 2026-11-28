@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import org.telegram.messenger.DispatchQueue
 import org.telegram.messenger.Utilities
@@ -40,7 +40,7 @@ object TestQueues {
     private fun post(runnable: Runnable, delay: Long) {
         val current = Thread.currentThread()
         val driven = current === testThread || current === android.os.Looper.getMainLooper().thread
-        if (!driven && !runnable.javaClass.name.startsWith("xie.fa.gram.")) return
+        if (!driven && !runnable.javaClass.name.startsWith("desu.inugram.")) return
         pending.add(Task(runnable, now() + delay, nextSeq++))
     }
 
@@ -80,7 +80,7 @@ object TestQueues {
     }
 
     fun install() {
-        EngineDispatch.scheduler = object : xie.fa.gram.core.plugins.DispatchScheduler {
+        EngineDispatch.scheduler = object : desu.inugram.core.plugins.DispatchScheduler {
             override fun nowMillis(): Long = now()
             override fun postRunnable(task: Runnable, delayMillis: Long) {
                 TestQueues.post(task, delayMillis)

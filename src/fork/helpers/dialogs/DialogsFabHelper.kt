@@ -1,10 +1,9 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
-import xie.fa.gram.InuConfig
-import org.telegram.messenger.AndroidUtilities.dp
+import desu.inugram.InuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
@@ -45,23 +44,6 @@ object DialogsFabHelper {
 
     @JvmStatic
     fun hideOnScroll(): Boolean = InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL.value
-
-    @JvmStatic
-    fun offsetForBottomBar(): Boolean = InuConfig.DIALOGS_FAB_OFFSET_FOR_BOTTOM_BAR.value
-
-    // recomputed on each createView so toggling the pref applies without fragment recreation
-    @JvmStatic
-    fun floatingButtonOffset(hasMainTabs: Boolean): Int {
-        if (FoldersHelper.isBottom() && hasMainTabs) {
-            // folder bar at the bottom takes up the space above the tabs; FABs must clear it
-            return dp(MainTabsHelper.mainTabsHeightWithMargins.toFloat()) + FoldersHelper.barHeightPx() + dp(4f)
-        }
-        return when {
-            !hasMainTabs -> 0
-            !offsetForBottomBar() -> -dp(10f)
-            else -> dp((MainTabsHelper.mainTabsHeight + MainTabsHelper.mainTabsMargin).toFloat())
-        }
-    }
 
     @JvmStatic
     fun leftSide(): Boolean = InuConfig.DIALOGS_FAB_LEFT_SIDE.value

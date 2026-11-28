@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 /**
  * Finds comments and string literals. Regex literals are not parsed: a quote inside one can

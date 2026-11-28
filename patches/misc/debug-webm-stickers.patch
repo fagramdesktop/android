@@ -28,7 +28,7 @@ index 0000000..0000000 100644
          preview = prev;
          this.loadingPriority = loadingPriority;
          loadOperation = FileLoader.getInstance(currentAccount).loadStreamFile(this, document, location, parentObject, 0, preview, loadingPriority, cacheType);
-+        xie.fa.gram.helpers.media.WebmStickerDebugHelper.onStreamCreated(this);
++        desu.inugram.helpers.media.WebmStickerDebugHelper.onStreamCreated(this);
      }
  
      public boolean isFinishedLoadingFile() {
@@ -36,10 +36,10 @@ index 0000000..0000000 100644
                          }
                          if (countDownLatch != null) {
                              waitingForLoad = true;
-+                            xie.fa.gram.helpers.media.WebmStickerDebugHelper.onReadWaitBegin(this, offset, readLength);
++                            desu.inugram.helpers.media.WebmStickerDebugHelper.onReadWaitBegin(this, offset, readLength);
                              countDownLatch.await();
                              waitingForLoad = false;
-+                            xie.fa.gram.helpers.media.WebmStickerDebugHelper.onReadWaitEnd(this);
++                            desu.inugram.helpers.media.WebmStickerDebugHelper.onReadWaitEnd(this);
                          }
                      }
                  }
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
          if (canceled) {
              return;
          }
-+        xie.fa.gram.helpers.media.WebmStickerDebugHelper.onStreamCanceled(this, removeLoading);
++        desu.inugram.helpers.media.WebmStickerDebugHelper.onStreamCanceled(this, removeLoading);
          synchronized (sync) {
              if (countDownLatch != null) {
                  countDownLatch.countDown();
@@ -55,7 +55,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -153,7 +153,7 @@ public class FileLoadOperation {
+@@ -154,7 +154,7 @@ public class FileLoadOperation {
          }
      }
  
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
  
      private final static int stateIdle = 0;
      private final static int stateDownloading = 1;
-@@ -215,9 +215,9 @@ public class FileLoadOperation {
+@@ -216,9 +216,9 @@ public class FileLoadOperation {
      protected TLRPC.InputFileLocation location;
      private TLRPC.InputWebFileLocation webLocation;
      private WebFile webFile;
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
          } else {
              fileName = name;
          }
-+        xie.fa.gram.helpers.media.WebmStickerDebugHelper.onLoadCanceled(fileName);
++        desu.inugram.helpers.media.WebmStickerDebugHelper.onLoadCanceled(fileName);
          LoadOperationUIObject uiObject = loadOperationPathsUI.remove(fileName);
          Runnable runnable = uiObject != null ? uiObject.loadInternalRunnable : null;
          boolean removed = uiObject != null;
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
      public void cancel(FileLoadOperation operation) {
          if (operation == null) return;
          final String fileName = operation.getFileName();
-+        xie.fa.gram.helpers.media.WebmStickerDebugHelper.onLoadCanceled(fileName);
++        desu.inugram.helpers.media.WebmStickerDebugHelper.onLoadCanceled(fileName);
          LoadOperationUIObject uiObject = loadOperationPathsUI.remove(fileName);
          Runnable runnable = uiObject != null ? uiObject.loadInternalRunnable : null;
          boolean removed = uiObject != null;
@@ -109,11 +109,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9796,6 +9796,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9109,6 +9109,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              if (!loopStickers()) {
                                  photoImage.animatedFileDrawableRepeatMaxCount = 1;
                              }
-+                            xie.fa.gram.helpers.media.WebmStickerDebugHelper.watch(photoImage, messageObject);
++                            desu.inugram.helpers.media.WebmStickerDebugHelper.watch(photoImage, messageObject);
                          } else if (messageObject.pathThumb != null) {
                              photoImage.setImage(ImageLocation.getForDocument(messageObject.getDocument()), filter,
                                      messageObject.pathThumb,
@@ -176,7 +176,7 @@ index 0000000..0000000 100644
              adaptRenderingSize();
              updateScaleFactor();
              decoderCreated = !isWebmSticker || mDecoder != null || (decoderTryCount++) > MAX_TRIES;
-+            xie.fa.gram.helpers.media.WebmStickerDebugHelper.onDecoderCreateAttempt(this);
++            desu.inugram.helpers.media.WebmStickerDebugHelper.onDecoderCreateAttempt(this);
              AndroidUtilities.runOnUIThread(AnimatedFileDrawable.this::checkChoreographerInternal);
          }
          try {
@@ -184,7 +184,7 @@ index 0000000..0000000 100644
              recycleWithSecond = true;
              return;
          }
-+        xie.fa.gram.helpers.media.WebmStickerDebugHelper.onDrawableRecycled(this);
++        desu.inugram.helpers.media.WebmStickerDebugHelper.onDrawableRecycled(this);
          isRunning = false;
          isRecycled = true;
          checkChoreographer();

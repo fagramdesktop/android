@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
-import xie.fa.gram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.QuickJs
 import java.nio.ByteBuffer
 
 /** per-pixel conversion is too slow in jvm code. Lives in the library [QuickJs] loads */

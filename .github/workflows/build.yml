@@ -124,13 +124,7 @@ jobs:
           rustup toolchain install
           cargo install cargo-ndk --version 4.1.2 --locked
 
-      - name: Test plugin engine
-        if: matrix.variant == 'full'
-        working-directory: src/native
-        run: cargo test --locked
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
         with:
           distribution: temurin
           java-version: 21
@@ -150,6 +144,20 @@ jobs:
       - name: Set up worktree
         run: pnpm run setup -- --ci ${{ matrix.variant == 'pluginless' && '--pluginless' || '' }}
 
+      # the plugin engine's own suite, including every bundled oracle; ubuntu-latest already ships
+      # rustup and a stable toolchain. needs the crates setup vendors
+      - name: Test plugin engine
+        if: matrix.variant == 'full'
+        working-directory: src/native
+        run: cargo test --locked
+
+      # wallet-engine carries patches-native, so gradle rebuilds it with the toolchain its source pins
+      - name: Install wallet engine rust target
+        working-directory: ${{ matrix.worktree }}/TMessagesProj/jni/gram-wallet
+        run: rustup target add aarch64-linux-android
+
+      # the node --check loop plus both tsc projects: the plugin contract, and the bundled plugins
+      # against it - a bundled oracle that lost a member reads as a refusal and passes without this
       - name: Typecheck plugins
         if: matrix.variant == 'full'
         run: pnpm run typecheck-plugins

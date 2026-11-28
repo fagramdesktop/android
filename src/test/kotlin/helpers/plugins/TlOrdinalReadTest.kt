@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.plugins.tl.TlFilter
-import xie.fa.gram.helpers.plugins.tl.TlHandles
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.plugins.tl.TlFilter
+import desu.inugram.helpers.plugins.tl.TlHandles
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.test.assertEquals
@@ -79,7 +79,7 @@ class TlOrdinalReadTest {
         val inputPeer = TLRPC.TL_inputPeerUser().apply { user_id = 7L; access_hash = Long.MIN_VALUE }.synced()
         for (target in listOf(message(), rights(), TLRPC.TL_peerUser().apply { user_id = 7L }.synced(), inputPeer)) {
             val handle = handles.mintForPlugin(target, readOnly = true)
-            for (key in xie.fa.gram.helpers.plugins.tl.TlReflect.fieldInfos(target.javaClass).keys) {
+            for (key in desu.inugram.helpers.plugins.tl.TlReflect.fieldInfos(target.javaClass).keys) {
                 val (byName, byOrdinal) = readBoth(handles, handle, target, key)
                 checked++
                 if (byName is PluginWire.Value.Handle) {

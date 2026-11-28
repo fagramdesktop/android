@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 class PluginRefusal(val wire: String) : RuntimeException(wire, null, false, false)
 

@@ -4,71 +4,33 @@ Date: Sat, 10 Oct 2026 03:34:51 +0200
 Subject: various fixes for stale unread reactions
 
 ---
- .../org/telegram/messenger/MessageObject.java |  30 +-
- .../messenger/MessagesController.java         | 376 +++++++++++++++++-
- .../telegram/messenger/MessagesStorage.java   |  88 +++-
+ .../org/telegram/messenger/MessageObject.java |   3 +-
+ .../messenger/MessagesController.java         | 521 +++++++++++++++++-
+ .../telegram/messenger/MessagesStorage.java   | 107 +++-
  .../messenger/NotificationsController.java    |   2 +-
  .../messenger/SendMessagesHelper.java         |   2 +
- .../java/org/telegram/ui/ChatActivity.java    | 145 ++++---
- 6 files changed, 553 insertions(+), 90 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java    | 146 +++--
+ 6 files changed, 690 insertions(+), 91 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -792,7 +792,10 @@ public class MessageObject {
+@@ -797,7 +797,8 @@ public class MessageObject {
          forcePlayEffect = old.forcePlayEffect;
          wasJustSent = old.wasJustSent;
          reactionsLastCheckTime = old.reactionsLastCheckTime;
 -        reactionsChanged |= !inu_reactionsEqual(old.messageOwner.reactions, messageOwner.reactions);
-+        if (old.getId() == getId() && old.getDialogId() == getDialogId()) {
-+            inu_keepReadReactions(messageOwner, old.messageOwner.reactions, messageOwner.reactions);
-+        }
++        MessagesController.getInstance(currentAccount).inu_keepReadReactions(getDialogId(), getId(), messageOwner.reactions);
 +        reactionsChanged |=!inu_reactionsEqual(old.messageOwner.reactions, messageOwner.reactions);
-         if (!inu_reactionsEqual(old.messageOwner.reactions, messageOwner.reactions) && xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-             FileLog.d("InuRx copy stable did=" + getDialogId() + " mid=" + getId() + " reactionsChanged=" + reactionsChanged + " old=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(old.messageOwner.reactions) + " new=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(messageOwner.reactions));
+         if (!inu_reactionsEqual(old.messageOwner.reactions, messageOwner.reactions) && desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+             FileLog.d("InuRx copy stable did=" + getDialogId() + " mid=" + getId() + " reactionsChanged=" + reactionsChanged + " old=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(old.messageOwner.reactions) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageOwner.reactions));
          }
-@@ -4015,10 +4018,35 @@ public class MessageObject {
-                 }
-             }
-         }
-+        inu_keepReadReactions(message, message.reactions, reactions);
-         message.reactions = reactions;
-         message.flags |= 1048576;
-     }
- 
-+    public static void inu_keepReadReactions(TLRPC.Message message, TLRPC.MessageReactions old, TLRPC.MessageReactions incoming) {
-+        if (old == null || incoming == null || old == incoming || old.recent_reactions == null || incoming.recent_reactions == null) {
-+            return;
-+        }
-+        boolean changed = false;
-+        for (int i = 0; i < incoming.recent_reactions.size(); i++) {
-+            TLRPC.MessagePeerReaction reaction = incoming.recent_reactions.get(i);
-+            if (!reaction.unread) {
-+                continue;
-+            }
-+            for (int j = 0; j < old.recent_reactions.size(); j++) {
-+                TLRPC.MessagePeerReaction oldReaction = old.recent_reactions.get(j);
-+                if (!oldReaction.unread && oldReaction.date == reaction.date && getPeerId(oldReaction.peer_id) == getPeerId(reaction.peer_id) && ReactionsLayoutInBubble.equalsTLReaction(oldReaction.reaction, reaction.reaction)) {
-+                    reaction.unread = false;
-+                    changed = true;
-+                    break;
-+                }
-+            }
-+        }
-+        if (changed && xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-+            FileLog.d("InuRx kept read reactions did=" + (message == null ? 0 : message.dialog_id) + " mid=" + (message == null ? 0 : message.id) + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
-+        }
-+    }
-+
-     public boolean hasReactions() {
-         return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
-     }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -806,9 +806,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -805,9 +805,6 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
                  cursor.dispose();
                  if (messageId != 0) {
@@ -78,8 +40,8 @@ index 0000000..0000000 100644
                      if (isVotes) {
                          getMessagesStorage().markMessagePollVotesAsRead(dialogId, topicId, messageId);
                      }
-@@ -849,6 +846,13 @@ public class MessagesController extends BaseController implements NotificationCe
-                     if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+@@ -848,6 +845,13 @@ public class MessagesController extends BaseController implements NotificationCe
+                     if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                          FileLog.d("InuRx next mention server did=" + dialogId + " topic=" + topicId + " isReactions=" + isReactions + " addOffset=" + (count - 1) + " serverCount=" + (res == null ? -1 : res.count) + " mid=" + messageId + " error=" + (error == null ? null : error.text));
                      }
 +                    if (error != null) {
@@ -92,28 +54,51 @@ index 0000000..0000000 100644
                      int finalMessageId = messageId;
                      AndroidUtilities.runOnUIThread(() -> callback.accept(finalMessageId));
                  });
-@@ -14251,10 +14255,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14298,10 +14302,10 @@ public class MessagesController extends BaseController implements NotificationCe
                                  getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
                              }
                          }
 -                        if (currentDialog.unread_reactions_count != value.unread_reactions_count) {
--                            if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+-                            if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 -                                FileLog.d("InuRx dialogs update did=" + currentDialog.id + " " + currentDialog.unread_reactions_count + " -> " + value.unread_reactions_count + " fromCache=" + fromCache);
 -                            }
-+                        if (currentDialog.unread_reactions_count != value.unread_reactions_count && xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                        if (currentDialog.unread_reactions_count != value.unread_reactions_count && desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +                            FileLog.d("InuRx dialogs update did=" + currentDialog.id + " " + currentDialog.unread_reactions_count + " -> " + value.unread_reactions_count + " fromCache=" + fromCache + (fromCache ? " ignored" : ""));
 +                        }
 +                        if (!fromCache && currentDialog.unread_reactions_count != value.unread_reactions_count) {
                              currentDialog.unread_reactions_count = value.unread_reactions_count;
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, currentDialog.id, 0L, currentDialog.unread_reactions_count, null);
                          }
-@@ -14509,6 +14513,288 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14562,6 +14566,415 @@ public class MessagesController extends BaseController implements NotificationCe
          }
      }
  
 +    private final ConcurrentHashMap<String, Integer> inu_pendingReactionReads = new ConcurrentHashMap<>();
 +    private final Set<String> inu_newUnreadReactions = ConcurrentHashMap.newKeySet();
 +    private final ConcurrentHashMap<Long, Integer> inu_reactionReadSeq = new ConcurrentHashMap<>();
++    private final ConcurrentHashMap<String, Integer> inu_reactionReadTimes = new ConcurrentHashMap<>();
++
++    private void inu_rememberReactionsRead(long dialogId, int messageId) {
++        inu_reactionReadTimes.merge(dialogId + "_" + messageId, getConnectionsManager().getCurrentTime(), Math::max);
++    }
++
++    public void inu_keepReadReactions(long dialogId, int messageId, TLRPC.MessageReactions reactions) {
++        if (reactions == null || reactions.recent_reactions == null) {
++            return;
++        }
++        final int readTime = Math.max(inu_reactionReadTimes.getOrDefault(dialogId + "_" + messageId, 0), inu_reactionReadTimes.getOrDefault(dialogId + "_0", 0));
++        boolean changed = false;
++        for (int i = 0; i < reactions.recent_reactions.size(); i++) {
++            TLRPC.MessagePeerReaction reaction = reactions.recent_reactions.get(i);
++            if (reaction.unread && reaction.date < readTime) {
++                reaction.unread = false;
++                changed = true;
++            }
++        }
++        if (changed && desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++            FileLog.d("InuRx kept read reactions did=" + dialogId + " mid=" + messageId + " readTime=" + readTime + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
++        }
++    }
 +
 +    private void inu_bumpReactionReadSeq(long dialogId) {
 +        inu_reactionReadSeq.merge(dialogId, 1, Integer::sum);
@@ -127,7 +112,7 @@ index 0000000..0000000 100644
 +        if (readSeq == inu_getReactionReadSeq(dialogId)) {
 +            return false;
 +        }
-+        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +            FileLog.d("InuRx reload raced with read, retrying did=" + dialogId + " topic=" + topicId);
 +        }
 +        checkUnreadReactionsInternal2(dialogId, topicId, true, false, 0, newUnreadMessages);
@@ -135,7 +120,7 @@ index 0000000..0000000 100644
 +    }
 +
 +    public void inu_markMessageReactionsAsRead(long dialogId, long topicId, int messageId, boolean hadUnread) {
-+        final boolean debug = xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled();
++        final boolean debug = desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled();
 +        final boolean report = messageId > 0 && !DialogObject.isEncryptedDialog(dialogId);
 +        final boolean[] needRepair = new boolean[1];
 +        getMessagesStorage().inu_markMessageReactionsAsRead(dialogId, topicId, messageId, rowState -> {
@@ -162,7 +147,7 @@ index 0000000..0000000 100644
 +            return;
 +        }
 +        if (debug) {
-+            FileLog.d("InuRx report read did=" + dialogId + " topic=" + topicId + " mid=" + messageId + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
++            FileLog.d("InuRx report read did=" + dialogId + " topic=" + topicId + " mid=" + messageId + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
 +        }
 +        final TLObject request;
 +        TLRPC.Chat chat = DialogObject.isChatDialog(dialogId) ? getChat(-dialogId) : null;
@@ -177,6 +162,7 @@ index 0000000..0000000 100644
 +            request = req;
 +        }
 +        final String key = dialogId + "_" + messageId;
++        inu_rememberReactionsRead(dialogId, messageId);
 +        inu_pendingReactionReads.merge(key, 1, Integer::sum);
 +        inu_bumpReactionReadSeq(dialogId);
 +        getConnectionsManager().sendRequest(request, (response, error) -> {
@@ -199,7 +185,7 @@ index 0000000..0000000 100644
 +
 +    private void inu_repairUnreadReactionsCount(long dialogId, long topicId) {
 +        int count = getMessagesStorage().inu_getUnreadReactionsCountSync(dialogId, topicId);
-+        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +            FileLog.d("InuRx repair did=" + dialogId + " topic=" + topicId + " localCount=" + count + " reload=" + (count != 0));
 +        }
 +        if (count != 0) {
@@ -207,6 +193,67 @@ index 0000000..0000000 100644
 +        } else {
 +            inu_postUnreadReactionsCount(dialogId, topicId);
 +        }
++    }
++
++    private final Set<String> inu_pendingEditReactionReloads = ConcurrentHashMap.newKeySet();
++
++    private void inu_checkEditedReactionsRead(long dialogId, ArrayList<MessageObject> edited) {
++        StringBuilder ids = null;
++        for (int i = 0; i < edited.size(); i++) {
++            TLRPC.Message message = edited.get(i).messageOwner;
++            if (message.reactions != null && message.reactions.min || MessageObject.hasUnreadReactions(message)) {
++                continue;
++            }
++            if (ids == null) {
++                ids = new StringBuilder();
++            } else {
++                ids.append(", ");
++            }
++            ids.append(message.id);
++        }
++        if (ids == null) {
++            return;
++        }
++        final String idsFinal = ids.toString();
++        getMessagesStorage().getStorageQueue().postRunnable(() -> {
++            final ArrayList<Long> topics = new ArrayList<>();
++            SQLiteCursor cursor = null;
++            try {
++                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT message_id FROM reaction_mentions WHERE message_id IN (%s) AND dialog_id = %d AND state = 1 LIMIT 1", idsFinal, dialogId));
++                if (cursor.next()) {
++                    topics.add(0L);
++                }
++                cursor.dispose();
++                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT DISTINCT topic_id FROM reaction_mentions_topics WHERE message_id IN (%s) AND dialog_id = %d AND state = 1", idsFinal, dialogId));
++                while (cursor.next()) {
++                    topics.add(cursor.longValue(0));
++                }
++            } catch (Exception e) {
++                FileLog.e(e);
++            } finally {
++                if (cursor != null) {
++                    cursor.dispose();
++                }
++            }
++            final boolean debug = desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled();
++            if (debug) {
++                FileLog.d("InuRx edit without unread flags did=" + dialogId + " mids=[" + idsFinal + "] unreadRowTopics=" + topics);
++            }
++            for (int i = 0; i < topics.size(); i++) {
++                final long topicId = topics.get(i);
++                final String key = dialogId + "_" + topicId;
++                if (!inu_pendingEditReactionReloads.add(key)) {
++                    continue;
++                }
++                getMessagesStorage().getStorageQueue().postRunnable(() -> {
++                    inu_pendingEditReactionReloads.remove(key);
++                    if (debug) {
++                        FileLog.d("InuRx edit reload did=" + dialogId + " topic=" + topicId);
++                    }
++                    checkUnreadReactionsInternal2(dialogId, topicId, true, false, 0, null);
++                }, 1000);
++            }
++        });
 +    }
 +
 +    private void inu_postUnreadReactionsCount(long dialogId, long topicId) {
@@ -302,8 +349,8 @@ index 0000000..0000000 100644
 +            inu_sentReactions.remove(key, sent);
 +            return;
 +        }
-+        final boolean debug = xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled();
-+        final String before = debug ? xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(reactions) : null;
++        final boolean debug = desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled();
++        final String before = debug ? desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions) : null;
 +        boolean changed = false;
 +        for (int i = reactions.results.size() - 1; i >= 0; i--) {
 +            TLRPC.ReactionCount result = reactions.results.get(i);
@@ -364,8 +411,50 @@ index 0000000..0000000 100644
 +            }
 +        }
 +        if (changed && debug) {
-+            FileLog.d("InuRx kept sent reactions did=" + dialogId + " mid=" + messageId + " incoming=" + before + " result=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(reactions) + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
++            FileLog.d("InuRx kept sent reactions did=" + dialogId + " mid=" + messageId + " incoming=" + before + " result=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions) + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
 +        }
++    }
++
++    private final ConcurrentHashMap<String, byte[]> inu_recentReactionUpdates = new ConcurrentHashMap<>();
++
++    private void inu_rememberReactionsUpdate(long dialogId, int messageId, TLRPC.TL_messageReactions reactions) {
++        if (reactions == null) {
++            return;
++        }
++        final String key = dialogId + "_" + messageId;
++        final SerializedData data = new SerializedData(reactions.getObjectSize());
++        reactions.serializeToStream(data);
++        final byte[] bytes = data.toByteArray();
++        data.cleanup();
++        inu_recentReactionUpdates.put(key, bytes);
++        Utilities.stageQueue.postRunnable(() -> inu_recentReactionUpdates.remove(key, bytes), 15000);
++    }
++
++    private TLRPC.TL_messageReactions inu_getRecentReactionsUpdate(long dialogId, int messageId) {
++        final byte[] bytes = inu_recentReactionUpdates.get(dialogId + "_" + messageId);
++        if (bytes == null) {
++            return null;
++        }
++        final SerializedData data = new SerializedData(bytes);
++        final TLRPC.TL_messageReactions reactions = TLRPC.MessageReactions.TLdeserialize(data, data.readInt32(false), false);
++        data.cleanup();
++        return reactions;
++    }
++
++    private boolean inu_hasUnreadReactionsAfterEdit(MessageObject messageObject) {
++        final TLRPC.TL_messageReactions reactions = inu_getRecentReactionsUpdate(messageObject.getDialogId(), messageObject.getId());
++        return reactions != null ? MessageObject.hasUnreadReactions(reactions) : MessageObject.hasUnreadReactions(messageObject.messageOwner);
++    }
++
++    private void inu_keepRecentReactionsOnEdit(TLRPC.Message message) {
++        final TLRPC.TL_messageReactions reactions = inu_getRecentReactionsUpdate(message.dialog_id, message.id);
++        if (reactions == null) {
++            return;
++        }
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++            FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
++        }
++        MessageObject.updateReactions(message, reactions);
 +    }
 +
 +    public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLRPC.TL_messageReactions reactions, boolean willCheck) {
@@ -376,46 +465,48 @@ index 0000000..0000000 100644
 +            for (int i = 0; i < reactions.recent_reactions.size(); i++) {
 +                reactions.recent_reactions.get(i).unread = false;
 +            }
-+            if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-+                FileLog.d("InuRx ignored unread flags pending read did=" + dialogId + " mid=" + messageId + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
++            if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                FileLog.d("InuRx ignored unread flags pending read did=" + dialogId + " mid=" + messageId + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
 +            }
 +            return;
 +        }
++        inu_keepReadReactions(dialogId, messageId, reactions);
 +        TLRPC.Message stored = getMessagesStorage().getMessage(dialogId, messageId);
 +        if (stored != null) {
-+            MessageObject.inu_keepReadReactions(stored, stored.reactions, reactions);
 +            if (willCheck && !MessageObject.hasUnreadReactions(stored) && MessageObject.hasUnreadReactions(reactions)) {
 +                inu_newUnreadReactions.add(dialogId + "_" + messageId);
 +            }
 +        }
-+        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-+            FileLog.d("InuRx stale unread check did=" + dialogId + " mid=" + messageId + " stored=" + (stored == null ? null : xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(stored.reactions)) + " stillUnread=" + MessageObject.hasUnreadReactions(reactions));
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++            FileLog.d("InuRx stale unread check did=" + dialogId + " mid=" + messageId + " stored=" + (stored == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(stored.reactions)) + " stillUnread=" + MessageObject.hasUnreadReactions(reactions));
 +        }
 +    }
 +
      public long createDeleteShowOnceTask(long dialogId, int mid) {
          NativeByteBuffer data = null;
          try {
-@@ -19646,6 +19932,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19718,6 +20131,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  });
  
++                inu_keepRecentReactionsOnEdit(message);
 +                inu_keepSentReactions(message.dialog_id, message.id, message.reactions);
 +                inu_ignoreStaleUnreadReactions(message.dialog_id, message.id, message.reactions, message.dialog_id > 0);
                  boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                  MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
                  getTranslateController().invalidateTranslation(obj);
-@@ -19720,7 +20008,8 @@ public class MessagesController extends BaseController implements NotificationCe
-                     FileLog.d("InuRx update reactions did=" + dialogId + " mid=" + update.msg_id + " top=" + update.top_msg_id + " updateUnread=" + update.updateUnreadState + " " + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(update.reactions) + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
+@@ -19799,7 +20215,9 @@ public class MessagesController extends BaseController implements NotificationCe
+                     FileLog.d("InuRx update reactions did=" + dialogId + " mid=" + update.msg_id + " top=" + update.top_msg_id + " updateUnread=" + update.updateUnreadState + " " + desu.inugram.helpers.chat.ReactionDebugHelper.describe(update.reactions) + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
                  }
  
 -                getMessagesStorage().updateMessageReactions(dialogId, update.msg_id, update.reactions);
 +                inu_keepSentReactions(dialogId, update.msg_id, update.reactions);
 +                inu_ignoreStaleUnreadReactions(dialogId, update.msg_id, update.reactions, update.updateUnreadState);
++                inu_rememberReactionsUpdate(dialogId, update.msg_id, update.reactions);
  
                  if (update.updateUnreadState) {
                      SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
-@@ -19731,6 +20020,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19810,6 +20228,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      checkUnreadReactions(dialogId, topicId, sparseBooleanArray);
                  }
@@ -423,7 +514,26 @@ index 0000000..0000000 100644
                  if (updatesOnMainThread == null) {
                      updatesOnMainThread = new ArrayList<>();
                  }
-@@ -21433,17 +21723,21 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21165,7 +21584,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                             if (unreadReactions == null) {
+                                 unreadReactions = new SparseBooleanArray();
+                             }
+-                            unreadReactions.put(messageObject.getId(), MessageObject.hasUnreadReactions(messageObject.messageOwner));
++                            unreadReactions.put(messageObject.getId(), inu_hasUnreadReactionsAfterEdit(messageObject));
+ 
+                             if (messageObject != null && messageObject.messageOwner instanceof TLRPC.TL_messageService && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall && VoIPService.getSharedInstance() != null) {
+                                 VoIPService.getSharedInstance().processMessageUpdate(messageObject);
+@@ -21175,6 +21594,9 @@ public class MessagesController extends BaseController implements NotificationCe
+                     if (dialogId > 0) {
+                         checkUnreadReactions(dialogId, 0, unreadReactions);
+                     }
++                    if (dialogId < 0) {
++                        inu_checkEditedReactionsRead(dialogId, arrayList);
++                    }
+                     ArrayList<MessageObject> oldObjects = dialogMessage.get(dialogId);
+                     if (oldObjects != null) {
+                         for (int i = 0; i < oldObjects.size(); ++i) {
+@@ -21519,17 +21941,21 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void checkUnreadReactions(long dialogId, long topicId, SparseBooleanArray unreadReactions) {
@@ -443,19 +553,19 @@ index 0000000..0000000 100644
  
 -    private void checkUnreadReactionsInternal(long dialogId, long topicId, SparseBooleanArray unreadReactions, boolean isReactions) {
 +    private void checkUnreadReactionsInternal(long dialogId, long topicId, SparseBooleanArray unreadReactions, boolean isReactions, boolean inu_fromPush) {
-         if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
--            FileLog.d("InuRx check did=" + dialogId + " topic=" + topicId + " isReactions=" + isReactions + " incoming=" + unreadReactions + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
-+            FileLog.d("InuRx check did=" + dialogId + " topic=" + topicId + " isReactions=" + isReactions + " fromPush=" + inu_fromPush + " incoming=" + unreadReactions + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
+         if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+-            FileLog.d("InuRx check did=" + dialogId + " topic=" + topicId + " isReactions=" + isReactions + " incoming=" + unreadReactions + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
++            FileLog.d("InuRx check did=" + dialogId + " topic=" + topicId + " isReactions=" + isReactions + " fromPush=" + inu_fromPush + " incoming=" + unreadReactions + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
          }
          final String tableMentionsForDialogs = isReactions ? "reaction_mentions" : "poll_votes_mentions";
          final String tableMentionsForTopics = isReactions ? "reaction_mentions_topics" : "poll_votes_mentions_topics";
-@@ -21483,13 +21777,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21569,13 +21995,23 @@ public class MessagesController extends BaseController implements NotificationCe
              for (int i = 0; i < unreadReactions.size(); i++) {
                  int messageId = unreadReactions.keyAt(i);
                  boolean hasUnreadReaction = unreadReactions.valueAt(i);
 +                boolean inu_newUnread = isReactions && inu_newUnreadReactions.remove(dialogId + "_" + messageId);
 +                if (inu_fromPush && hasUnreadReaction && reactionsMentionsMessageIds.indexOfKey(messageId) >= 0 && !reactionsMentionsMessageIds.get(messageId)) {
-+                    if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                    if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +                        FileLog.d("InuRx push for read reactions ignored did=" + dialogId + " topic=" + topicId + " mid=" + messageId);
 +                    }
 +                    continue;
@@ -474,7 +584,7 @@ index 0000000..0000000 100644
                  }
                  if (hasUnreadReaction) {
                      newUnreadMessages.add(messageId);
-@@ -21531,8 +21835,27 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21617,8 +22053,35 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -490,19 +600,27 @@ index 0000000..0000000 100644
 +            count = getMessagesStorage().inu_getUnreadReactionsCountSync(dialogId, topicId);
 +            needReload = count != 0;
 +        }
-+        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +            FileLog.d("InuRx unknown row did=" + dialogId + " topic=" + topicId + " mid=" + messageId + " unread=" + hasUnreadReaction + " newUnread=" + newUnread + " stored=" + (stored == null ? null : "out=" + stored.out + ",unread=" + MessageObject.hasUnreadReactions(stored)) + " localCount=" + count + " reload=" + needReload);
 +        }
 +        return needReload;
 +    }
 +
      private void checkUnreadReactionsInternal2(long dialogId, long topicId, boolean needReload, boolean changed, int newUnreadCount, ArrayList<Integer> newUnreadMessages) {
++        if (!needReload && changed && newUnreadCount < 0) {
++            final int inu_count = getMessagesStorage().inu_getUnreadReactionsCountSync(dialogId, topicId) + newUnreadCount;
++            final int inu_rows = getMessagesStorage().inu_getUnreadReactionRowsCountSync(dialogId, topicId);
++            needReload = inu_count > inu_rows;
++            if (needReload && desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                FileLog.d("InuRx read leaves unknown unread did=" + dialogId + " topic=" + topicId + " count=" + inu_count + " knownRows=" + inu_rows);
++            }
++        }
          if (needReload) {
 +            final int inu_readSeq = inu_getReactionReadSeq(dialogId);
              if (topicId == 0) {
                  TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
                  TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
-@@ -21549,6 +21872,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21635,6 +22098,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              FileLog.d("InuRx reload response did=" + dialogId + " server=" + count);
                          }
                          AndroidUtilities.runOnUIThread(() -> {
@@ -512,7 +630,7 @@ index 0000000..0000000 100644
                              TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
                              if (dialog == null) {
                                  getMessagesStorage().updateDialogUnreadReactions(dialogId, 0, count, false);
-@@ -21572,6 +21898,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21658,6 +22124,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_savedDialogs topics = (TLRPC.TL_messages_savedDialogs) response;
                          int count = topics.dialogs.size() == 0 ? 0 : topics.dialogs.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -522,7 +640,7 @@ index 0000000..0000000 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -21587,6 +21916,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21673,6 +22142,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_forumTopics topics = (TLRPC.TL_messages_forumTopics) response;
                          int count = topics.topics.size() == 0 ? 0 : topics.topics.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -532,7 +650,7 @@ index 0000000..0000000 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -21610,17 +21942,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21696,17 +22168,16 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (dialog.unread_reactions_count < 0) {
                          dialog.unread_reactions_count = 0;
                      }
@@ -544,7 +662,7 @@ index 0000000..0000000 100644
 +                    getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, dialog.unread_reactions_count, newUnreadMessages);
                  } else {
                      int totalCount = getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, finalNewUnreadCount, true);
-+                    if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                    if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +                        FileLog.d("InuRx counter delta did=" + dialogId + " topic=" + topicId + " delta=" + finalNewUnreadCount + " total=" + totalCount + " messages=" + newUnreadMessages);
 +                    }
                      if (totalCount >= 0) {
@@ -557,15 +675,18 @@ index 0000000..0000000 100644
                      }
                  }
              });
-@@ -21761,6 +22092,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21847,6 +22318,10 @@ public class MessagesController extends BaseController implements NotificationCe
              topicsController.markAllReactionsAsRead(-dialogId, topicId);
          }
          getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, 0);
 +        inu_bumpReactionReadSeq(dialogId);
++        if (topicId == 0) {
++            inu_rememberReactionsRead(dialogId, 0);
++        }
          TLRPC.TL_messages_readReactions req = new TLRPC.TL_messages_readReactions();
          req.peer = getInputPeer(dialogId);
  
-@@ -21774,7 +22106,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21860,7 +22335,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getConnectionsManager().sendRequest(req, (response, error) -> {
@@ -578,7 +699,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18702,7 +18702,11 @@ public class MessagesStorage extends BaseController {
+@@ -19021,7 +19021,11 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadReactionsCount(long dialogId, long topicId, int count, boolean increment) {
@@ -591,7 +712,7 @@ index 0000000..0000000 100644
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count) {
-@@ -18710,12 +18714,12 @@ public class MessagesStorage extends BaseController {
+@@ -19029,12 +19033,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count, boolean increment) {
@@ -601,13 +722,13 @@ index 0000000..0000000 100644
  
 -    private void updateUnreadReactionsCountInternal(String tableMentionsForDialogs, String tableMentionsForTopics, String mentionsCounterFieldForDialogs, String mentionsCounterFieldForTopics, long dialogId, long topicId, int count, boolean increment) {
 +    private void updateUnreadReactionsCountInternal(String tableMentionsForDialogs, String tableMentionsForTopics, String mentionsCounterFieldForDialogs, String mentionsCounterFieldForTopics, long dialogId, long topicId, int count, boolean increment, boolean clearMentions) {
-         if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
--            FileLog.d("InuRx db setCount field=" + mentionsCounterFieldForDialogs + " did=" + dialogId + " topic=" + topicId + " count=" + count + " increment=" + increment + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
-+            FileLog.d("InuRx db setCount field=" + mentionsCounterFieldForDialogs + " did=" + dialogId + " topic=" + topicId + " count=" + count + " increment=" + increment + " clearMentions=" + clearMentions + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
+         if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+-            FileLog.d("InuRx db setCount field=" + mentionsCounterFieldForDialogs + " did=" + dialogId + " topic=" + topicId + " count=" + count + " increment=" + increment + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
++            FileLog.d("InuRx db setCount field=" + mentionsCounterFieldForDialogs + " did=" + dialogId + " topic=" + topicId + " count=" + count + " increment=" + increment + " clearMentions=" + clearMentions + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
          }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
-@@ -18737,7 +18741,7 @@ public class MessagesStorage extends BaseController {
+@@ -19056,7 +19060,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -616,7 +737,7 @@ index 0000000..0000000 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ? AND topic_id = ? ", tableMentionsForTopics));
                          state.bindLong(1, dialogId);
                          state.bindLong(2, topicId);
-@@ -18761,7 +18765,7 @@ public class MessagesStorage extends BaseController {
+@@ -19080,7 +19084,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -625,7 +746,7 @@ index 0000000..0000000 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ?", tableMentionsForDialogs));
                          state.bindLong(1, dialogId);
                          state.step();
-@@ -18801,6 +18805,78 @@ public class MessagesStorage extends BaseController {
+@@ -19120,6 +19124,97 @@ public class MessagesStorage extends BaseController {
          return "[" + result.toString().trim() + "]";
      }
  
@@ -636,6 +757,25 @@ index 0000000..0000000 100644
 +                cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_reactions FROM dialogs WHERE did = %d", dialogId));
 +            } else {
 +                cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_reactions FROM topics WHERE did = %d AND topic_id = %d", dialogId, topicId));
++            }
++            return cursor.next() ? cursor.intValue(0) : 0;
++        } catch (Exception e) {
++            checkSQLException(e);
++            return 0;
++        } finally {
++            if (cursor != null) {
++                cursor.dispose();
++            }
++        }
++    }
++
++    public int inu_getUnreadReactionRowsCountSync(long dialogId, long topicId) {
++        SQLiteCursor cursor = null;
++        try {
++            if (topicId == 0) {
++                cursor = database.queryFinalized(String.format(Locale.US, "SELECT COUNT(*) FROM reaction_mentions WHERE dialog_id = %d AND state = 1", dialogId));
++            } else {
++                cursor = database.queryFinalized(String.format(Locale.US, "SELECT COUNT(*) FROM reaction_mentions_topics WHERE dialog_id = %d AND topic_id = %d AND state = 1", dialogId, topicId));
 +            }
 +            return cursor.next() ? cursor.intValue(0) : 0;
 +        } catch (Exception e) {
@@ -702,13 +842,13 @@ index 0000000..0000000 100644
 +    }
 +
      private void markMessageReactionsAsReadInternal(String tableMentionsForDialogs, String tableMentionsForTopics, long dialogId, long topicId, int messageId, boolean updateReactions) {
-         if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-             FileLog.d("InuRx db markRead table=" + tableMentionsForDialogs + " did=" + dialogId + " topic=" + topicId + " mid=" + messageId + " statesBefore=" + inu_debugMentionStates(tableMentionsForDialogs, tableMentionsForTopics, dialogId, messageId) + " from " + xie.fa.gram.helpers.chat.ReactionDebugHelper.caller());
+         if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+             FileLog.d("InuRx db markRead table=" + tableMentionsForDialogs + " did=" + dialogId + " topic=" + topicId + " mid=" + messageId + " statesBefore=" + inu_debugMentionStates(tableMentionsForDialogs, tableMentionsForTopics, dialogId, messageId) + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -1391,7 +1391,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1405,7 +1405,7 @@ public class NotificationsController extends BaseController implements Notificat
                  if (messageObject.isReactionPush) {
                      SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
                      sparseBooleanArray.put(mid, true);
@@ -721,13 +861,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4042,10 +4042,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
-             FileLog.d("InuRx send reaction did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " thread=" + (req.msg_id != messageObject.getId()) + " reqMid=" + req.msg_id + " reactions=" + req.reaction.size() + " big=" + big + " local=" + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(messageObject));
+@@ -4063,10 +4063,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             FileLog.d("InuRx send reaction did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " thread=" + (req.msg_id != messageObject.getId()) + " reqMid=" + req.msg_id + " reactions=" + req.reaction.size() + " big=" + big + " local=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject));
          }
          final long inu_sendStart = System.currentTimeMillis();
 +        final MessagesController.inu_SentReactions inu_sent = getMessagesController().inu_trackSentReactions(messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null ? messageObject.getFromChatId() : messageObject.getDialogId(), req.msg_id, messageObject.messageOwner.reactions);
          getConnectionsManager().sendRequest(req, (response, error) -> {
-             if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+             if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                  FileLog.d("InuRx send reaction result reqMid=" + req.msg_id + " ok=" + (response != null) + " error=" + (error == null ? null : error.text) + " took=" + (System.currentTimeMillis() - inu_sendStart));
              }
 +            getMessagesController().inu_finishSentReactions(inu_sent, response != null);
@@ -738,7 +878,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -518,6 +518,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -543,6 +543,7 @@ public class ChatActivity extends BaseFragment implements
      private ChatActivitySideControlsButtonsLayout sideControlsButtonsLayout;
      private boolean pagedownButtonShowedByScroll;
      private int reactionsMentionCount;
@@ -746,7 +886,7 @@ index 0000000..0000000 100644
      private int pollVotesMentionCount;
      public Bulletin messageSeenPrivacyBulletin;
      TextView webBotTitle;
-@@ -6599,6 +6600,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6606,6 +6607,7 @@ public class ChatActivity extends BaseFragment implements
                  @Override
                  protected void onAllAnimationsDone() {
                      super.onAllAnimationsDone();
@@ -754,7 +894,7 @@ index 0000000..0000000 100644
                      if (finishRunnable != null) {
                          AndroidUtilities.cancelRunOnUIThread(finishRunnable);
                          finishRunnable = null;
-@@ -10855,6 +10857,43 @@ public class ChatActivity extends BaseFragment implements
+@@ -11312,6 +11314,43 @@ public class ChatActivity extends BaseFragment implements
          return headerItem;
      }
  
@@ -764,7 +904,7 @@ index 0000000..0000000 100644
 +            layout.hasUnreadReactions = false;
 +            return;
 +        }
-+        xie.fa.gram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, cell, reactionsMentionCount);
++        desu.inugram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, cell, reactionsMentionCount);
 +        final boolean currentDialog = messageObject.getDialogId() == dialog_id;
 +        if (currentDialog && inu_pendingJumpReactionsMid == messageObject.getId()) {
 +            inu_pendingJumpReactionsMid = 0;
@@ -788,8 +928,8 @@ index 0000000..0000000 100644
 +        if (inu_pendingJumpReactionsMid == 0 || messageObject.getId() != inu_pendingJumpReactionsMid || MessageObject.hasUnreadReactions(messageObject.messageOwner)) {
 +            return;
 +        }
-+        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
-+            FileLog.d("InuRx[" + classGuid + "] jump target refreshed without unread reactions did=" + dialog_id + " mid=" + inu_pendingJumpReactionsMid + " " + xie.fa.gram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions));
++        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++            FileLog.d("InuRx[" + classGuid + "] jump target refreshed without unread reactions did=" + dialog_id + " mid=" + inu_pendingJumpReactionsMid + " " + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions));
 +        }
 +        inu_pendingJumpReactionsMid = 0;
 +        getMessagesController().inu_markMessageReactionsAsRead(messageObject.getDialogId(), getTopicId(), messageObject.getId(), false);
@@ -798,11 +938,11 @@ index 0000000..0000000 100644
      private void playReactionAnimation(Integer messageId) {
          if (fragmentView == null) {
              return;
-@@ -16526,25 +16565,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17050,25 +17089,7 @@ public class ChatActivity extends BaseFragment implements
                      updatePollVotesMentionButton(true);
                  }
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && messageCell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
--                    xie.fa.gram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, messageCell, reactionsMentionCount);
+-                    desu.inugram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, messageCell, reactionsMentionCount);
 -                    reactionsMentionCount--;
 -                    getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageObject.getId());
 -                    if (reactionsMentionCount <= 0) {
@@ -823,13 +963,13 @@ index 0000000..0000000 100644
 -                    updateReactionsMentionButton(true);
 +                    inu_readVisibleReactions(messageCell, messageCell.reactionsLayoutInBubble);
                  }
-                 xie.fa.gram.helpers.chat.ReactionDebugHelper.checkStaleUnread(messageCell, reactionsMentionCount);
+                 desu.inugram.helpers.chat.ReactionDebugHelper.checkStaleUnread(messageCell, reactionsMentionCount);
                  getDownloadController().checkUnviewedDownloads(messageCell.getId(), dialog_id);
-@@ -16562,24 +16583,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17086,24 +17107,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  hasTopicSeparator = cell.topicSeparator != null;
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && cell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
--                    xie.fa.gram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, cell, reactionsMentionCount);
+-                    desu.inugram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, cell, reactionsMentionCount);
 -                    reactionsMentionCount--;
 -                    getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageObject.getId());
 -                    if (reactionsMentionCount <= 0) {
@@ -851,7 +991,15 @@ index 0000000..0000000 100644
                  }
                  cell.setVisiblePart(visibleTop, visibleBackgroundHeight);
                  if (fragmentOpened && openAnimationEnded && !paused
-@@ -23762,6 +23766,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -24340,6 +24344,7 @@ public class ChatActivity extends BaseFragment implements
+             long did = (Long) args[0];
+             doOnIdle(() -> {
+                 int msgId = (Integer) args[1];
++                getMessagesController().inu_keepReadReactions(did, msgId, (TLRPC.TL_messageReactions) args[2]);
+                 if (filteredMessagesDict != null) {
+                     MessageObject messageObject = filteredMessagesDict.get(msgId);
+                     if (messageObject != null) {
+@@ -24357,6 +24362,10 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
@@ -862,7 +1010,7 @@ index 0000000..0000000 100644
                  }
              });
          } else if (id == NotificationCenter.savedReactionTagsUpdate) {
-@@ -24809,32 +24817,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -25418,32 +25427,34 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];
@@ -877,10 +1025,10 @@ index 0000000..0000000 100644
 +                        reactionsMentionCount = topic.unread_reactions_count;
 +                    }
 +                }
-+                if (reactionsMentionCount != (int) args[2] && xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                if (reactionsMentionCount != (int) args[2] && desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +                    FileLog.d("InuRx[" + classGuid + "] counter notification stale did=" + dialogId + " topic=" + topicId + " posted=" + args[2] + " current=" + reactionsMentionCount);
 +                }
-                 if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+                 if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                      FileLog.d("InuRx[" + classGuid + "] counter notification did=" + dialogId + " topic=" + topicId + " count=" + reactionsMentionCount + " messages=" + args[3]);
                  }
 -                ArrayList<Integer> messages = null;
@@ -891,8 +1039,8 @@ index 0000000..0000000 100644
 -                    for (int i = 0; i < messages.size(); i++) {
 -                        int messageId = messages.get(i);
 -                        BaseCell cell = findMessageCell(messageId, true);
--                        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
--                            FileLog.d("InuRx[" + classGuid + "] counter notification mid=" + messageId + " count=" + reactionsMentionCount + " " + xie.fa.gram.helpers.chat.ReactionDebugHelper.describeCell(cell));
+-                        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+-                            FileLog.d("InuRx[" + classGuid + "] counter notification mid=" + messageId + " count=" + reactionsMentionCount + " " + desu.inugram.helpers.chat.ReactionDebugHelper.describeCell(cell));
 -                        }
 -                        if (cell != null && reactionsMentionCount > 0) {
 -                            reactionsMentionCount--;
@@ -918,16 +1066,16 @@ index 0000000..0000000 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -47576,18 +47586,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -48079,18 +48090,33 @@ public class ChatActivity extends BaseFragment implements
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
-             if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+             if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 -                FileLog.d("InuRx[" + classGuid + "] jump click did=" + dialog_id + " count=" + reactionsMentionCount);
 +                FileLog.d("InuRx[" + classGuid + "] jump click did=" + dialog_id + " count=" + reactionsMentionCount + " pending=" + inu_pendingJumpReactionsMid);
              }
              wasManualScroll = true;
              getMessagesController().getNextReactionMention(dialog_id, getTopicId(), reactionsMentionCount, (messageId) -> {
-                 if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+                 if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 -                    FileLog.d("InuRx[" + classGuid + "] jump result did=" + dialog_id + " mid=" + messageId + " count=" + reactionsMentionCount);
 +                    FileLog.d("InuRx[" + classGuid + "] jump result did=" + dialog_id + " mid=" + messageId + " count=" + reactionsMentionCount + " pending=" + inu_pendingJumpReactionsMid);
                  }
@@ -942,7 +1090,7 @@ index 0000000..0000000 100644
                  } else {
 +                    MessageObject loaded = messagesDict[0].get(messageId);
 +                    if (messageId == inu_pendingJumpReactionsMid && (loaded == null || !MessageObject.hasUnreadReactions(loaded.messageOwner))) {
-+                        if (xie.fa.gram.helpers.chat.ReactionDebugHelper.isEnabled()) {
++                        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
 +                            FileLog.d("InuRx[" + classGuid + "] jump target never shown, skipping did=" + dialog_id + " mid=" + messageId + " loaded=" + (loaded != null));
 +                        }
 +                        inu_pendingJumpReactionsMid = 0;

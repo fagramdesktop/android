@@ -11,12 +11,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -5811,7 +5811,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5869,7 +5869,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          messageEditText.setInputType(commonInputType = (messageEditText.getInputType() | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES | EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE));
          updateFieldHint(false);
          messageEditText.setSingleLine(false);
 -        messageEditText.setMaxLines(6);
-+        messageEditText.setMaxLines(xie.fa.gram.InuConfig.CHAT_INPUT_MAX_LINES.getValue());
++        messageEditText.setMaxLines(desu.inugram.InuConfig.CHAT_INPUT_MAX_LINES.getValue());
          messageEditText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
          messageEditText.setGravity(Gravity.BOTTOM);
          messageEditText.setPadding(0, dp(9), 0, dp(10));

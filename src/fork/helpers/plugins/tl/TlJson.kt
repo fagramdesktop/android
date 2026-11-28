@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.tl
+package desu.inugram.helpers.plugins.tl
 
 import android.util.Base64
 import android.util.SparseArray

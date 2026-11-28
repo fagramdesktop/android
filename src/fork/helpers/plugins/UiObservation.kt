@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.NotificationCenter

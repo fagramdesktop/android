@@ -1,6 +1,6 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
-import xie.fa.gram.helpers.plugins.platform.PluginPlatform
+import desu.inugram.helpers.plugins.platform.PluginPlatform
 import java.util.Date
 import kotlin.test.assertEquals
 import org.junit.Before

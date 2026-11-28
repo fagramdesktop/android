@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.telegram
+package desu.inugram.helpers.plugins.telegram
 
 import java.io.File
 import org.telegram.messenger.FileLoader

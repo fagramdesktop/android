@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.dialogs
+package desu.inugram.helpers.dialogs
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -12,7 +12,7 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.tgnet.TLRPC
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 
 /**
  * Manages local-only pinned chats and the unified visual ordering of pinned dialogs

@@ -11,21 +11,21 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8322,6 +8322,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -8314,6 +8314,8 @@ public class ChatActivity extends BaseFragment implements
                          scrollToMessageId(replyingMessageObject.getId(), 0, true, 0, true, 0);
                          return true;
                      }
-+                } else if (fieldPanelShown == 3 && xie.fa.gram.helpers.chat.ChatHelper.cycleForwardModeOnBar(this)) {
++                } else if (fieldPanelShown == 3 && desu.inugram.helpers.chat.ChatHelper.cycleForwardModeOnBar(this)) {
 +                    return true;
                  }
              }
              return false;
-@@ -15607,11 +15609,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -16122,11 +16124,9 @@ public class ChatActivity extends BaseFragment implements
                          text = LocaleController.formatPluralString("Stories", messageObjectsToForward.size());
                      }
                  }
 -                replyNameTextView.setText(text);
-+                replyNameTextView.setText(xie.fa.gram.helpers.chat.ChatHelper.forwardBarTitle(messagePreviewParams, text));
++                replyNameTextView.setText(desu.inugram.helpers.chat.ChatHelper.forwardBarTitle(messagePreviewParams, text));
  
 -                if (messagePreviewParams != null && messagePreviewParams.hideForwardSendersName) {
 -                    replyObjectTextView.setText(LocaleController.getString(R.string.HiddenSendersNameDescription));

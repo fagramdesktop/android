@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.Manifest
 import android.app.Activity
@@ -14,20 +14,20 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.content.edit
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 // #if PLUGINS
-import xie.fa.gram.helpers.plugins.ui.ActionKey
-import xie.fa.gram.helpers.plugins.ui.ActionRow
-import xie.fa.gram.helpers.plugins.ui.ActionSurface
-import xie.fa.gram.helpers.plugins.ui.MessageActionSource
-import xie.fa.gram.helpers.plugins.ui.PluginActions
-import xie.fa.gram.helpers.plugins.ui.PluginIcons
+import desu.inugram.helpers.plugins.ui.ActionKey
+import desu.inugram.helpers.plugins.ui.ActionRow
+import desu.inugram.helpers.plugins.ui.ActionSurface
+import desu.inugram.helpers.plugins.ui.MessageActionSource
+import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
-import xie.fa.gram.helpers.menu.ChatMenuConfig
-import xie.fa.gram.helpers.menu.reorderByMenu
-import xie.fa.gram.helpers.menu.reorderByKeys
-import xie.fa.gram.helpers.translate.TranslateHelper
-import xie.fa.gram.ui.showInputDialog
+import desu.inugram.helpers.menu.ChatMenuConfig
+import desu.inugram.helpers.menu.reorderByMenu
+import desu.inugram.helpers.menu.reorderByKeys
+import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.ui.showInputDialog
 import java.util.WeakHashMap
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildVars
@@ -83,6 +83,7 @@ object ChatActionsHelper {
     const val ACTION_PERMISSIONS = 519
     const val ACTION_INVITE_LINKS = 520
     const val ACTION_PLUGIN_ACTIONS = 521
+    const val ACTION_SHOW_HIDDEN_MESSAGES = 522
 
     // selection action mode
     const val ACTION_SELECT_RANGE = 1500
@@ -131,6 +132,11 @@ object ChatActionsHelper {
                 LocaleController.getString(R.string.InuShowPinnedPanel),
             )
             headerItem.setSubItemShown(ACTION_SHOW_PINNED_PANEL, false)
+            revealItems[activity] = headerItem.lazilyAddSubItem(
+                ACTION_SHOW_HIDDEN_MESSAGES, R.drawable.msg_message,
+                LocaleController.getString(R.string.InuShowFilteredMessages),
+            )
+            updateRevealItem(activity)
         }
         if (canViewAdminLog(activity.currentChat)) {
             headerItem.lazilyAddSubItem(
@@ -189,6 +195,7 @@ object ChatActionsHelper {
         var pinnedKeys = emptyList<ActionKey>()
         var submenu: ItemOptions? = null
         var swipeBackShown = false
+        var actionsItem: ActionBarMenuItem.Item? = null
         var generation = 0
         var pendingIconBinder: View.OnAttachStateChangeListener? = null
     }
@@ -210,8 +217,19 @@ object ChatActionsHelper {
     // #endif
 
     private val selectionMenus = WeakHashMap<ChatActivity, SelectionMenu>()
+    private val revealItems = WeakHashMap<ChatActivity, ActionBarMenuItem.Item>()
+
+    @JvmStatic
+    fun updateRevealItem(activity: ChatActivity) {
+        val item = revealItems[activity] ?: return
+        val revealed = BlockedMessagesHelper.isRevealed(activity.currentAccount, activity.dialogId)
+        item.setText(LocaleController.getString(if (revealed) R.string.InuHideFilteredMessages else R.string.InuShowFilteredMessages))
+        item.setIcon(if (revealed) R.drawable.menu_hide_gift else R.drawable.msg_message)
+        activity.headerItem?.setSubItemShown(ACTION_SHOW_HIDDEN_MESSAGES, revealed || BlockedMessagesHelper.hasFiltered(activity.messages))
+    }
 
     fun onFragmentDestroy(activity: ChatActivity) {
+        if (revealItems.remove(activity) != null) BlockedMessagesHelper.setRevealed(activity.currentAccount, activity.dialogId, false)
         // #if PLUGINS
         pluginMenus.remove(activity)
         val state = selectionMenus.remove(activity)?.plugins ?: return
@@ -355,23 +373,11 @@ object ChatActionsHelper {
             state.submenu = this
         }
         clearSubmenuRows(submenu)
-        for (row in rows) {
-            PluginIcons.addMenuItem(
-                submenu,
-                row.text,
-                row.icon,
-                row.owner,
-                R.drawable.msg_settings_old,
-            ) {
-                PluginActions.dispatch(row, state.surface)
-                headerItem.closeSubMenu()
-            }
-            submenu.last?.let { PluginActions.bindSecondaryCallback(it, row, state.surface) { headerItem.closeSubMenu() } }
-        }
+        addSubmenuRows(submenu, rows, state.surface, headerItem::closeSubMenu)
         if (headerItem.hasSubItem(ACTION_PLUGIN_ACTIONS)) {
             headerItem.showSubItem(ACTION_PLUGIN_ACTIONS)
         } else {
-            headerItem.inu_lazilyAddSwipeBackItem(
+            state.actionsItem = headerItem.inu_lazilyAddSwipeBackItem(
                 ACTION_PLUGIN_ACTIONS,
                 R.drawable.msg_settings_old,
                 null,
@@ -380,6 +386,31 @@ object ChatActionsHelper {
             )
         }
         state.swipeBackShown = true
+    }
+
+    private fun addSubmenuRows(submenu: ItemOptions, rows: List<ActionRow>, surface: ActionSurface, close: () -> Unit) {
+        for (row in rows) {
+            PluginIcons.addMenuItem(submenu, row.text, row.icon, row.owner, R.drawable.msg_settings_old) {
+                PluginActions.dispatch(row, surface)
+                close()
+            }
+            submenu.last?.let { PluginActions.bindSecondaryCallback(it, row, surface, close) }
+        }
+    }
+
+    /** the sidebar copies the header menu into its own popup, where the header's swipe-back cannot open */
+    @JvmStatic
+    fun addSidebarPluginActions(activity: ChatActivity, options: ItemOptions, subItem: ActionBarMenuSubItem): Boolean {
+        val state = pluginMenus[activity] ?: return false
+        if (state.actionsItem?.view !== subItem) return false
+        val enabled = state.rows.filter { PluginActions.isEnabled(it.key) }
+        val submenu = options.makeSwipeback()
+        submenu.add(R.drawable.ic_ab_back, LocaleController.getString(R.string.Back)) { options.closeSwipeback() }
+        submenu.addGap()
+        addSubmenuRows(submenu, PluginActions.getSubmenuRows(PluginActions.KIND_CHAT, enabled), state.surface, options::dismiss)
+        options.add(R.drawable.msg_settings_old, subItem.textView.text) { options.openSwipeback(submenu) }
+        options.last?.setRightIcon(R.drawable.msg_arrowright)
+        return true
     }
 
     // #endif
@@ -471,6 +502,10 @@ object ChatActionsHelper {
                 }
             }
 
+            ACTION_SHOW_HIDDEN_MESSAGES -> BlockedMessagesHelper.setRevealed(
+                activity.currentAccount, activity.dialogId,
+                !BlockedMessagesHelper.isRevealed(activity.currentAccount, activity.dialogId),
+            )
             ACTION_PINNED_UNPIN_ALL -> activity.bottomOverlayChatText?.callOnClick()
             ACTION_OPEN_IN_DISCUSSION -> openInDiscussionGroup(activity)
 
@@ -1197,6 +1232,7 @@ object ChatActionsHelper {
             val id = msg.id
             if (id <= info.minId || id >= info.maxId) continue
             if (arr.indexOfKey(id) >= 0) continue
+            if (BlockedMessagesHelper.shouldHide(msg)) continue
             if (!action(msg)) return
         }
     }

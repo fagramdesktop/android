@@ -15,12 +15,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReaction
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java
-@@ -69,7 +69,7 @@ public class AvailableReactionCell extends FrameLayout {
+@@ -70,7 +70,7 @@ public class AvailableReactionCell extends FrameLayout {
          } else {
              switchView = new Switch(context);
              switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_switchTrackBlueThumb, Theme.key_switchTrackBlueThumbChecked);
 -            addView(switchView, LayoutHelper.createFrameRelatively(37, 20, Gravity.END | Gravity.CENTER_VERTICAL, 0, 0, 22, 0));
-+            addView(switchView, LayoutHelper.createFrameRelatively(37, xie.fa.gram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20, Gravity.END | Gravity.CENTER_VERTICAL, 0, 0, 22, 0));
++            addView(switchView, LayoutHelper.createFrameRelatively(37, desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20, Gravity.END | Gravity.CENTER_VERTICAL, 0, 0, 22, 0));
          }
          overlaySelectorView = new View(context);
          overlaySelectorView.setBackground(Theme.getSelectorDrawable(false));
@@ -28,12 +28,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java
-@@ -53,7 +53,7 @@ public class CheckBoxUserCell extends FrameLayout {
+@@ -54,7 +54,7 @@ public class CheckBoxUserCell extends FrameLayout {
  
          checkBox = new Switch(context, null);
          checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
 -        addView(checkBox, LayoutHelper.createFrame(37, 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
-+        addView(checkBox, LayoutHelper.createFrame(37, xie.fa.gram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
++        addView(checkBox, LayoutHelper.createFrame(37, desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
      }
  
      @Override
@@ -41,12 +41,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -210,7 +210,7 @@ public class TextCell extends FrameLayout {
+@@ -212,7 +212,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
          }
          if (checkBox != null) {
 -            checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
-+            checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(xie.fa.gram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20), MeasureSpec.EXACTLY));
++            checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20), MeasureSpec.EXACTLY));
          }
          setMeasuredDimension(width, height + (needDivider ? 1 : 0));
      }
@@ -54,44 +54,44 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloa
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java
-@@ -70,7 +70,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
+@@ -71,7 +71,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
  
          ScaleStateListAnimator.apply(this);
          if (!isSubButton) {
 -            setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
-+            setOutlineProvider(xie.fa.gram.helpers.theme.M3FabHelper.outlineProvider());
++            setOutlineProvider(desu.inugram.helpers.theme.M3FabHelper.outlineProvider());
              setTranslationZ(dpf2(0.5f));
          }
  
-@@ -163,7 +163,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
-         } else {
-             imageView.setColorFilter(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider), PorterDuff.Mode.SRC_IN);
-             progressView.setProgressColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
--            setBackground(Theme.createSimpleSelectorCircleDrawable(dp(48),
-+            setBackground(xie.fa.gram.helpers.theme.M3FabHelper.makeSelectorBackground(48,
-                 Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
-                 Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider)
-             ));
+@@ -210,7 +210,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
+             } else {
+                 themedBackgroundColor = color;
+                 themedBackgroundPressedColor = pressedColor;
+-                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
++                setBackground(themedBackground = desu.inugram.helpers.theme.M3FabHelper.makeSelectorBackground(48, color, pressedColor));
+             }
+         }
+     }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
-@@ -236,6 +236,9 @@ public class Switch extends View {
+@@ -241,6 +241,9 @@ public class Switch extends View implements Theme.Colorable {
      private void animateToCheckedState(boolean newCheckedState) {
          checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
          checkAnimator.setDuration(200);
-+        if (xie.fa.gram.InuConfig.MATERIAL3_SWITCHES.getValue()) {
++        if (desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue()) {
 +            checkAnimator.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f));
 +        }
          checkAnimator.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -377,6 +380,11 @@ public class Switch extends View {
+@@ -382,6 +385,11 @@ public class Switch extends View implements Theme.Colorable {
              return;
          }
  
-+        if (xie.fa.gram.InuConfig.MATERIAL3_SWITCHES.getValue()) {
-+            xie.fa.gram.helpers.theme.M3SwitchHelper.draw(getMeasuredWidth(), getMeasuredHeight(), progress, isChecked, drawIconType, iconProgress, iconDrawable, animatorIconVisibility.getFloatValue(), trackColorKey, trackCheckedColorKey, thumbCheckedColorKey, resourcesProvider, canvas);
++        if (desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue()) {
++            desu.inugram.helpers.theme.M3SwitchHelper.draw(getMeasuredWidth(), getMeasuredHeight(), progress, isChecked, drawIconType, iconProgress, iconDrawable, animatorIconVisibility.getFloatValue(), trackColorKey, trackCheckedColorKey, thumbCheckedColorKey, resourcesProvider, canvas);
 +            return;
 +        }
 +

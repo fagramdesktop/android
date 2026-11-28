@@ -1,8 +1,8 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ImageLocation
 import org.telegram.messenger.ImageReceiver

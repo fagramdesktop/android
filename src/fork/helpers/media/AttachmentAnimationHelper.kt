@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.media
+package desu.inugram.helpers.media
 
 import android.animation.Animator
 import android.animation.ValueAnimator
@@ -13,7 +13,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.util.Log
 import android.view.View
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.Utilities

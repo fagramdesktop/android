@@ -1,4 +1,4 @@
-package xie.fa.gram
+package desu.inugram
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -6,7 +6,7 @@ import android.app.Activity
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import xie.fa.gram.ui.UpdateRowView
+import desu.inugram.ui.UpdateRowView
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Components.CubicBezierInterpolator

@@ -9,11 +9,11 @@ with `pnpm --filter @inugram/cli test --update`; do not hand-edit the bytecode.
 `probe.dex` tests `inu.jvm.loadDex` by loading a real class. It contains one class,
 built with these commands and committed:
 
-    javac --release 8 xie/fa/gram/probe/Probe.java
-    d8 --min-api 26 --output . xie/fa/gram/probe/Probe.class
+    javac --release 8 desu/inugram/probe/Probe.java
+    d8 --min-api 26 --output . desu/inugram/probe/Probe.class
 
 ```java
-package xie.fa.gram.probe;
+package desu.inugram.probe;
 
 public class Probe {
     public static String greet() {

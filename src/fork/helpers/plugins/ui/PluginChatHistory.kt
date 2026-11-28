@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins.ui
+package desu.inugram.helpers.plugins.ui
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter
@@ -10,16 +10,16 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.SparseArray
 import androidx.collection.LongSparseArray
-import xie.fa.gram.core.plugins.PluginWire
-import xie.fa.gram.helpers.chat.ChatHelper
+import desu.inugram.core.plugins.PluginWire
+import desu.inugram.helpers.chat.ChatHelper
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.PluginSession
-import xie.fa.gram.helpers.plugins.SessionResource
-import xie.fa.gram.helpers.plugins.telegram.PeerSpecs
-import xie.fa.gram.helpers.plugins.tl.TlJson
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.PluginSession
+import desu.inugram.helpers.plugins.SessionResource
+import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import desu.inugram.helpers.plugins.tl.TlJson
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
@@ -347,6 +347,7 @@ object PluginChatHistory : SessionResource {
                 val array = JSONArray(wire.substring(1))
                 (0 until array.length()).map { i ->
                     val o = array.getJSONObject(i)
+                    if (o.optBoolean("separator")) return@map null
                     MenuItem(
                         PluginText.formatted(o.getString("text"), o.optJSONArray("textEntities")),
                         o.optString("icon").takeIf { o.has("icon") },
@@ -372,6 +373,10 @@ object PluginChatHistory : SessionResource {
             screen.menuCells.clear()
             headerItem.removeAllSubItems()
             items.forEachIndexed { index, item ->
+                if (item == null) {
+                    headerItem.addColoredGap()
+                    return@forEachIndexed
+                }
                 val cell = headerItem.addSubItem(MENU_ITEM_BASE + index, 0, null, item.text, true, item.checked != null)
                 item.checked?.let(cell::setChecked)
                 if (item.icon != null) PluginIcons.setIcon(cell, item.text, item.icon, screen.session.engine, 0)
@@ -416,7 +421,7 @@ object PluginChatHistory : SessionResource {
     }
 
     /** a 24dp glyph tinted white on the saved-messages blue disc, like stock's own placeholder avatars */
-    private class DiscIconDrawable(private val glyph: Drawable) : Drawable() {
+    internal class DiscIconDrawable(private val glyph: Drawable) : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Theme.getColor(Theme.key_avatar_backgroundSaved) }
 
         init {

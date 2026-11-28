@@ -1,16 +1,16 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.os.Build
 import android.view.View
 import androidx.annotation.RequiresApi
-import xie.fa.gram.InuConfig
-import xie.fa.gram.InuHooks
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.dialogs.DrawerHelper
-import xie.fa.gram.helpers.icons.IconPackHelper
-import xie.fa.gram.helpers.theme.MonetHelper
-import xie.fa.gram.ui.settings.fonts.FontsSettingsActivity
+import desu.inugram.InuConfig
+import desu.inugram.InuHooks
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.dialogs.DrawerHelper
+import desu.inugram.helpers.icons.IconPackHelper
+import desu.inugram.helpers.theme.MonetHelper
+import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Cells.NotificationsCheckCell
@@ -43,6 +43,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuNonIslandSharedMediaTabs, InuConfig.NON_ISLAND_SHARED_MEDIA_TABS, TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS),
             ExpandableBoolGroup.Option(R.string.InuNonIslandGlobalSearch, InuConfig.NON_ISLAND_GLOBAL_SEARCH, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),
             ExpandableBoolGroup.Option(R.string.InuNonIslandChatElements, InuConfig.NON_ISLAND_CHAT_ELEMENTS, TOGGLE_NON_ISLAND_CHAT_ELEMENTS),
+            ExpandableBoolGroup.Option(R.string.InuNonIslandHeaders, InuConfig.NON_ISLAND_HEADERS, TOGGLE_NON_ISLAND_HEADERS),
             ExpandableBoolGroup.Option(R.string.InuHideFadeView, InuConfig.HIDE_FADE_VIEW, TOGGLE_HIDE_FADE_VIEW),
             ExpandableBoolGroup.Option(R.string.InuDisableGlassGlare, InuConfig.DISABLE_GLASS_GLARE, TOGGLE_DISABLE_GLASS_GLARE),
         ),
@@ -111,13 +112,6 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         )
         if (!InuConfig.BOTTOM_TABS_HIDE.value) {
             items.add(
-                UItem.asButton(
-                    BUTTON_FOLDERS_BAR_POSITION,
-                    LocaleController.getString(R.string.InuFoldersBarPosition),
-                    foldersBarPositionLabel(InuConfig.FOLDERS_BAR_POSITION.value),
-                ).setEnabled(InuConfig.M3_BOTTOM_TABS.value)
-            )
-            items.add(
                 UItem.asCheck(
                     TOGGLE_HIDE_CONTACTS_TAB,
                     LocaleController.getString(R.string.InuHideContactsTab),
@@ -130,6 +124,12 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                     R.string.InuCompactModeInfo,
                     InuConfig.BOTTOM_TABS_COMPACT_MODE.value,
                 )
+            )
+            items.add(
+                UItem.asCheck(
+                    TOGGLE_BOTTOM_TABS_HIDE_ON_SCROLL,
+                    LocaleController.getString(R.string.InuBottomTabsHideOnScroll),
+                ).setChecked(InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL.value)
             )
         }
         items.add(UItem.asShadow(null))
@@ -196,12 +196,10 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
 
     private fun applyStyleChanges(changed: List<ExpandableBoolGroup.Option>) {
         val configs = changed.map { it.config }
-        if (InuConfig.M3_BOTTOM_TABS in configs && !InuConfig.M3_BOTTOM_TABS.value) {
-            InuConfig.FOLDERS_BAR_POSITION.value = InuConfig.FoldersBarPositionItem.TOP
-        }
         if (InuConfig.MATERIAL3_SWITCHES in configs || InuConfig.MATERIAL3_SLIDERS in configs) invalidateVisibleRows()
-        if (configs.any { it in SOFT_REBUILD_CONFIGS }) softRebuild()
-        if (InuConfig.M3_SECTIONS_STYLE in configs) inu_rebuildSelf()
+        if (InuConfig.NON_ISLAND_HEADERS in configs) rebuildAll()
+        else if (configs.any { it in SOFT_REBUILD_CONFIGS }) softRebuild()
+        // if (InuConfig.M3_SECTIONS_STYLE in configs) inu_rebuildSelf()
         if (InuConfig.NON_ISLAND_CHAT_ELEMENTS in configs) InuHooks.syncChatInputRowHeight()
         listView.adapter.update(true)
     }
@@ -257,35 +255,20 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             TOGGLE_BOTTOM_TABS -> {
                 val new = !InuConfig.BOTTOM_TABS_HIDE.toggle()
                 (view as? TextCheckCell)?.isChecked = new
-                if (!new) {
-                    InuConfig.FOLDERS_BAR_POSITION.value = InuConfig.FoldersBarPositionItem.TOP
-                }
                 listView.adapter.update(true)
                 softRebuild()
-            }
-
-            BUTTON_FOLDERS_BAR_POSITION -> {
-                if (!InuConfig.M3_BOTTOM_TABS.value || InuConfig.BOTTOM_TABS_HIDE.value) return
-                RadioItemOptions.show(
-                    this, view,
-                    listOf(
-                        LocaleController.getString(R.string.InuFoldersBarPositionTop),
-                        LocaleController.getString(R.string.InuFoldersBarPositionBottom),
-                    ),
-                    InuConfig.FOLDERS_BAR_POSITION.value,
-                ) { which ->
-                    if (InuConfig.FOLDERS_BAR_POSITION.value != which) {
-                        InuConfig.FOLDERS_BAR_POSITION.value = which
-                        listView.adapter.update(true)
-                        softRebuild()
-                    }
-                }
             }
 
             TOGGLE_HIDE_CONTACTS_TAB -> {
                 val new = InuConfig.BOTTOM_TABS_HIDE_CONTACTS.toggle()
                 (view as? TextCheckCell)?.isChecked = new
                 showRestartBulletin()
+            }
+
+            TOGGLE_BOTTOM_TABS_HIDE_ON_SCROLL -> {
+                val new = InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+                softRebuild()
             }
 
             TOGGLE_COMPACT_MODE -> {
@@ -331,13 +314,14 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_DRAWER_BACK_GESTURE = InuUtils.generateId()
         private val BUTTON_DRAWER_MENU_ORDER = InuUtils.generateId()
         private val TOGGLE_BOTTOM_TABS = InuUtils.generateId()
-        private val BUTTON_FOLDERS_BAR_POSITION = InuUtils.generateId()
         private val TOGGLE_HIDE_CONTACTS_TAB = InuUtils.generateId()
         private val TOGGLE_COMPACT_MODE = InuUtils.generateId()
+        private val TOGGLE_BOTTOM_TABS_HIDE_ON_SCROLL = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_FOLDERS_BAR = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_GLOBAL_SEARCH = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_CHAT_ELEMENTS = InuUtils.generateId()
+        private val TOGGLE_NON_ISLAND_HEADERS = InuUtils.generateId()
         private val BUTTON_FONTS = InuUtils.generateId()
         private val TOGGLE_DISABLE_SCRIM_BLUR = InuUtils.generateId()
         private val TOGGLE_DISABLE_GLASS_GLARE = InuUtils.generateId()
@@ -376,11 +360,6 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             else -> LocaleController.getString(R.string.InuMonetThemeDisabled)
         }
 
-        private fun foldersBarPositionLabel(value: Int): String = when (value) {
-            InuConfig.FoldersBarPositionItem.BOTTOM -> LocaleController.getString(R.string.InuFoldersBarPositionBottom)
-            else -> LocaleController.getString(R.string.InuFoldersBarPositionTop)
-        }
-
         private fun predictiveBackModeLabel(value: Int): String = when (value) {
             InuConfig.PredictiveBackModeItem.OFF -> LocaleController.getString(R.string.InuPredictiveBackOff)
             InuConfig.PredictiveBackModeItem.STOCK -> LocaleController.getString(R.string.InuPredictiveBackStock)
@@ -414,9 +393,9 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("drawer-back-gesture", R.string.InuDrawerBackGesture, TOGGLE_DRAWER_BACK_GESTURE),
                 SearchRegistry.Entry("drawer-menu-order", R.string.InuDrawerMenuOrder, BUTTON_DRAWER_MENU_ORDER),
                 SearchRegistry.Entry("bottom-tabs-hide", R.string.InuBottomTabs, TOGGLE_BOTTOM_TABS),
-                SearchRegistry.Entry("folders-bar-position", R.string.InuFoldersBarPosition, BUTTON_FOLDERS_BAR_POSITION),
                 SearchRegistry.Entry("hide-contacts-tab", R.string.InuHideContactsTab, TOGGLE_HIDE_CONTACTS_TAB),
-                SearchRegistry.Entry("compact-mode", R.string.InuCompactMode, TOGGLE_COMPACT_MODE),
+                SearchRegistry.Entry("bottom-tabs-compact-mode", R.string.InuCompactMode, TOGGLE_COMPACT_MODE),
+                SearchRegistry.Entry("bottom-tabs-hide-on-scroll", R.string.InuBottomTabsHideOnScroll, TOGGLE_BOTTOM_TABS_HIDE_ON_SCROLL),
                 SearchRegistry.Entry("non-island-folders-bar", R.string.InuNonIslandFoldersBar, TOGGLE_NON_ISLAND_FOLDERS_BAR),
                 SearchRegistry.Entry("non-island-shared-media-tabs", R.string.InuNonIslandSharedMediaTabs, TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS),
                 SearchRegistry.Entry("non-island-global-search", R.string.InuNonIslandGlobalSearch, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),

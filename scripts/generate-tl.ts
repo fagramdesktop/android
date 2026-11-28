@@ -89,7 +89,7 @@ const EXCLUDED_FIELDS = new Set(['networkType', 'disableFree'])
 const LAYER_SUFFIX = /_layer\d+$/
 
 /**
- * mirrors xie.fa.gram.core.plugins.TlNames.classNameToTlName.
+ * mirrors desu.inugram.core.plugins.TlNames.classNameToTlName.
  *
  * the wire name is whatever stock's own layer dumps call the constructor, listed in [overrides]
  * wherever that differs from what the java class name reads as. the derivation below is the

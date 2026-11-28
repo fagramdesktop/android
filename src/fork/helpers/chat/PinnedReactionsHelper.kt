@@ -1,7 +1,7 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.content.SharedPreferences
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble.VisibleReaction

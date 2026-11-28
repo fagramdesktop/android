@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.theme
+package desu.inugram.helpers.theme
 
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,7 +8,7 @@ import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
 import androidx.core.graphics.ColorUtils
-import xie.fa.gram.InuConfig
+import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedFloat
@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 /**
  * Material 3 slider rendering (thick track, floating bar handle with a gap, stop indicator),
  * drawn in place of the stock thin-line + circle-thumb sliders when
- * [xie.fa.gram.InuConfig.MATERIAL3_SLIDERS] is on.
+ * [desu.inugram.InuConfig.MATERIAL3_SLIDERS] is on.
  *
  * Geometry uses compact M3 proportions (track 12dp r6, inside corners 1.5dp, handle 3x24,
  * 4dp handle gap, 3dp stop indicator/ticks) so it fits Telegram's dense layouts.
@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
  * - [drawSlideChoose] takes over [SlideChooseView.onDraw] (discrete labeled choosers); the label
  *   row is reproduced verbatim from stock so drawable/text layouts don't shift.
  * - [drawPlain] renders a plain 0..1 slider for fork views built on the low-level
- *   [org.telegram.ui.Components.SeekBar] (see [xie.fa.gram.ui.settings.SliderCell]).
+ *   [org.telegram.ui.Components.SeekBar] (see [desu.inugram.ui.settings.SliderCell]).
  *
  * Touch handling, accessibility and progress state stay fully stock. Haptics on stepped sliders
  * are limited to the tick positions selected by the same density rules used for drawing.

@@ -1,11 +1,11 @@
-package xie.fa.gram.helpers.plugins.platform
+package desu.inugram.helpers.plugins.platform
 
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
-import xie.fa.gram.helpers.plugins.PluginLog
-import xie.fa.gram.helpers.plugins.PlatformListener
+import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.PlatformListener
 import org.telegram.messenger.browser.Browser
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -33,6 +33,12 @@ object PluginPlatform {
             FORMAT_FILE_SIZE -> AndroidUtilities.formatFileSize(value)
             FORMAT_DURATION -> LocaleController.formatShortDuration(value.toInt())
             else -> error("unknown format op $op")
+        }
+
+        override fun pluralForm(lang: String, n: Int): String {
+            val code = lang.lowercase().replace('-', '_')
+            val locale = LocaleController.getInstance()
+            return locale.inu_getPluralForm(code, n) ?: locale.inu_getPluralForm(code.substringBefore('_'), n) ?: "other"
         }
 
         override fun openUrl(url: String) = PluginPlatform.openUrl(url, log)

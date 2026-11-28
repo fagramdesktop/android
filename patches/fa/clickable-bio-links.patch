@@ -11,22 +11,22 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -13929,6 +13929,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14081,6 +14081,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      if (position == userInfoRow) {
                          TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);
                          boolean addlinks = isBot || (user != null && user.premium && userInfo.about != null);
-+                        if (xie.fa.gram.InuConfig.CLICKABLE_BIO_LINKS.getValue()) {
++                        if (desu.inugram.InuConfig.CLICKABLE_BIO_LINKS.getValue()) {
 +                            addlinks = isBot || (userInfo != null && userInfo.about != null);
 +                        }
                          aboutLinkCell.setTextAndValue(userInfo.about, LocaleController.getString(R.string.UserBio), addlinks);
                      } else if (position == channelInfoRow) {
                          String text = chatInfo.about;
-@@ -13940,7 +13943,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14092,7 +14095,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          String value;
                          if (userInfo == null || !TextUtils.isEmpty(userInfo.about)) {
                              value = userInfo == null ? LocaleController.getString(R.string.Loading) : userInfo.about;
 -                            aboutLinkCell.setTextAndValue(value, LocaleController.getString(R.string.UserBio), getUserConfig().isPremium());
-+                            aboutLinkCell.setTextAndValue(value, LocaleController.getString(R.string.UserBio), getUserConfig().isPremium() || xie.fa.gram.InuConfig.CLICKABLE_BIO_LINKS.getValue());
++                            aboutLinkCell.setTextAndValue(value, LocaleController.getString(R.string.UserBio), getUserConfig().isPremium() || desu.inugram.InuConfig.CLICKABLE_BIO_LINKS.getValue());
                              currentBio = userInfo != null ? userInfo.about : null;
                          } else {
                              aboutLinkCell.setTextAndValue(LocaleController.getString(R.string.UserBio), LocaleController.getString(R.string.UserBioDetail), false);

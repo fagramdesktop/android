@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 data class ActionRegistration<T : Any>(
     val owner: T,

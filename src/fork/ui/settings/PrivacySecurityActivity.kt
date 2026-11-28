@@ -1,13 +1,13 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.view.View
-import xie.fa.gram.InuConfig
-import xie.fa.gram.SearchRegistry
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.security.BiometricHelper
-import xie.fa.gram.helpers.security.ParanoiaHelper
-import xie.fa.gram.helpers.security.PasscodeHelper
-import xie.fa.gram.helpers.UrlCleanerHelper
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.security.BiometricHelper
+import desu.inugram.helpers.security.ParanoiaHelper
+import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.UrlCleanerHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -20,6 +20,7 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
+import org.telegram.utils.twidget.WidgetMedia
 
 class PrivacySecurityActivity : SettingsPageActivity() {
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuPrivacySecurity)
@@ -81,6 +82,14 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 R.string.InuDisableDraftUpload,
                 R.string.InuDisableDraftUploadInfo,
                 InuConfig.DISABLE_DRAFT_UPLOAD.value
+            )
+        )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_DONT_AUTOPLAY_WIDGETS,
+                R.string.InuDontAutoplayWidgets,
+                R.string.InuDontAutoplayWidgetsInfo,
+                InuConfig.DONT_AUTOPLAY_WIDGETS.value
             )
         )
         items.add(UItem.asShadow(null))
@@ -234,6 +243,12 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 (view as? NotificationsCheckCell)?.isChecked = new
             }
 
+            TOGGLE_DONT_AUTOPLAY_WIDGETS -> {
+                val new = InuConfig.DONT_AUTOPLAY_WIDGETS.toggle()
+                (view as? NotificationsCheckCell)?.isChecked = new
+                if (new) WidgetMedia.inu_onAutoplayDisabled()
+            }
+
             TOGGLE_BIOMETRIC_DELETE_CHAT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.toggle()
                 (view as? NotificationsCheckCell)?.isChecked = new
@@ -332,6 +347,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
         private val TOGGLE_ANTI_DISAPPEARING_MEDIA = InuUtils.generateId()
         private val TOGGLE_BYPASS_CONTENT_RESTRICTIONS = InuUtils.generateId()
         private val TOGGLE_BYPASS_CHANNEL_RESTRICTIONS = InuUtils.generateId()
+        private val TOGGLE_DONT_AUTOPLAY_WIDGETS = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DELETE_CHAT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_LOGOUT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL = InuUtils.generateId()
@@ -352,6 +368,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("anti-disappearing-media", R.string.InuAntiDisappearingMedia, TOGGLE_ANTI_DISAPPEARING_MEDIA),
                 SearchRegistry.Entry("bypass-content-restrictions", R.string.InuBypassContentRestrictions, TOGGLE_BYPASS_CONTENT_RESTRICTIONS),
                 SearchRegistry.Entry("bypass-channel-restrictions", R.string.InuBypassChannelRestrictions, TOGGLE_BYPASS_CHANNEL_RESTRICTIONS),
+                SearchRegistry.Entry("dont-autoplay-widgets", R.string.InuDontAutoplayWidgets, TOGGLE_DONT_AUTOPLAY_WIDGETS),
                 SearchRegistry.Entry("biometric-confirm-delete-chat", R.string.InuBiometricConfirmDeleteChat, TOGGLE_BIOMETRIC_DELETE_CHAT),
                 SearchRegistry.Entry("biometric-confirm-logout", R.string.InuBiometricConfirmLogout, TOGGLE_BIOMETRIC_LOGOUT),
                 SearchRegistry.Entry("biometric-allow-device-credential", R.string.InuBiometricAllowDeviceCredential, TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL),

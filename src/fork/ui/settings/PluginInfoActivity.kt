@@ -1,4 +1,4 @@
-package xie.fa.gram.ui.settings
+package desu.inugram.ui.settings
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -19,23 +19,23 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import xie.fa.gram.InuConfig
-import xie.fa.gram.core.plugins.GrantCatalog
-import xie.fa.gram.core.plugins.GrantTier
-import xie.fa.gram.core.plugins.ObfuscationDetector
-import xie.fa.gram.core.plugins.PluginAsset
-import xie.fa.gram.core.plugins.PluginAssetsParser
-import xie.fa.gram.core.plugins.PluginManifest
-import xie.fa.gram.core.plugins.PluginPermissions
-import xie.fa.gram.core.plugins.SourceObfuscation
-import xie.fa.gram.helpers.InuUtils
-import xie.fa.gram.helpers.plugins.EngineDispatch
-import xie.fa.gram.helpers.plugins.Plugin
-import xie.fa.gram.helpers.plugins.PluginFailure
-import xie.fa.gram.helpers.plugins.PluginManager
-import xie.fa.gram.helpers.plugins.ui.PluginManifestIcons
-import xie.fa.gram.helpers.plugins.ui.PluginUi
-import xie.fa.gram.helpers.theme.M3SectionsHelper
+import desu.inugram.InuConfig
+import desu.inugram.core.plugins.GrantCatalog
+import desu.inugram.core.plugins.GrantTier
+import desu.inugram.core.plugins.ObfuscationDetector
+import desu.inugram.core.plugins.PluginAsset
+import desu.inugram.core.plugins.PluginAssetsParser
+import desu.inugram.core.plugins.PluginManifest
+import desu.inugram.core.plugins.PluginPermissions
+import desu.inugram.core.plugins.SourceObfuscation
+import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.EngineDispatch
+import desu.inugram.helpers.plugins.Plugin
+import desu.inugram.helpers.plugins.PluginFailure
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.ui.PluginManifestIcons
+import desu.inugram.helpers.plugins.ui.PluginUi
+import desu.inugram.helpers.theme.M3SectionsHelper
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaDataController
@@ -68,7 +68,7 @@ class PluginInfoActivity(private val plugin: Plugin) : SettingsPageActivity() {
     override fun getTitle(): CharSequence = plugin.manifest.name
 
     private val onPluginChanged: () -> Unit = {
-        actionBar?.setTitle(plugin.manifest.name)
+        simpleActionBar?.setTitle(plugin.manifest.name)
         listView?.adapter?.update(true)
     }
 
@@ -184,7 +184,7 @@ class PluginInfoActivity(private val plugin: Plugin) : SettingsPageActivity() {
             }
             BUTTON_SETTINGS -> PluginUi.openRegisteredSettings(plugin)
             BUTTON_ASSETS -> PluginAssetsSheet(context, plugin.source, assets).show()
-            BUTTON_SOURCE -> showDialog(PluginSourceSheet(context, plugin.manifest.name, plugin.source))
+            BUTTON_SOURCE -> showDialog(PluginTextSheet.createForSource(context, plugin.manifest.name, plugin.source))
             BUTTON_SHARE -> sharePlugin(this, plugin)
             BUTTON_RELOAD -> PluginManager.reload(plugin)
             BUTTON_REMOVE -> confirmRemovePlugins(
@@ -595,6 +595,7 @@ class PluginInfoHeaderView(context: Context) : LinearLayout(context) {
         meta.visibility = if (metaText.isEmpty()) GONE else VISIBLE
         failureView.text = failure?.describe()
         failureView.visibility = if (failure == null) GONE else VISIBLE
+        failure?.let { failureView.setOnClickListener { _ -> PluginTextSheet.createForFailure(context, manifest.name, it).show() } }
     }
 }
 

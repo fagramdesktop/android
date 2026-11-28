@@ -1,4 +1,4 @@
-package xie.fa.gram.core.plugins
+package desu.inugram.core.plugins
 
 import kotlin.test.assertEquals
 import org.junit.Test

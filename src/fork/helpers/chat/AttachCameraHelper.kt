@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.chat
+package desu.inugram.helpers.chat
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -9,11 +9,11 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
-import xie.fa.gram.InuConfig
-import xie.fa.gram.InuConfig.AttachCameraModeItem.Companion.FAB
-import xie.fa.gram.InuConfig.AttachCameraModeItem.Companion.INSTANT
-import xie.fa.gram.InuConfig.AttachCameraModeItem.Companion.STATIC
-import xie.fa.gram.InuConfig.AttachCameraModeItem.Companion.TAB
+import desu.inugram.InuConfig
+import desu.inugram.InuConfig.AttachCameraModeItem.Companion.FAB
+import desu.inugram.InuConfig.AttachCameraModeItem.Companion.INSTANT
+import desu.inugram.InuConfig.AttachCameraModeItem.Companion.STATIC
+import desu.inugram.InuConfig.AttachCameraModeItem.Companion.TAB
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme

@@ -1,4 +1,4 @@
-package xie.fa.gram.helpers.plugins
+package desu.inugram.helpers.plugins
 
 interface CoreListener {
     /** 0=log 1=info 2=warn 3=error 4=debug, plus [QuickJs.LEVEL_FAULT] */
@@ -65,6 +65,13 @@ interface UiListener {
     /** answers [QuickJs.chatHistoryMenu]: `S` + items json or `E` + message */
     fun uiChatHistoryMenu(requestId: Long, wire: String)
 
+    /** adds the entry, or replaces the content of the one under [token] */
+    fun uiDialogEntrySet(token: Int, json: String): String?
+
+    fun uiDialogEntryRemove(token: Int)
+
+    fun uiOpenDialogEntryMenu(menuId: Long, tapId: Long, itemsJson: String): String?
+
     /** [kind] keeps in sync with rust `icons::KIND_*` */
     fun iconResolves(kind: Int, value: String): Boolean
 
@@ -90,6 +97,8 @@ interface UiListener {
 interface PlatformListener {
     /** [op] keeps in sync with rust `tl::utils::FORMAT_*` */
     fun format(op: Int, value: Long): String
+
+    fun pluralForm(lang: String, n: Int): String
 
     fun openUrl(url: String)
 
@@ -143,6 +152,23 @@ interface TranslationListener {
 
     /** answers [QuickJs.dispatchTranslation]: `S` and a json array of `{text, entities}`, or `E` and a reason */
     fun translationResult(dispatchId: Long, wire: String)
+}
+
+/** `filterMessages` */
+interface MessageFiltersListener {
+    /** called from inside the engine; [needs] is rust's `NEEDS_*` bits, 0 once the plugin has no filters */
+    fun messageFiltersChanged(needs: Int)
+}
+
+/** `registerTextEntity` */
+interface TextEntitiesListener {
+    /** called from inside the engine; [needs] is rust's `filters::NEEDS_*` bits, 0 once the plugin has no entities */
+    fun textEntitiesChanged(needs: Int)
+
+    /** answers [QuickJs.dispatchTextEntity]: the callback and its promise are done */
+    fun textEntitySettled(tapId: Long)
+
+    fun uiOpenTextEntityMenu(menuId: Long, tapId: Long, itemsJson: String): String?
 }
 
 /** a separate table in rust from [RpcListener]'s */
@@ -241,4 +267,15 @@ interface NotificationListener {
 
     /** while any token is held, the app posts no notification of its own for [account], or all with [PluginNotifications.ANY_ACCOUNT] */
     fun suppress(token: Int, account: Int, on: Boolean)
+
+    /** a system notification, replaced by a later post with the same `id`. null on success, else a refusal wire */
+    fun notificationPost(token: Int, optionsJson: String): String?
+
+    fun notificationCancel(token: Int)
+
+    /** the notification posted with that `id`, or every one this plugin has shown when [id] is empty */
+    fun notificationCancelById(id: String)
+
+    /** clicks are held until the plugin subscribes, then delivered through [QuickJs.dispatchNotificationClick] */
+    fun notificationListenClicks()
 }
