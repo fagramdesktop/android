@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="InuSettingNotFound">このバージョンの FAgram ではこの設定は利用できません</string>
+    <string name="InuWhatsNewDisabledInfo">**FAgram 設定 › 新機能** からいつでも確認できます</string>
+    <string name="InuPluginsErrorApiVersion">新しい FAgram が必要です（プラグイン API %1$d、このアプリは %2$d）</string>
+</resources>

@@ -145,7 +145,7 @@ object PasscodeHelper {
 
             else -> return false
         }
-        if (host != "inusettings" || key.isNullOrEmpty() || key != getSettingsKey()) return false
+        if ((host != "fasettings" && host != "inusettings") || key.isNullOrEmpty() || key != getSettingsKey()) return false
         activity.actionBarLayout.presentFragment(PasscodeSettingsActivity())
         return true
     }

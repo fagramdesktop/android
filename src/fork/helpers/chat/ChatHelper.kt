@@ -1382,7 +1382,7 @@ object ChatHelper {
         fontAlbum: List<MessageObject> = emptyList(),
         resolveFile: () -> File?,
     ): Boolean {
-        val isSettings = name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX)
+        val isSettings = SettingsBackupHelper.isBackupFilename(name)
         val isPlugin = !isSettings && name.endsWith(".inu.js", ignoreCase = true)
         val isFont = !isSettings && !isPlugin && FontImportHelper.isFontFileName(name)
         val isIconPack = !isSettings && !isPlugin && !isFont && IconPackHelper.isIconPackFileName(name)

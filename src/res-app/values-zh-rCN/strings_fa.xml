@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="InuSettingNotFound">此版本的 FAgram 不支持该设置</string>
+    <string name="InuWhatsNewDisabledInfo">你可以随时在 **FAgram 设置 › 新功能** 中查看</string>
+    <string name="InuPluginsErrorApiVersion">需要更新版本的 FAgram（插件 API %1$d，此应用为 %2$d）</string>
+</resources>

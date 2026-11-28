@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="InuSettingNotFound">Це налаштування недоступне в цій версії FAgram</string>
+    <string name="InuWhatsNewDisabledInfo">Його завжди можна відкрити в **Налаштуваннях FAgram › Що нового**</string>
+    <string name="InuPluginsErrorApiVersion">Потрібна новіша версія FAgram (API плагінів %1$d, у цьому додатку — %2$d)</string>
+</resources>

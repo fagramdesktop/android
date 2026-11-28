@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 object CrashReporter {
     private const val LOG_FILE = "last_crash.log"
     private const val HEAP_DUMP_FILE = "last_heap_dump.hprof"
-    private const val TMP_HEAP_DUMP_PREFIX = "inugram-heap-dump-"
+    private const val TMP_HEAP_DUMP_PREFIX = "fagram-heap-dump-"
     private const val TAIL_BYTES = 200 * 1024L
     private const val ANR_TRACE_BYTES = 256 * 1024
     private const val HEAD_BYTES = 16 * 1024L
@@ -261,7 +261,7 @@ object CrashReporter {
     fun shareCrashLog(activity: LaunchActivity) {
         val src = getLogFile()
         if (!src.exists()) return
-        val shareable = File(AndroidUtilities.getCacheDir().apply { mkdirs() }, "inugram-crash.log")
+        val shareable = File(AndroidUtilities.getCacheDir().apply { mkdirs() }, "fagram-crash.log")
         src.copyTo(shareable, overwrite = true)
         SharePicker.shareFile(activity, shareable, "text/plain", onSent = ::deleteCrashLog)
     }
@@ -322,7 +322,7 @@ object CrashReporter {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/octet-stream"
-            putExtra(Intent.EXTRA_TITLE, "inugram-heap-dump.hprof")
+            putExtra(Intent.EXTRA_TITLE, "fagram-heap-dump.hprof")
         }
         @Suppress("DEPRECATION")
         activity.startActivityForResult(intent, SAVE_HEAP_DUMP_REQUEST)

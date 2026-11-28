@@ -215,7 +215,12 @@ object SettingsBackupHelper {
         }.show()
     }
 
-    const val FILENAME_SUFFIX = ".inu-settings.json"
+    const val FILENAME_SUFFIX = ".fagram-settings.json"
+    const val LEGACY_FILENAME_SUFFIX = ".inu-settings.json"
+
+    fun isBackupFilename(name: String): Boolean =
+        name.endsWith(FILENAME_SUFFIX, ignoreCase = true) ||
+            name.endsWith(LEGACY_FILENAME_SUFFIX, ignoreCase = true)
 
     fun startImportFromFile(fragment: BaseFragment, file: File) {
         Utilities.globalQueue.postRunnable {

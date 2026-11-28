@@ -1,12 +1,12 @@
-# Inugram
+# FAgram
 
-> there are many tga forks, but this one is mine
+> A feature-rich Telegram Android client built on the Inugram patchset.
 
-a very cool and dog-pilled fork (or rather, *patchset*, see below) of Telegram Android
+FAgram extends [Inugram](https://github.com/inugram) (a patchset-based Telegram Android client) with additional customizations and QoL features kept cleanly in `patches/fa/`.
 
 ## primary goals
 
-this fork is primarily intended for long-term Telegram users who want a clean and robust exparience without all the bloat.
+this fork is primarily intended for long-term Telegram users who want a clean and robust experience without all the bloat.
 
 you can expect:
 - removed annoyances
@@ -14,22 +14,13 @@ you can expect:
 - ui tweaks to make it look prettier and cleaner
 - opinionated defaults
 
-all that while still allowing users to disable our custom tweaks to (mostly) achieve the stock experience (but why?)
+all that while still allowing users to disable our custom tweaks to (mostly) achieve the stock experience.
 
 see [FEATURES.md](FEATURES.md) for a non-exhaustive list of what's added/tweaked/fixed (kept in sync as patches land).
 
-### why should i use this over whatevergram?
-
-i don't know. maybe you shouldn't.
-
-inugram exists primarily for my own personal use, because i got tired of the bloat (and lack of transparency) that most forks are, and latest stock is borderline unusable.
-and apparently my vision for a good ui/ux client and declutter aligns well with many long-term telegram users who spend hours in the app daily, so here we are.
-
-feel free to fork this repo and remove patches you don't like or add your own, or even "steal" the features you like to your own fork. i really don't care.
-
 ## patchset, not a fork
 
-unlike most alternative clients based on Telegram Android, Inugram is a patchset.
+unlike most alternative clients based on Telegram Android, FAgram / Inugram is a patchset.
 it is not a fork in the traditional sense, but rather a collection of patches applied to the stock codebase.
 
 a few advantages of such approach:

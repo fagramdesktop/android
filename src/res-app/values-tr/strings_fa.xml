@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="InuSettingNotFound">Bu ayar FAgram\'ın bu sürümünde mevcut değil</string>
+    <string name="InuWhatsNewDisabledInfo">Onları her zaman **FAgram Ayarları › Yenilikler** bölümünden okuyabilirsiniz</string>
+    <string name="InuPluginsErrorApiVersion">Daha yeni bir FAgram gerekiyor (eklenti API\'si %1$d, bu uygulamada %2$d)</string>
+</resources>

@@ -217,6 +217,31 @@ export const forkSyncFiles: ForkSyncFile[] = [
     source: 'src/res/values-uk/strings_inu.xml',
     target: 'TMessagesProj/src/main/res/values-uk',
   },
+  // FAgram app-module resource overrides (kept outside upstream strings_inu.xml to avoid conflicts)
+  {
+    source: 'src/res-app/values/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values',
+  },
+  {
+    source: 'src/res-app/values-ru/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values-ru',
+  },
+  {
+    source: 'src/res-app/values-ja/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values-ja',
+  },
+  {
+    source: 'src/res-app/values-zh-rCN/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values-zh-rCN',
+  },
+  {
+    source: 'src/res-app/values-tr/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values-tr',
+  },
+  {
+    source: 'src/res-app/values-uk/strings_fa.xml',
+    target: 'TMessagesProj_App/src/main/res/values-uk',
+  },
   {
     source: 'src/res/drawable/icplaceholder.jpg',
     target: 'TMessagesProj/src/main/res/drawable',

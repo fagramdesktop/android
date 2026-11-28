@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="InuSettingNotFound">This setting is not available in this version of FAgram</string>
+    <string name="InuPluginsErrorApiVersion">Needs a newer FAgram (plugin API %1$d, this app has %2$d)</string>
+    <string name="InuExtraDebugLogs">[FAgram] Extra debug logs</string>
+</resources>

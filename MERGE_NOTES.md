@@ -47,3 +47,45 @@ Dropped `patches/fa/folders-bottom-bar.patch` and `src/fork/helpers/dialogs/Fold
     - `TranslateController.java`: added `!(MessageObject.getMedia(messageObject) instanceof TLRPC.TL_messageMediaWidget) &&`. Kept widget check with `!MessageObject.inu_isRestrictedMessage(messageObject)`.
     - `ChatMessageCell.java`: added `!messageObject.linksHidden &&` and merged `reactionsLayoutInBubble` caption offset branches. Updated all remaining `!messageObject.isRestrictedMessage` checks to `!MessageObject.inu_isRestrictedMessage(messageObject)`.
 19. **`quote-sqlite-linker-script.patch`** *(new, last in `patches/fa/series`)* — Quotes `"INPUT(\"${stockLib.absolutePath}\")\n"` in `TMessagesProj_App/build.gradle` so `cargo-ndk` / `ld.lld` works when the repo path contains spaces. **Upstream bug to report** in Inugram's `patches/feature/plugins.patch`.
+
+---
+
+## 3. Task 1: Last.fm Diagnosis, Fixes & Unit Tests
+
+### Root Causes Found
+1. **Local builds had empty `BuildConfig.LASTFM_API_KEY` + personal-key fallback gap**: `LastFmStorage.resolveApiKey()` only used `personalApiKey` when `isSelf == true`, so when `BuildConfig.LASTFM_API_KEY` was empty (local build without `LASTFM_API_KEY` env / `local.properties`), viewing another user's profile failed with `"No Last.fm API key available"` even if a personal API key was configured. Additionally, `TMessagesProj/build.gradle` read `local.properties` / `System.getenv("LASTFM_API_KEY")` directly instead of using Gradle `providers.fileContents(...)` / `providers.environmentVariable(...)`, which can go stale with `org.gradle.configuration-cache=true`.
+2. **Bio sync silently dropped when `userFull == null`**: `LastFmBioSyncHelper.syncNow()` returned early if `messagesController.getUserFull(clientUserId) == null` without requesting `loadFullUser(...)` + waiting for `userInfoDidLoad`.
+3. **15s polling blocked by 15s API cache**: `NowPlayingCardView.pollRunnable` called `fetchTrack(false)` every `15_000L` ms against a `15_000L` ms `CACHE_TTL_MS` in `LastFmApiClient`, so timer jitter (`now - cached.timestamp < 15_000L`) could skip polls; `LastFmApiClient` also cached `null` failures for 15s and settings edits didn't clear the cache.
+4. **Profile UI didn't refresh Last.fm row on bio/settings changes**: `ProfileActivity.DiffCallback.areContentsTheSame()` didn't check `inu_lastFmUsername` changes, `ProfileActivity.onResume()` didn't recompute `inu_lastFmUsername` on self profile, and `InuSettingsActivity` dropped `currentAccount` when opening `UserProfileSettingsActivity`.
+
+### Fixes Applied
+- Extracted pure-JVM bio-tag, URL/User-Agent, key-resolution, and JSON response parsing into `src/core/src/main/kotlin/desu/inugram/core/lastfm/LastFmCore.kt` with 13 unit tests in `src/core/src/test/kotlin/desu/inugram/core/lastfm/LastFmCoreTest.kt`.
+- Wired `LastFmCore` into `LastFmStorage`, `LastFmApiClient` (added `forceRefresh`, `clearCache()`, no negative caching, structured `ApiError` handling), `LastFmBioSyncHelper` (`loadFullUser` + one-shot `userInfoDidLoad` retry), `ProfileHelper`, `NowPlayingCardView`, and `InuSettingsActivity`.
+- Updated `fa__lastfm-now-playing` (`TMessagesProj/build.gradle` configuration-cache-safe `providers` + `ProfileActivity.java` `DiffCallback`/`userInfoDidLoad`/`onResume` refresh).
+- Added `Log.d("FAgramLastFm", ...)` trace logging (no secrets) across all stages.
+
+---
+
+## 4. Task 2: Inugram Branding Audit & Classification
+
+### (a) User-Visible / External → Replaced with FAgram
+| Location | Before | After |
+|---|---|---|
+| `src/res-app/values*/strings_fa.xml` (`InuSettingNotFound`, 6 locales) | `"Inugram"` | `"FAgram"` |
+| `src/res-app/values-{ru,uk,tr,ja,zh-rCN}/strings_fa.xml` (`InuWhatsNewDisabledInfo`, 5 locales) | `"Inugram"` | `"FAgram"` |
+| `src/res-app/values*/strings_fa.xml` (`InuPluginsErrorApiVersion`, 6 locales) | `"Inugram"` | `"FAgram"` |
+| `src/res-app/values/strings_fa.xml` (`InuExtraDebugLogs`) | `"[Inu] Extra debug logs"` | `"[FAgram] Extra debug logs"` |
+| `src/fork/helpers/LogsHelper.kt` | `"inugram-log.txt"`, `"inugram-logs.zip"` | `"fagram-log.txt"`, `"fagram-logs.zip"` |
+| `src/fork/helpers/CrashReporter.kt` | `"inugram-heap-dump-"`, `"inugram-crash.log"`, `"inugram-heap-dump.hprof"` | `"fagram-heap-dump-"`, `"fagram-crash.log"`, `"fagram-heap-dump.hprof"` |
+| `src/fork/helpers/plugins/platform/PluginXposed.kt` | `"xposed: Inugram is in LSPosed scope..."` | `"xposed: FAgram is in LSPosed scope..."` |
+| `src/fork/helpers/cloud/SettingsBackupHelper.kt` & `ChatHelper.kt` | `".inu-settings.json"` | `".fagram-settings.json"` (still imports legacy `.inu-settings.json`) |
+| `src/fork/ui/settings/PasscodeSettingsActivity.kt` & `PasscodeHelper.kt` | `"https://t.me/inusettings/..."` | `"https://t.me/fasettings/..."` (still accepts legacy `inusettings` host) |
+| `README.md` | `# Inugram` | `# FAgram` (credits upstream Inugram patchset) |
+
+### (b) Internal / Protocol / Upgrade-Compat / Legal Attribution → Kept
+- `InuAboutDescription` (all locales) — legally/properly credits upstream Inugram patchset.
+- Internal Kotlin/Java/JNI/Rust package `desu.inugram.*`, class/method/field/resource names (`InuConfig`, `InuHooks`, `inu_*`, `R.string.Inu*`, `R.drawable.inu_*`, Manifest component names `desu.inugram.*`) — avoids upstream patch conflicts.
+- SharedPreferences (`"inugram"`, `"inugram_hidden"`, `"inugram_passcode"`, `"inugram_notifications"`, `"inugram_wallet"`, `"inugram_packless_stickers"`) & `PluginFs.STORE = "inugram_plugins"` — preserves existing user settings/plugins across upgrades.
+- Internal Intent actions (`desu.inugram.RELOAD_THEME`, `desu.inugram.action.*`, `desu.inugram.plugins.DEV`, `desu.inugram.helpers.update.ApkInstaller.STATUS`), `InuHooks` legacy `"Inugram"` → `"FAgram"` download-dir migration, and `UpdateHelper.APK_RE` `^(?:inugram|fagram)-...`.
+- `@inugram/cli` & `@inugram/plugin-types` SDK packages (plugin ecosystem compatibility; root `package.json` `"name"` is already `"fagram"`).
+- Firebase `google-services.json` (`inugram-5dcad`) with `package_name` `xie.fa.gram` / `xie.fa.gram.beta` in `patches/fa/branding.patch`.
