@@ -224,8 +224,8 @@ jobs:
           CCACHE_SLOPPINESS: time_macros,file_macro,include_file_mtime,include_file_ctime,locale,system_headers
           CCACHE_BASEDIR: ${{ github.workspace }}/${{ matrix.worktree }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-          TELEGRAM_API_ID: ${{ secrets.TG_APP_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TG_APP_HASH }}
+          TG_APP_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TG_APP_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: ./gradlew --no-daemon :TMessagesProj_App:assembleRelease
 
       - name: Show ccache stats

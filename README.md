@@ -150,7 +150,7 @@ Telegram displays the app title registered on [my.telegram.org](https://my.teleg
 
 1. Log in at [my.telegram.org](https://my.telegram.org) → **API development tools**, and register an app titled **FAgram** (Android).
 2. **Local debug builds:** add `tg.app_id=<id>` and `tg.app_hash=<hash>` to `worktree/local.properties` (or export `TG_APP_ID` / `TG_APP_HASH` in your shell). Local debug builds fall back to a default dev ID if unset; **release builds and CI (`CI=true`) fail fast** if unset.
-3. **CI / Release builds:** set repository secrets `TG_APP_ID` and `TG_APP_HASH` in GitHub Actions (consumed by `.github/workflows/build.yml`).
+3. **CI / Release builds:** set repository secrets `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` in GitHub Actions (consumed by `.github/workflows/build.yml` as `TG_APP_ID` / `TG_APP_HASH`).
 
 ## acknowledgements
 

@@ -311,15 +311,15 @@ index 0000000..0000000 100644
                  builder.setItems(noforwards ? new CharSequence[] {LocaleController.getString(R.string.Open)} : new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
                      if (which == 0) {
                          if (str.startsWith("video?")) {
-@@ -38208,7 +38211,7 @@ public class ChatActivity extends BaseFragment implements
-             }
-             return;
+@@ -38210,7 +38213,7 @@ public class ChatActivity extends BaseFragment implements
          }
--        boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
-+        boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && MessageObject.inu_isNoForwards(messageObject.messageOwner));
+         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
          if (url instanceof URLSpanMono) {
-             if (!noforwards || getDialogId() == UserObject.VERIFY) {
+-            if (!noforwards || getDialogId() == UserObject.VERIFY) {
++            if (!noforwards || desu.inugram.InuConfig.BYPASS_CONTENT_RESTRICTIONS.getValue() || getDialogId() == UserObject.VERIFY) {
                  ((URLSpanMono) url).copyToClipboard();
+                 UndoView undoView = getUndoView();
+                 if (undoView != null) {
 @@ -40587,7 +40590,7 @@ public class ChatActivity extends BaseFragment implements
          msg.ttl_period = omsg.ttl_period;
          msg.quick_reply_shortcut_id = omsg.quick_reply_shortcut_id;
