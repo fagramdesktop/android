@@ -1,0 +1,131 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Burhanverse <contact@burhanverse.eu.org>
+Date: Sat, 28 Nov 2026 18:03:05 +0530
+Subject: Make Telegram APP_ID/APP_HASH configurable and update FAgram client identity
+
+---
+ TMessagesProj/build.gradle                    | 52 +++++++++++++++++++
+ .../org/telegram/messenger/BuildVars.java     |  6 +--
+ .../org/telegram/ui/SessionsActivity.java     |  2 +-
+ 3 files changed, 56 insertions(+), 4 deletions(-)
+
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index 0000000..0000000 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -204,6 +204,30 @@ tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('bui
+     dependsOn buildInuWalletEngine
+ }
+ 
++def faLocalPropsText = providers.fileContents(rootProject.layout.projectDirectory.file('local.properties')).asText.orNull
++def faLocalProps = new Properties()
++if (faLocalPropsText) {
++    faLocalProps.load(new java.io.StringReader(faLocalPropsText))
++}
++def tgAppIdRaw = (faLocalProps.getProperty('tg.app_id') ?: providers.environmentVariable('TG_APP_ID').orNull ?: '').trim()
++def tgAppHashRaw = (faLocalProps.getProperty('tg.app_hash') ?: providers.environmentVariable('TG_APP_HASH').orNull ?: '').trim()
++def tgAppIdParsed = 0
++def tgAppIdInvalid = false
++if (!tgAppIdRaw.isEmpty()) {
++    try {
++        tgAppIdParsed = Integer.parseInt(tgAppIdRaw)
++        if (tgAppIdParsed <= 0) tgAppIdInvalid = true
++    } catch (NumberFormatException ignored) {
++        tgAppIdInvalid = true
++    }
++}
++def hasConfiguredTgCreds = !tgAppIdInvalid && tgAppIdParsed > 0 && !tgAppHashRaw.isEmpty()
++def isCiBuild = 'true'.equalsIgnoreCase((providers.environmentVariable('CI').orNull ?: '').trim())
++def debugTgAppId = hasConfiguredTgCreds ? tgAppIdParsed : 24432768
++def debugTgAppHash = hasConfiguredTgCreds ? tgAppHashRaw : '081555aafce571f3e4c4b3f9fe653dc1'
++def releaseTgAppId = hasConfiguredTgCreds ? tgAppIdParsed : 0
++def releaseTgAppHash = hasConfiguredTgCreds ? tgAppHashRaw : ''
++
+ android {
+     compileSdkVersion 36
+     buildToolsVersion '36.0.0'
+@@ -285,6 +309,8 @@ android {
+             buildConfigField "boolean", "DEBUG_VERSION", "true"
+             buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
+             buildConfigField "boolean", "BUNDLE", "false"
++            buildConfigField "int", "TG_APP_ID", String.valueOf(debugTgAppId)
++            buildConfigField "String", "TG_APP_HASH", "\"${debugTgAppHash.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+         }
+ 
+         release {
+@@ -299,12 +325,38 @@ android {
+             buildConfigField "boolean", "DEBUG_VERSION", "false"
+             buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "false"
+             buildConfigField "boolean", "BUNDLE", "false"
++            buildConfigField "int", "TG_APP_ID", String.valueOf(releaseTgAppId)
++            buildConfigField "String", "TG_APP_HASH", "\"${releaseTgAppHash.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+         }
+     }
+ 
+     namespace 'org.telegram.messenger'
+ }
+ 
++final boolean faTgCredsMissing = !hasConfiguredTgCreds
++final boolean faTgAppIdInvalid = tgAppIdInvalid
++final boolean faIsCiBuild = isCiBuild
++tasks.matching { it.name == 'preReleaseBuild' || it.name == 'generateReleaseBuildConfig' }.configureEach {
++    doFirst {
++        if (faTgAppIdInvalid) {
++            throw new GradleException("Invalid TG_APP_ID / tg.app_id: must be a positive integer.")
++        }
++        if (faTgCredsMissing) {
++            throw new GradleException("TG_APP_ID and TG_APP_HASH are required for release builds. Set tg.app_id and tg.app_hash in worktree/local.properties or TG_APP_ID and TG_APP_HASH environment variables.")
++        }
++    }
++}
++tasks.matching { it.name == 'preDebugBuild' || it.name == 'generateDebugBuildConfig' }.configureEach {
++    doFirst {
++        if (faTgAppIdInvalid) {
++            throw new GradleException("Invalid TG_APP_ID / tg.app_id: must be a positive integer.")
++        }
++        if (faIsCiBuild && faTgCredsMissing) {
++            throw new GradleException("TG_APP_ID and TG_APP_HASH are required in CI builds. Configure TG_APP_ID and TG_APP_HASH secrets.")
++        }
++    }
++}
++
+ 
+ def getProps(String propName) {
+     def propsFile = rootProject.file('local.properties')
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+@@ -28,8 +28,8 @@ public class BuildVars {
+     public static String BUILD_DATE = BuildConfig.BUILD_DATE;
+     public static int STOCK_VERSION_CODE = BuildConfig.STOCK_VERSION_CODE;
+ 
+-    public static int APP_ID = 24432768;
+-    public static String APP_HASH = "081555aafce571f3e4c4b3f9fe653dc1";
++    public static int APP_ID = BuildConfig.TG_APP_ID;
++    public static String APP_HASH = BuildConfig.TG_APP_HASH;
+ 
+     // SafetyNet key for Google Identity SDK, set it to empty to disable
+     public static String SAFETYNET_KEY = "";
+@@ -87,7 +87,7 @@ public class BuildVars {
+     private static Boolean betaApp;
+     public static boolean isBetaApp() {
+         if (betaApp == null) {
+-            betaApp = ApplicationLoader.applicationContext != null && "org.telegram.messenger.beta".equals(ApplicationLoader.applicationContext.getPackageName());
++            betaApp = ApplicationLoader.applicationContext != null && "xie.fa.gram.beta".equals(ApplicationLoader.applicationContext.getPackageName());
+         }
+         return betaApp;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
+@@ -758,7 +758,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
+         session.platform = "Android";
+         session.device_model = Build.MANUFACTURER + " " + Build.MODEL;
+         session.system_version = "SDK " + Build.VERSION.SDK_INT;
+-        session.app_name = "Telegram Android";
++        session.app_name = "FAgram";
+         session.app_version = "";
+         try {
+             final PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);

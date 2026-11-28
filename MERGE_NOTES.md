@@ -89,3 +89,30 @@ Dropped `patches/fa/folders-bottom-bar.patch` and `src/fork/helpers/dialogs/Fold
 - Internal Intent actions (`desu.inugram.RELOAD_THEME`, `desu.inugram.action.*`, `desu.inugram.plugins.DEV`, `desu.inugram.helpers.update.ApkInstaller.STATUS`), `InuHooks` legacy `"Inugram"` → `"FAgram"` download-dir migration, and `UpdateHelper.APK_RE` `^(?:inugram|fagram)-...`.
 - `@inugram/cli` & `@inugram/plugin-types` SDK packages (plugin ecosystem compatibility; root `package.json` `"name"` is already `"fagram"`).
 - Firebase `google-services.json` (`inugram-5dcad`) with `package_name` `xie.fa.gram` / `xie.fa.gram.beta` in `patches/fa/branding.patch`.
+
+---
+
+## 5. Task 3: Client Identity, Configurable `TG_APP_ID`/`TG_APP_HASH`, `isBetaApp()` Audit, & `google-services.json` Analysis
+
+### `patches/fa/client-identity.patch` (after `branding.patch` in `patches/fa/series`)
+- `TMessagesProj/build.gradle`: Reads `tg.app_id` / `tg.app_hash` from `worktree/local.properties` or `TG_APP_ID` / `TG_APP_HASH` env vars via configuration-cache-safe `providers.fileContents` / `providers.environmentVariable`. Local debug builds fall back to `24432768` / `081555aafce571f3e4c4b3f9fe653dc1`; release builds and CI (`CI=true`) fail fast with a `GradleException` if unset or invalid.
+- `BuildVars.java`: Wires `APP_ID = BuildConfig.TG_APP_ID` and `APP_HASH = BuildConfig.TG_APP_HASH`; updates `isBetaApp()` to `"xie.fa.gram.beta"`.
+- `SessionsActivity.java`: Updates `createLocalSession()` placeholder `session.app_name` from `"Telegram Android"` to `"FAgram"` (keeping `ConnectionsManager.java` `app_version` format untouched).
+
+### `isBetaApp()` Call-Site Audit (all 6 call sites in `TMessagesProj`, 0 in `src/`)
+1. `BuildVars.java:68`: `useInvoiceBilling()` → `... || isBetaApp() && false || ...` (dead/short-circuited `false`, no effect).
+2. `MessagesController.java:23708`: `getRestrictionReason()` → `(!isStandaloneBuild() && !isBetaApp() || DEBUG_PRIVATE_VERSION)` (bypasses Play Store restriction filtering on beta builds, matching `DEBUG_PRIVATE_VERSION`).
+3. `MessagesController.java:23728`: `isSensitiveContent()` → same benign beta-build check.
+4. `MessageObject.java:672`: `isRestrictedMessage()` → same benign beta-build check.
+5. `MessageObject.java:689`: `isRestrictedMessage()` → same benign beta-build check.
+6. `TONIntroActivity.java:121`: `allowTopUp()` → enables TON top-up button on beta builds alongside standalone/Huawei builds (benign).
+
+### `google-services.json` (`inugram-5dcad`) Ownership & FCM Implications
+- `project_id: "inugram-5dcad"` (`project_number: "1058545853294"`) comes from upstream Inugram's `patches/misc/build-support.patch`. `patches/fa/branding.patch` only changed `package_name` to `xie.fa.gram` and `xie.fa.gram.beta`.
+- **Implication for FCM:** FCM push registration requires the APK's `applicationId` and signing SHA-1/SHA-256 to match an Android OAuth/app entry in the Firebase project (`inugram-5dcad`) whose credentials are in `google-services.json`. Because FAgram uses Inugram's `inugram-5dcad` project without owning that Firebase console, FCM token registration / push delivery on `xie.fa.gram` may fail or be rejected unless FAgram registers its own Firebase project and replaces `google-services.json` (in `patches/fa/branding.patch`).
+
+### Pre-Ship Test Checklist (Device Required)
+1. Test login persistence and existing session behavior on a **secondary account** before shipping a new `TG_APP_ID`.
+2. Open **Settings → Devices / Sessions** and confirm the app appears as `FAgram`.
+3. Verify **FCM push notifications** arrive while the app is backgrounded/closed.
+4. Verify **Last.fm** Now Playing card and **in-app update checker** still work.

@@ -144,6 +144,14 @@ pnpm run lint-patches -- --check
 
 the audit reports later patches that fully revert an earlier patch or delete lines last changed by one. `--check` exits non-zero when it finds either.
 
+## Telegram API Credentials (`TG_APP_ID` / `TG_APP_HASH`)
+
+Telegram displays the app title registered on [my.telegram.org](https://my.telegram.org) for `api_id` on the **Devices / Sessions** screen:
+
+1. Log in at [my.telegram.org](https://my.telegram.org) → **API development tools**, and register an app titled **FAgram** (Android).
+2. **Local debug builds:** add `tg.app_id=<id>` and `tg.app_hash=<hash>` to `worktree/local.properties` (or export `TG_APP_ID` / `TG_APP_HASH` in your shell). Local debug builds fall back to a default dev ID if unset; **release builds and CI (`CI=true`) fail fast** if unset.
+3. **CI / Release builds:** set repository secrets `TG_APP_ID` and `TG_APP_HASH` in GitHub Actions (consumed by `.github/workflows/build.yml`).
+
 ## acknowledgements
 
 - the original [Telegram Android](https://github.com/DrKLO/Telegram) - the basis for this fork

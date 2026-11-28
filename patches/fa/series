@@ -1,4 +1,5 @@
 branding.patch
+client-identity.patch
 disable-ads.patch
 local-premium.patch
 folder-tabs-pill-indicator.patch
