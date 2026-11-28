@@ -1,82 +1,83 @@
 import fs from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { relative } from 'node:path'
 import { parallelMap } from '@fuman/utils'
 import { chalk } from 'zx'
-import { patchesDir, worktreeDir } from '../config.js'
+import { type PatchRoot, patchRoots, rootDir, worktreeDir } from '../config.js'
 import {
   generateStablePatchFromCommit,
   getAllPatchCommitIds,
   getAppliedPatchNames,
+  listAllExportedPatchFiles,
   parsePatchName,
+  readRootSeries,
 } from '../lib.js'
 
 if (process.env.SKIP_PATCH_CHECK) {
   process.exit(0)
 }
 
-async function listExportedPatchFiles(): Promise<string[]> {
-  const out: string[] = []
-  const walk = async (dir: string) => {
-    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => [])
-    for (const entry of entries) {
-      const full = join(dir, entry.name)
-      if (entry.isDirectory()) {
-        await walk(full)
-      } else if (entry.name.endsWith('.patch')) {
-        out.push(full)
-      }
-    }
-  }
-  await walk(patchesDir)
-  return out
-}
-
 const [applied, commitIds] = await Promise.all([
   getAppliedPatchNames(worktreeDir),
   getAllPatchCommitIds(worktreeDir),
 ])
-const expected = new Map<string, { patchName: string, commitId: string }>() // seriesEntry -> info
+const expected = new Map<string, { root: PatchRoot, patchName: string, commitId: string, filePath: string, seriesEntry: string }>() // displayPath -> info
 for (const name of applied) {
   const commitId = commitIds.get(name)
   if (!commitId) throw new Error(`No commit id for applied patch ${name}`)
-  expected.set(parsePatchName(name).seriesEntry, { patchName: name, commitId })
+  const parsed = parsePatchName(name)
+  expected.set(parsed.displayPath, {
+    root: parsed.root,
+    patchName: name,
+    commitId,
+    filePath: parsed.filePath,
+    seriesEntry: parsed.seriesEntry,
+  })
 }
 
-const exportedFiles = await listExportedPatchFiles()
-const exportedEntries = new Set(
-  exportedFiles.map(f => relative(patchesDir, f).replaceAll('\\', '/')),
-)
+const exportedFiles = await listAllExportedPatchFiles()
+const exportedPaths = new Set(exportedFiles.map(f => f.displayPath))
 
 const missing: string[] = []
 const orphaned: string[] = []
 const drifted: string[] = []
+const seriesDrifted: string[] = []
 
 const checks = await parallelMap(
   [...expected],
-  async ([entry, { patchName, commitId }]): Promise<{ kind: 'missing' | 'drift' | 'ok', entry: string, patchName: string }> => {
-    if (!exportedEntries.has(entry)) {
-      return { kind: 'missing', entry, patchName }
+  async ([displayPath, { patchName, commitId, filePath }]): Promise<{ kind: 'missing' | 'drift' | 'ok', displayPath: string, patchName: string }> => {
+    if (!exportedPaths.has(displayPath)) {
+      return { kind: 'missing', displayPath, patchName }
     }
     const [actual, stable] = await Promise.all([
-      fs.readFile(join(patchesDir, entry), 'utf8'),
+      fs.readFile(filePath, 'utf8'),
       generateStablePatchFromCommit(worktreeDir, commitId),
     ])
-    return { kind: actual === stable ? 'ok' : 'drift', entry, patchName }
+    return { kind: actual === stable ? 'ok' : 'drift', displayPath, patchName }
   },
 )
 
 for (const r of checks) {
-  if (r.kind === 'missing') missing.push(`${r.patchName} (expected patches/${r.entry})`)
-  else if (r.kind === 'drift') drifted.push(`${r.patchName} (patches/${r.entry})`)
+  if (r.kind === 'missing') missing.push(`${r.patchName} (expected ${r.displayPath})`)
+  else if (r.kind === 'drift') drifted.push(`${r.patchName} (${r.displayPath})`)
 }
 
-for (const entry of exportedEntries) {
-  if (!expected.has(entry)) {
-    orphaned.push(`patches/${entry}`)
+for (const displayPath of exportedPaths) {
+  if (!expected.has(displayPath)) {
+    orphaned.push(displayPath)
   }
 }
 
-if (missing.length === 0 && orphaned.length === 0 && drifted.length === 0) {
+for (const root of patchRoots) {
+  const actualEntries = (await readRootSeries(root)).map(it => it.entry)
+  const expectedEntries = [...expected.values()]
+    .filter(it => it.root === root)
+    .map(it => it.seriesEntry)
+  if (actualEntries.length !== expectedEntries.length || actualEntries.some((v, i) => v !== expectedEntries[i])) {
+    seriesDrifted.push(relative(rootDir, root.seriesFile).replaceAll('\\', '/'))
+  }
+}
+
+if (missing.length === 0 && orphaned.length === 0 && drifted.length === 0 && seriesDrifted.length === 0) {
   process.exit(0)
 }
 
@@ -86,10 +87,11 @@ function print(label: string, items: string[]) {
   for (const item of items) console.error(`  - ${item}`)
 }
 
-console.error(chalk.red('patches/ is out of sync with the stgit stack:'))
-print('missing from patches/', missing)
+console.error(chalk.red('exported patches are out of sync with the stgit stack:'))
+print('missing from patch roots', missing)
 print('not in stgit stack', orphaned)
 print('content drift', drifted)
+print('series out of sync', seriesDrifted)
 console.error()
 console.error(chalk.yellow('hint: run `pnpm export` to refresh,'))
 console.error(chalk.yellow('      or skip this check entirely via --no-verify'))

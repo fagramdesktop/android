@@ -7,8 +7,36 @@ import { icons as tablerIcons } from '@iconify-json/tabler'
 export const upstreamUrl = 'https://github.com/DrKLO/Telegram'
 export const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const worktreeDir = join(rootDir, 'worktree')
-export const patchesDir = join(rootDir, 'patches')
-export const seriesFile = join(rootDir, 'series')
+export interface PatchRoot {
+  name: string
+  dir: string
+  seriesFile: string
+  layout: 'grouped' | 'flat'
+  /** Required when layout === 'flat' (e.g. 'fa' -> StGit names `fa__<name>`) */
+  prefix?: string
+  /** Allowed group subdirectories when layout === 'grouped' */
+  groups?: string[]
+}
+
+export const patchRoots: PatchRoot[] = [
+  {
+    name: 'inugram',
+    dir: join(rootDir, 'patches'),
+    seriesFile: join(rootDir, 'series'),
+    layout: 'grouped',
+    groups: ['bugfix', 'debloat', 'feature', 'hooks', 'misc'],
+  },
+  {
+    name: 'fa',
+    dir: join(rootDir, 'patches', 'fa'),
+    seriesFile: join(rootDir, 'patches', 'fa', 'series'),
+    layout: 'flat',
+    prefix: 'fa',
+  },
+]
+
+export const patchesDir = patchRoots[0].dir
+export const seriesFile = patchRoots[0].seriesFile
 export const upstreamCommitFile = join(rootDir, 'upstream-commit')
 export const assetsDir = join(rootDir, 'src/res/assets')
 

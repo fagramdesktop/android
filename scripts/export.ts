@@ -1,41 +1,26 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import { parallelMap } from '@fuman/utils'
-import { patchesDir, rootDir, worktreeDir } from './config.js'
+import { patchRoots, rootDir, worktreeDir } from './config.js'
 import {
   cd,
   ensureDir,
   generateStablePatchFromCommit,
   getAllPatchCommitIds,
   getAppliedPatchNames,
+  listPatchFilesInRoot,
   parsePatchName,
   resolveFromRoot,
   step,
   success,
   warn,
-  writeSeries,
+  writeRootSeries,
 } from './lib.js'
 
 interface CacheEntry {
   commitId: string
   hash: string
-}
-
-async function listFilesRecursive(dir: string): Promise<string[]> {
-  const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => [])
-  const files: string[] = []
-
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      files.push(...await listFilesRecursive(fullPath))
-      continue
-    }
-    files.push(fullPath)
-  }
-
-  return files
 }
 
 function hashPatch(patch: string) {
@@ -64,17 +49,17 @@ const exported = await parallelMap(patchNames, async (patchName) => {
   if (!commitId) throw new Error(`No commit id for applied patch ${patchName}`)
 
   const parsed = parsePatchName(patchName)
-  const targetFile = join(patchesDir, parsed.group, `${parsed.name}.patch`)
+  const targetFile = parsed.filePath
   const current = await fs.readFile(targetFile, 'utf8').catch(() => null)
   const cached = cache[patchName]
 
   let patch = current
   if (patch === null || cached?.commitId !== commitId || cached.hash !== hashPatch(patch)) {
-    step(`Exporting ${patchName} -> ${relative(rootDir, targetFile)}`)
+    step(`Exporting ${patchName} -> ${parsed.displayPath}`)
     patch = await generateStablePatchFromCommit(repoDir, commitId)
     regenerated++
     if (patch !== current) {
-      await ensureDir(join(patchesDir, parsed.group))
+      await ensureDir(dirname(targetFile))
       await fs.writeFile(targetFile, patch)
     }
   }
@@ -84,18 +69,33 @@ const exported = await parallelMap(patchNames, async (patchName) => {
   }
 
   nextCache[patchName] = { commitId, hash: hashPatch(patch) }
-  return { seriesEntry: parsed.seriesEntry, targetFile }
+  return { root: parsed.root, seriesEntry: parsed.seriesEntry, targetFile: resolve(targetFile), patchName }
 })
 
+const rootOrder = new Map(patchRoots.map((root, index) => [root, index]))
+let maxRootIdx = -1
+for (const item of exported) {
+  const idx = rootOrder.get(item.root) ?? 0
+  if (idx < maxRootIdx) {
+    warn(`Patch ${item.patchName} (${item.root.name}) is stacked after a later patch root; expected order: ${patchRoots.map(r => r.name).join(' -> ')}`)
+  }
+  maxRootIdx = Math.max(maxRootIdx, idx)
+}
+
 const targetFiles = new Set(exported.map(it => it.targetFile))
-for (const file of await listFilesRecursive(patchesDir)) {
-  if (file.endsWith('.patch') && !targetFiles.has(file)) {
-    step(`Removing stale ${relative(rootDir, file)}`)
-    await fs.unlink(file)
+for (const root of patchRoots) {
+  for (const file of await listPatchFilesInRoot(root)) {
+    if (!targetFiles.has(resolve(file))) {
+      step(`Removing stale ${relative(rootDir, file)}`)
+      await fs.unlink(file)
+    }
   }
 }
 
-await writeSeries(exported.map(it => it.seriesEntry))
+for (const root of patchRoots) {
+  const entries = exported.filter(it => it.root === root).map(it => it.seriesEntry)
+  await writeRootSeries(root, entries)
+}
 await fs.writeFile(cacheFile, JSON.stringify(nextCache))
 
 // warn again because it might get lost in logs

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
-import { patchesDir, rootDir, seriesFile } from './config.js'
-import { success } from './lib.js'
+import { rootDir } from './config.js'
+import { readAllSeries, type SeriesPatch, success } from './lib.js'
 
 const forkDir = join(rootDir, 'src/fork')
 const resDir = join(rootDir, 'src/res')
@@ -50,12 +50,12 @@ function countDiff(lines: string[]) {
   return { added, removed }
 }
 
-async function readPatch(entry: string): Promise<PatchInfo> {
-  const content = await fs.readFile(join(patchesDir, entry), 'utf8')
+async function readPatch(patch: SeriesPatch): Promise<PatchInfo> {
+  const content = await fs.readFile(patch.filePath, 'utf8')
   const lines = content.split(/\r?\n/)
   const subject = parseSubject(lines)
   const { added, removed } = countDiff(lines)
-  return { entry, subject, added, removed }
+  return { entry: patch.displayPath.replace(/^patches\//, ''), subject, added, removed }
 }
 
 function escapeMarkdownCell(value: string) {
@@ -105,10 +105,9 @@ async function countAssets() {
   return (await walk(resDir)).length
 }
 
-const raw = await fs.readFile(seriesFile, 'utf8')
-const entries = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+const seriesPatches = await readAllSeries()
 
-const patches = await Promise.all(entries.map(readPatch))
+const patches = await Promise.all(seriesPatches.map(readPatch))
 const kotlin = await countKotlinSloc()
 const assets = await countAssets()
 

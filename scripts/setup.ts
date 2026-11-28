@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { $ } from 'zx'
-import { worktreeDir as defaultWorktreeDir, ICON_SELECTION, patchesDir, rootDir } from './config.js'
+import { worktreeDir as defaultWorktreeDir, ICON_SELECTION, rootDir } from './config.js'
 import { generateGrants } from './generate-grants.js'
 import { generateTl } from './generate-tl.js'
 import {
@@ -17,9 +17,9 @@ import {
   hasLocalBranch,
   hasStgitStack,
   linkForkSource,
-  patchNameFromSeriesEntry,
+  readAllSeries,
   readPinnedUpstreamCommit,
-  readSeries,
+  type SeriesPatch,
   step,
   success,
   syncSubmodules,
@@ -155,12 +155,11 @@ async function ensureAdGuardFilter() {
   await fs.writeFile(target, await res.text())
 }
 
-async function importSeries(seriesEntries: string[]) {
+async function importSeries(seriesPatches: SeriesPatch[]) {
   const repo = cd(worktreeDir)
-  for (const entry of seriesEntries) {
-    const patchName = patchNameFromSeriesEntry(entry)
-    step(`Importing ${entry} as ${patchName}`)
-    await repo`stg import -n ${patchName} ${join(patchesDir, entry)}`
+  for (const patch of seriesPatches) {
+    step(`Importing ${patch.displayPath} as ${patch.patchName}`)
+    await repo`stg import -n ${patch.patchName} ${patch.filePath}`
   }
 }
 
@@ -173,7 +172,7 @@ async function isStackOnCommit(commit: string) {
   return base.startsWith(commit)
 }
 
-async function ensurePatches(expected: string[], seriesEntries: string[], commit: string) {
+async function ensurePatches(expected: string[], seriesPatches: SeriesPatch[], commit: string) {
   const repo = cd(worktreeDir)
   const existing = await getAllPatchNames(worktreeDir)
   if (!await isStackOnCommit(commit)) {
@@ -181,7 +180,7 @@ async function ensurePatches(expected: string[], seriesEntries: string[], commit
   }
 
   if (existing.length === 0) {
-    await importSeries(seriesEntries)
+    await importSeries(seriesPatches)
   } else if (sameOrder(existing, expected)) {
     // up to date
   } else if (isPrefix(existing, expected)) {
@@ -190,7 +189,7 @@ async function ensurePatches(expected: string[], seriesEntries: string[], commit
       step('Pushing existing patches before import')
       await repo`stg push -a`
     }
-    await importSeries(seriesEntries.slice(existing.length))
+    await importSeries(seriesPatches.slice(existing.length))
   } else {
     throw new Error('Existing StGit stack diverges from series (use --force to reset)')
   }
@@ -202,7 +201,7 @@ async function ensurePatches(expected: string[], seriesEntries: string[], commit
   }
 }
 
-async function forceReimportPatches(seriesEntries: string[], commit: string) {
+async function forceReimportPatches(seriesPatches: SeriesPatch[], commit: string) {
   const repo = cd(worktreeDir)
 
   await assertCleanWorktree('force-reimport')
@@ -229,11 +228,11 @@ async function forceReimportPatches(seriesEntries: string[], commit: string) {
     await repo`stg rebase ${commit}`
   }
 
-  await importSeries(seriesEntries)
+  await importSeries(seriesPatches)
 }
 
 const commit = await readPinnedUpstreamCommit()
-const seriesEntries = (await readSeries()).filter(entry => !pluginless || entry !== 'feature/plugins.patch')
+const seriesPatches = (await readAllSeries()).filter(patch => !pluginless || patch.patchName !== 'feature__plugins')
 
 if (ci) {
   if (hasGitRepo(worktreeDir)) {
@@ -241,18 +240,18 @@ if (ci) {
   }
   await cloneUpstream(worktreeDir, commit, true)
   const repo = cd(worktreeDir)
-  for (const entry of seriesEntries) {
-    step(`Applying ${entry}`)
-    await repo`git apply --index ${join(patchesDir, entry)}`
+  for (const patch of seriesPatches) {
+    step(`Applying ${patch.displayPath}`)
+    await repo`git apply --index ${patch.filePath}`
   }
 } else {
   await ensureWorktree(commit)
   const branchExisted = await ensureBranch(commit)
   await ensureStgitStack(commit, branchExisted, force)
   if (force) {
-    await forceReimportPatches(seriesEntries, commit)
+    await forceReimportPatches(seriesPatches, commit)
   } else {
-    await ensurePatches(seriesEntries.map(patchNameFromSeriesEntry), seriesEntries, commit)
+    await ensurePatches(seriesPatches.map(patch => patch.patchName), seriesPatches, commit)
   }
 }
 

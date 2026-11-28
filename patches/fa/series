@@ -1,0 +1,17 @@
+disable-ads.patch
+local-premium.patch
+folders-bottom-bar.patch
+online-status-indicator.patch
+lastfm-now-playing.patch
+local-folders.patch
+icon-branding.patch
+bot-webview-container-npe.patch
+clickable-bio-links.patch
+update-version-comparison.patch
+members-filter.patch
+unlimited-pinned-chats.patch
+always-show-downloads-button.patch
+anti-screenshot-notification.patch
+anti-disappearing-media.patch
+bypass-content-restrictions.patch
+bypass-channel-restrictions.patch

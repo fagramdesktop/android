@@ -5,8 +5,9 @@ import { glob } from 'tinyglobby'
 import { $, chalk } from 'zx'
 import {
   forkSyncFiles,
+  type PatchRoot,
+  patchRoots,
   rootDir,
-  seriesFile,
   skippedSubmodules,
   submodulePatches,
   upstreamCommitFile,
@@ -325,8 +326,33 @@ export async function getAllPatchNames(repoDir: string) {
   return await getPatchNames(repoDir, '--all')
 }
 
-export function patchNameFromSeriesEntry(entry: string) {
+export interface SeriesPatch {
+  root: PatchRoot
+  entry: string
+  patchName: string
+  filePath: string
+  displayPath: string
+}
+
+export interface ParsedPatchName {
+  root: PatchRoot
+  group: string
+  name: string
+  seriesEntry: string
+  filePath: string
+  displayPath: string
+}
+
+export function patchNameFromSeriesEntry(entry: string, root: PatchRoot = patchRoots[0]) {
   const normalized = entry.trim().replaceAll('\\', '/')
+  if (root.layout === 'flat') {
+    const match = normalized.match(/^([^/]+)\.patch$/)
+    if (!match || !root.prefix) {
+      throw new Error(`Invalid flat series entry for ${root.name}: ${entry}`)
+    }
+    return `${root.prefix}__${match[1]}`
+  }
+
   const match = normalized.match(/^([^/]+)\/(.+)\.patch$/)
   if (!match) {
     throw new Error(`Invalid series entry: ${entry}`)
@@ -379,30 +405,123 @@ export async function getAllPatchCommitIds(repoDir: string) {
   return map
 }
 
-export function parsePatchName(patchName: string) {
+export function parsePatchName(patchName: string): ParsedPatchName {
   const parts = patchName.split('__').map(part => part.trim()).filter(Boolean)
-  if (parts.length !== 2) {
+  if (parts.length !== 2 || parts[0].includes('/') || parts[1].includes('/')) {
     throw new Error(`Patch name must use "group__name": ${patchName}`)
   }
   const [group, name] = parts
-  return {
-    group,
-    name,
-    seriesEntry: `${group}/${name}.patch`,
+
+  for (const root of patchRoots) {
+    if (root.layout === 'flat' && root.prefix === group) {
+      const seriesEntry = `${name}.patch`
+      const filePath = join(root.dir, seriesEntry)
+      return {
+        root,
+        group,
+        name,
+        seriesEntry,
+        filePath,
+        displayPath: relative(rootDir, filePath).replaceAll('\\', '/'),
+      }
+    }
+    if (root.layout === 'grouped' && (!root.groups || root.groups.includes(group))) {
+      const seriesEntry = `${group}/${name}.patch`
+      const filePath = join(root.dir, group, `${name}.patch`)
+      return {
+        root,
+        group,
+        name,
+        seriesEntry,
+        filePath,
+        displayPath: relative(rootDir, filePath).replaceAll('\\', '/'),
+      }
+    }
   }
+
+  throw new Error(`Unknown patch group "${group}" in patch name: ${patchName}`)
 }
 
-export async function writeSeries(entries: string[]) {
-  await fs.writeFile(seriesFile, entries.length > 0 ? `${entries.join('\n')}\n` : '')
-  step(`Wrote ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} to series`)
+export async function writeRootSeries(root: PatchRoot, entries: string[]) {
+  await ensureDir(dirname(root.seriesFile))
+  await fs.writeFile(root.seriesFile, entries.length > 0 ? `${entries.join('\n')}\n` : '')
+  step(`Wrote ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} to ${relative(rootDir, root.seriesFile)}`)
 }
 
-export async function readSeries() {
-  const raw = await fs.readFile(seriesFile, 'utf8').catch(() => '')
+export async function readRootSeries(root: PatchRoot): Promise<SeriesPatch[]> {
+  const raw = await fs.readFile(root.seriesFile, 'utf8').catch(() => '')
   return raw
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean)
+    .map((entry) => {
+      const filePath = join(root.dir, entry)
+      return {
+        root,
+        entry,
+        patchName: patchNameFromSeriesEntry(entry, root),
+        filePath,
+        displayPath: relative(rootDir, filePath).replaceAll('\\', '/'),
+      }
+    })
+}
+
+export async function readAllSeries(): Promise<SeriesPatch[]> {
+  const all: SeriesPatch[] = []
+  for (const root of patchRoots) {
+    all.push(...await readRootSeries(root))
+  }
+  return all
+}
+
+export async function writeSeries(entries: string[]) {
+  await writeRootSeries(patchRoots[0], entries)
+}
+
+export async function readSeries() {
+  return (await readRootSeries(patchRoots[0])).map(item => item.entry)
+}
+
+export async function listPatchFilesInRoot(root: PatchRoot): Promise<string[]> {
+  const nestedRootDirs = new Set(
+    patchRoots
+      .filter(other => other !== root)
+      .map(other => resolve(other.dir)),
+  )
+
+  const files: string[] = []
+  const walk = async (dir: string) => {
+    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => [])
+    for (const entry of entries) {
+      const fullPath = join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (nestedRootDirs.has(resolve(fullPath))) continue
+        await walk(fullPath)
+        continue
+      }
+      if (entry.name.endsWith('.patch')) {
+        files.push(fullPath)
+      }
+    }
+  }
+
+  await walk(root.dir)
+  return files
+}
+
+export async function listAllExportedPatchFiles(): Promise<Array<{ root: PatchRoot, filePath: string, displayPath: string }>> {
+  const results: Array<{ root: PatchRoot, filePath: string, displayPath: string }> = []
+  for (const root of patchRoots) {
+    const files = await listPatchFilesInRoot(root)
+    for (const filePath of files) {
+      results.push({
+        root,
+        filePath,
+        displayPath: relative(rootDir, filePath).replaceAll('\\', '/'),
+      })
+    }
+  }
+  return results
 }
 
 export async function resolvePatchName(repoDir: string, identifier: string) {
@@ -412,8 +531,9 @@ export async function resolvePatchName(repoDir: string, identifier: string) {
     return direct
   }
 
-  const fallback = identifier.includes('/')
-    ? patchNames.find(patchName => patchName === identifier.replace('/', '__'))
+  const normalized = identifier.replace(/\.patch$/, '')
+  const fallback = normalized.includes('/')
+    ? patchNames.find(patchName => patchName === normalized.replace('/', '__'))
     : null
 
   if (fallback) {

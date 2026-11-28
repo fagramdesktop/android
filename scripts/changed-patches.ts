@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { $, chalk } from 'zx'
-import { rootDir } from './config.js'
+import { patchRoots, rootDir } from './config.js'
 
 $.verbose = false
 
@@ -33,7 +33,11 @@ function extractChanges(patch: string) {
 
 const git = $({ cwd: rootDir })
 
-const names = (await git`git diff --name-only -- patches/*.patch`).stdout.split('\n').filter(Boolean)
+const rootDirs = [...new Set(patchRoots.map(r => relative(rootDir, r.dir).replaceAll('\\', '/')))]
+const names = (await git`git diff --name-only -- ${rootDirs}`)
+  .stdout
+  .split('\n')
+  .filter(name => name.endsWith('.patch'))
 
 const contentChanged: string[] = []
 const contextMoved: string[] = []

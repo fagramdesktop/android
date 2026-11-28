@@ -9,6 +9,7 @@
     "generate-icon-packs": "tsx scripts/generate-icon-packs.ts",
     "generate-tl": "tsx scripts/generate-tl.ts",
     "export": "tsx scripts/export.ts",
+    "new-fa-patch": "tsx scripts/new-fa-patch.ts",
     "rebase": "tsx scripts/rebase.ts",
     "find-patches": "tsx scripts/find-patches.ts",
     "lint-patches": "tsx scripts/lint-patches.ts",

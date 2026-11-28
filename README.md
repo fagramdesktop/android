@@ -49,8 +49,10 @@ the patchset is managed using stgit and a few supporting scripts in `scripts/`.
 - `src/vendor`: third-party code copied in as-is
 - `src/res`: our custom resources
 - `sdk`: the plugin sdk - the api typings (`sdk/types`) and the author-facing cli (`sdk/cli`)
-- `patches/`: stock patches
-- `series`: patch apply order
+- `patches/`: upstream Inugram stock patches
+- `series`: Inugram patch apply order
+- `patches/fa/`: FAgram-specific stock patches (flat layout, applied after Inugram patches)
+- `patches/fa/series`: FAgram patch apply order
 - `upstream-commit`: pinned Telegram commit
 - `worktree/`: local Telegram checkout, gitignored
 - `worktree-pluginless/`: separate checkout prepared by `setup --pluginless`, gitignored. should not be used for development.
@@ -67,7 +69,7 @@ patches are grouped by their type:
 
 each patch strives to be small and self-contained. as a rule of thumb, we should be able to remove a patch and still have the app build, although this is not always possible.
 
-in stgit, patch names are delimited using double underscore, e.g. `patches/misc/whatever.patch` becomes `misc__whatever` in stgit.
+in stgit, Inugram patch names are delimited using double underscore, e.g. `patches/misc/whatever.patch` becomes `misc__whatever` in stgit, while FAgram patches use `fa__<name>` and live flat in `patches/fa/<name>.patch`.
 
 ## contributing
 
@@ -99,6 +101,17 @@ Both variants are preprocessed; nested directives are supported, excluded lines 
 preserve line numbers, and malformed directives fail the build.
 
 ### adding a new patch
+
+For FAgram patches (exported to `patches/fa/<name>.patch` and `patches/fa/series`):
+
+```bash
+pnpm run new-fa-patch -- my-patch -m 'my patch description' # creates fa__my-patch in worktree/
+# ...do whatever you need in worktree/...
+stg refresh # to "commit" the worktree changes into the topmost patch
+pnpm run export # to export stgit into patches/fa/ and patches/fa/series
+```
+
+For upstream Inugram-style grouped patches (`patches/<group>/<name>.patch`):
 
 ```bash
 stg new misc__my-patch -m 'my patch description' # to create a patch

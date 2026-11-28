@@ -3,7 +3,8 @@
 ## Repository
 
 Inugram is a **patchset**, not a fork. `worktree/` is stock Telegram with stgit
-patches applied. Fork sources are symlinked into it; `patches/` and `series` are
+patches applied. Fork sources are symlinked into it; `patches/` and `series`
+(plus `patches/fa/` and `patches/fa/series` for FAgram-specific patches) are
 exports, never the source of truth.
 
 Additionally, a separate checkout is prepared by `setup --pluginless` in `./worktree-pluginless/`.
@@ -60,8 +61,13 @@ Explicit user instructions override these defaults.
 
 ## Stock patches and helpers
 
-Patch names: `group__name` → `patches/<group>/<name>.patch`. Propose a name and
-plain-language commit subject for a new patch; do not operate stgit yourself.
+Patch roots are ordered in `scripts/config.ts` (`patchRoots`):
+1. Inugram upstream patches: `group__name` → `patches/<group>/<name>.patch`, ordered in `series`.
+2. FAgram patches: `fa__<name>` → `patches/fa/<name>.patch` (flat), ordered in `patches/fa/series`.
+
+All new FAgram patches must be created with `fa__<name>` (e.g. `pnpm run new-fa-patch -- <name> -m '...'`
+or `stg new fa__<name>`) so they export to `patches/fa/` and upstream Inugram updates never touch them.
+Propose a name and plain-language commit subject for a new patch; do not operate stgit yourself unless asked.
 
 | Group | Use |
 | --- | --- |

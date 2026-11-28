@@ -1,10 +1,7 @@
 import fs from 'node:fs/promises'
-import { join } from 'node:path'
 import { chalk } from 'zx'
-import { patchesDir } from './config.js'
 import {
-  patchNameFromSeriesEntry,
-  readSeries,
+  readAllSeries,
   success,
   warn,
 } from './lib.js'
@@ -189,10 +186,10 @@ if (args.size > 0) {
   throw new Error(`Unknown argument: ${[...args][0]}`)
 }
 
-const seriesEntries = await readSeries()
-const patches = seriesEntries.map(patchNameFromSeriesEntry)
+const seriesPatches = await readAllSeries()
+const patches = seriesPatches.map(patch => patch.patchName)
 const patchContents = await Promise.all(
-  seriesEntries.map(entry => fs.readFile(join(patchesDir, entry), 'utf8')),
+  seriesPatches.map(patch => fs.readFile(patch.filePath, 'utf8')),
 )
 const patchIndexes = new Map(patches.map((patch, index) => [patch, index]))
 
