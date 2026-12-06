@@ -13,7 +13,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Cells.TextDetailSettingsCell
 import org.telegram.ui.Components.BulletinFactory
@@ -90,6 +89,14 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 R.string.InuDontAutoplayWidgets,
                 R.string.InuDontAutoplayWidgetsInfo,
                 InuConfig.DONT_AUTOPLAY_WIDGETS.value
+            )
+        )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_DISABLE_TELEMETRY,
+                R.string.InuDisableTelemetry,
+                R.string.InuDisableTelemetryInfo,
+                InuConfig.DISABLE_TELEMETRY.value
             )
         )
         items.add(UItem.asShadow(null))
@@ -215,53 +222,58 @@ class PrivacySecurityActivity : SettingsPageActivity() {
 
             TOGGLE_RESOLVE_TRACKABLE_REDIRECTS -> {
                 val new = InuConfig.RESOLVE_TRACKABLE_REDIRECTS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_DRAFT_UPLOAD -> {
                 val new = InuConfig.DISABLE_DRAFT_UPLOAD.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_ANTI_SCREENSHOT_NOTIFICATION -> {
                 val new = InuConfig.ANTI_SCREENSHOT_NOTIFICATION.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_ANTI_DISAPPEARING_MEDIA -> {
                 val new = InuConfig.ANTI_DISAPPEARING_MEDIA.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BYPASS_CONTENT_RESTRICTIONS -> {
                 val new = InuConfig.BYPASS_CONTENT_RESTRICTIONS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BYPASS_CHANNEL_RESTRICTIONS -> {
                 val new = InuConfig.BYPASS_CHANNEL_RESTRICTIONS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DONT_AUTOPLAY_WIDGETS -> {
                 val new = InuConfig.DONT_AUTOPLAY_WIDGETS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 if (new) WidgetMedia.inu_onAutoplayDisabled()
+            }
+
+            TOGGLE_DISABLE_TELEMETRY -> {
+                val new = InuConfig.DISABLE_TELEMETRY.toggle()
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BIOMETRIC_DELETE_CHAT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BIOMETRIC_LOGOUT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_LOGOUT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL -> {
                 val new = InuConfig.BIOMETRIC_ALLOW_DEVICE_CREDENTIAL.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
         }
     }
@@ -348,6 +360,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
         private val TOGGLE_BYPASS_CONTENT_RESTRICTIONS = InuUtils.generateId()
         private val TOGGLE_BYPASS_CHANNEL_RESTRICTIONS = InuUtils.generateId()
         private val TOGGLE_DONT_AUTOPLAY_WIDGETS = InuUtils.generateId()
+        private val TOGGLE_DISABLE_TELEMETRY = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DELETE_CHAT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_LOGOUT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL = InuUtils.generateId()
@@ -369,6 +382,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("bypass-content-restrictions", R.string.InuBypassContentRestrictions, TOGGLE_BYPASS_CONTENT_RESTRICTIONS),
                 SearchRegistry.Entry("bypass-channel-restrictions", R.string.InuBypassChannelRestrictions, TOGGLE_BYPASS_CHANNEL_RESTRICTIONS),
                 SearchRegistry.Entry("dont-autoplay-widgets", R.string.InuDontAutoplayWidgets, TOGGLE_DONT_AUTOPLAY_WIDGETS),
+                SearchRegistry.Entry("disable-telemetry", R.string.InuDisableTelemetry, TOGGLE_DISABLE_TELEMETRY),
                 SearchRegistry.Entry("biometric-confirm-delete-chat", R.string.InuBiometricConfirmDeleteChat, TOGGLE_BIOMETRIC_DELETE_CHAT),
                 SearchRegistry.Entry("biometric-confirm-logout", R.string.InuBiometricConfirmLogout, TOGGLE_BIOMETRIC_LOGOUT),
                 SearchRegistry.Entry("biometric-allow-device-credential", R.string.InuBiometricAllowDeviceCredential, TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL),

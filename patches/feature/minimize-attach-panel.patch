@@ -4,16 +4,16 @@ Date: Mon, 31 Aug 2026 22:47:32 +0400
 Subject: allow minimizing the attach panel without discarding the selection
 
 ---
- .../java/org/telegram/ui/ChatActivity.java    |  8 +++--
+ .../java/org/telegram/ui/ChatActivity.java    |  8 +++-
  .../ui/Components/ChatActivityEnterView.java  |  7 ++++
- .../ui/Components/ChatAttachAlert.java        | 34 +++++++++++++++++--
- 3 files changed, 44 insertions(+), 5 deletions(-)
+ .../ui/Components/ChatAttachAlert.java        | 38 +++++++++++++++++--
+ 3 files changed, 48 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14290,8 +14290,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14465,8 +14465,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,19 +27,19 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31020,6 +31023,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31672,6 +31675,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
 +        desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
-         if (openImport && getSendMessagesHelper().getImportingHistory(dialog_id) != null) {
-             ImportingAlert alert = new ImportingAlert(getParentActivity(), null, this, themeDelegate);
+         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
+             // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -642,6 +642,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -47,9 +47,9 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -2882,6 +2883,12 @@ public class ChatActivityEnterView extends FrameLayout implements
-                     if (getAlpha() < 0.5f) return false;
-                     return super.dispatchTouchEvent(event);
+@@ -4253,6 +4254,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     }
+                     super.draw(canvas);
                  }
 +
 +                @Override
@@ -64,18 +64,18 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6164,6 +6164,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-     }
- 
-     public void init() {
+@@ -7862,6 +7862,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             resetForOpen();
+             resetKeyboardMetrics();
+         }
 +        inu_selectionGeneration++;
 +        inu_preservedGeneration = -1;
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -7101,6 +7103,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
- 
-     private boolean confirmationAlertShown = false;
+@@ -9000,6 +9002,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+         scheduleDatePicker = picker != null ? picker.create() : null;
+     }
      protected boolean allowPassConfirmationAlert = false;
 +    private static int inu_selectionGeneration = 0;
 +    private int inu_preservedGeneration = -1;
@@ -93,24 +93,28 @@ index 0000000..0000000 100644
 +            return false;
 +        }
 +        inu_preservedGeneration = -1;
++        if (!isShowing()) {
++            resetForOpen();
++            resetKeyboardMetrics();
++        }
 +        return true;
 +    }
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -7131,7 +7151,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -9029,7 +9053,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
--            AlertDialog dialog =
+-            final AlertDialog dialog =
 +            AlertDialog.Builder builder =
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -7151,8 +7171,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-                     })
-                     .setOnPreDismissListener(di -> {
-                         confirmationAlertShown = false;
+@@ -9045,8 +9069,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                         if (dismissPrompt == di) {
+                             dismissPrompt = null;
+                         }
 -                    })
 -                    .create();
 +                    });
@@ -122,7 +126,7 @@ index 0000000..0000000 100644
 +                    desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge((ChatActivity) this.baseFragment);
 +                });
 +            }
-+            AlertDialog dialog = builder.create();
++            final AlertDialog dialog = builder.create();
+             dismissPrompt = dialog;
              dialog.show();
              TextView button = (TextView) dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-             if (button != null) {

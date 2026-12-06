@@ -1,35 +1,36 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Burhanverse <contact@burhanverse.eu.org>
-Date: Sat, 28 Nov 2026 13:27:35 +0530
+Date: Sun, 6 Dec 2026 06:31:36 +0530
 Subject: Use rounded pill indicator for folder tabs in M3/non-island mode
 
 ---
- .../org/telegram/ui/Components/FilterTabsView.java | 14 +++++++++++---
- 1 file changed, 11 insertions(+), 3 deletions(-)
+ .../telegram/ui/Components/FilterTabsView.java    | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1542,14 +1542,22 @@ public class FilterTabsView extends FrameLayout {
+@@ -1698,14 +1698,23 @@ public class FilterTabsView extends FrameLayout {
  
              final float add = additionalTabWidth / 2f;
  
--            if (desu.inugram.helpers.theme.NonIslandHelper.foldersBar()) {
--                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, height, 0f, inu_indicatorAtTop);
-+            if (desu.inugram.helpers.theme.NonIslandHelper.foldersBar() || desu.inugram.helpers.dialogs.MainTabsHelper.isMaterial()) {
-+                final float pad = dp(FolderHelper.getTabInternalPadding());
+-            if (inu_md3) {
+-                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
++            if (inu_md3 || desu.inugram.helpers.dialogs.MainTabsHelper.isMaterial()) {
++                final float pad = dp(FolderHelper.getTabInternalPadding(inu_displayMode()));
 +                final int pillHeight = dp(32);
++                final int pillTop = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(16);
 +                ((android.graphics.drawable.GradientDrawable) selectorDrawable).setCornerRadii(new float[]{
 +                        dp(16), dp(16), dp(16), dp(16),
 +                        dp(16), dp(16), dp(16), dp(16)});
-+                selectorDrawable.setBounds((int) (indicatorX - pad - add + dp(2)), height / 2 - dp(16), (int) (indicatorX + indicatorWidth + pad + add - dp(2)), height / 2 - dp(16) + pillHeight);
++                selectorDrawable.setBounds((int) (indicatorX - pad - add + dp(2)), pillTop, (int) (indicatorX + indicatorWidth + pad + add - dp(2)), pillTop + pillHeight);
 +                ((android.graphics.drawable.GradientDrawable) selectorDrawable).setColor(Theme.getColor(tabLineColorKey, resourcesProvider));
 +                selectorDrawable.setAlpha((int) (255 * 0.2f));
 +                selectorDrawable.draw(canvas);
              } else {
-                 final int y = height / 2 - dp(14);
-                 selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
+                 final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
+                 selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding(inu_displayMode())) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding(inu_displayMode())) + add), y + dp(28));
                  selectorDrawable.setAlpha(31);
 +                selectorDrawable.draw(canvas);
              }

@@ -73,6 +73,8 @@ declare namespace inu {
       /** `contactHashMap`: `HashMap<String, ContactsController.Contact>` */
       hasNewContactsToImport(checkType: number, contactHashMap: JavaObject, first: boolean, schedule: boolean): void
 
+      channelNewsUpdated(chatId: number): void
+
       chatDidCreated(chatId: number): void
 
       chatDidFailCreate(): void
@@ -171,7 +173,7 @@ declare namespace inu {
       messagesReadContent(dialogId: number, messageIds: JavaObject): void
 
       /** `botInfo`: `TL_bots.BotInfo` */
-      botInfoDidLoad(botInfo: JavaObject, classGuid: number): void
+      botInfoDidLoad(botInfo: JavaObject, classGuid: number, userId?: number): void
 
       /** `userFull`: `TLRPC.UserFull` */
       userInfoDidLoad(userId: number, userFull: JavaObject | null): void
@@ -402,9 +404,6 @@ declare namespace inu {
 
       screenshotTook(): void
 
-      /** Global. `mediaAlbumsSorted`: `ArrayList<MediaController.AlbumEntry>`, `photoAlbumsSorted`: `ArrayList<MediaController.AlbumEntry>` */
-      albumsDidLoad(guid: number, mediaAlbumsSorted: JavaObject, photoAlbumsSorted: JavaObject, cameraAlbumId: number | null): void
-
       /** `audio`: `TLRPC.TL_document | VideoEditedInfo`, `keyframesOrFromDraft`: `ArrayList<Bitmap>` */
       audioDidSent(guid: number, audio: JavaObject | null, filePath: string | null, keyframesOrFromDraft?: boolean | JavaObject, draftLeft?: number, draftRight?: number): void
 
@@ -460,6 +459,10 @@ declare namespace inu {
       themeUploadError(themeInfo: JavaObject, accent: JavaObject | null): void
 
       dialogFiltersUpdated(): void
+
+      dialogFiltersUnreadOnlyChanged(filterId: number): void
+
+      dialogsReadKeptReleased(dialogId: number): void
 
       filterSettingsUpdated(): void
 
@@ -571,6 +574,9 @@ declare namespace inu {
       /** `starGift`: `TL_stars.StarGift` */
       starGiftSoldOut(starGift: JavaObject): void
 
+      /** Global. */
+      onchainOfferBusyChanged(): void
+
       /** Not posted by the app at the moment. */
       updateStories(): void
 
@@ -616,6 +622,8 @@ declare namespace inu {
 
       /** `transactions`: `GramWallet.TransactionsList`, `wallet`: `GramWallet` */
       walletTransactionsUpdate(transactions: JavaObject, wallet: JavaObject): void
+
+      walletStakingUpdate(): void
 
       /** Global. */
       activeAccountChanged(account: number): void
@@ -875,6 +883,8 @@ declare namespace inu {
       communityPendingRequestsUpdate(): void
 
       communitySwitchedCollapsed(chatId: number, collapsed: boolean): void
+
+      aiChatStyleUpdated(dialogId: number): void
     }
 
     /**

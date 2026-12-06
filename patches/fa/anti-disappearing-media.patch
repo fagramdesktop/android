@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -10356,6 +10356,9 @@ public class MessageObject {
+@@ -10391,6 +10391,9 @@ public class MessageObject {
      }
  
      public static boolean shouldEncryptPhotoOrVideo(int currentAccount, TLRPC.Message message) {
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
          if (message != null && message.media != null && (isVoiceDocument(getDocument(message)) || isRoundVideoMessage(message)) && message.media.ttl_seconds == 0x7FFFFFFF) {
              return true;
          }
-@@ -10377,6 +10380,9 @@ public class MessageObject {
+@@ -10412,6 +10415,9 @@ public class MessageObject {
      }
  
      public static boolean isSecretPhotoOrVideo(TLRPC.Message message) {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
          if (message instanceof TLRPC.TL_message_secret) {
              return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || isRoundVideoMessage(message) || isVideoMessage(message)) && message.ttl > 0 && message.ttl <= 60;
          } else if (message instanceof TLRPC.TL_message) {
-@@ -10386,6 +10392,9 @@ public class MessageObject {
+@@ -10421,6 +10427,9 @@ public class MessageObject {
      }
  
      public static boolean isSecretMedia(TLRPC.Message message) {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          if (message instanceof TLRPC.TL_message_secret) {
              return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || isRoundVideoMessage(message) || isVideoMessage(message)) && getMedia(message).ttl_seconds != 0;
          } else if (message instanceof TLRPC.TL_message) {
-@@ -10395,6 +10404,9 @@ public class MessageObject {
+@@ -10430,6 +10439,9 @@ public class MessageObject {
      }
  
      public boolean needDrawBluredPreview() {
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
          if (isRepostPreview) {
              return false;
          }
-@@ -10414,6 +10426,9 @@ public class MessageObject {
+@@ -10449,6 +10461,9 @@ public class MessageObject {
      }
  
      public boolean isSecretMedia() {
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
          if (messageOwner instanceof TLRPC.TL_message_secret) {
              return (((getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto) || isGif()) && messageOwner.ttl > 0 && messageOwner.ttl <= 60 || isVoice() || isRoundVideo() || isVideo());
          } else if (messageOwner instanceof TLRPC.TL_message) {
-@@ -11595,10 +11610,16 @@ public class MessageObject {
+@@ -11631,10 +11646,16 @@ public class MessageObject {
      }
  
      public boolean isVoiceOnce() {
@@ -84,7 +84,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16658,6 +16658,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -16853,6 +16853,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow) {
@@ -94,7 +94,7 @@ index 0000000..0000000 100644
          if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
              return null;
          }
-@@ -16687,6 +16690,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -16882,6 +16885,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private Runnable sendSecretMediaDelete(MessageObject messageObject) {

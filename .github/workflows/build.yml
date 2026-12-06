@@ -75,7 +75,7 @@ jobs:
           dotnet: true
           haskell: true
           large-packages: false
-          swap-storage: true
+          swap-storage: false
 
       - name: Checkout repository
         uses: actions/checkout@v4

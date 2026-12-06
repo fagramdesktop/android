@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Burhanverse <contact@burhanverse.eu.org>
-Date: Sat, 28 Nov 2026 18:03:05 +0530
+Date: Sun, 6 Dec 2026 06:30:50 +0530
 Subject: Make Telegram APP_ID/APP_HASH configurable and update FAgram client identity
 
 ---
@@ -13,9 +13,9 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -204,6 +204,30 @@ tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('bui
-     dependsOn buildInuWalletEngine
- }
+@@ -231,6 +231,30 @@ tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('bui
+ // the prebuilt sqlite is compiled with hidden visibility; plugins link against stock's copy
+ def inuSqliteDir = layout.buildDirectory.dir('inuSqlite').get().asFile
  
 +def faLocalPropsText = providers.fileContents(rootProject.layout.projectDirectory.file('local.properties')).asText.orNull
 +def faLocalProps = new Properties()
@@ -42,9 +42,9 @@ index 0000000..0000000 100644
 +def releaseTgAppHash = hasConfiguredTgCreds ? tgAppHashRaw : ''
 +
  android {
-     compileSdkVersion 36
+     compileSdk 36
      buildToolsVersion '36.0.0'
-@@ -285,6 +309,8 @@ android {
+@@ -306,6 +330,8 @@ android {
              buildConfigField "boolean", "DEBUG_VERSION", "true"
              buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
              buildConfigField "boolean", "BUNDLE", "false"
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -299,12 +325,38 @@ android {
+@@ -320,12 +346,38 @@ android {
              buildConfigField "boolean", "DEBUG_VERSION", "false"
              buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "false"
              buildConfigField "boolean", "BUNDLE", "false"
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
  
      // SafetyNet key for Google Identity SDK, set it to empty to disable
      public static String SAFETYNET_KEY = "";
-@@ -87,7 +87,7 @@ public class BuildVars {
+@@ -85,7 +85,7 @@ public class BuildVars {
      private static Boolean betaApp;
      public static boolean isBetaApp() {
          if (betaApp == null) {

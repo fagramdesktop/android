@@ -10,7 +10,6 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.HintsController
@@ -25,6 +24,7 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuHideAiEditor, InuConfig.HIDE_AI_EDITOR),
             ExpandableBoolGroup.Option(R.string.InuHideMessageSummary, InuConfig.HIDE_MESSAGE_SUMMARY),
             ExpandableBoolGroup.Option(R.string.InuHideIvSummary, InuConfig.HIDE_IV_SUMMARY),
+            ExpandableBoolGroup.Option(R.string.InuHideAiRewriteMenu, InuConfig.HIDE_AI_REWRITE_MENU),
         ),
         sectionId = SECTION_HIDE_AI_FEATURES,
     )
@@ -179,7 +179,7 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
         when (item.id) {
             TOGGLE_HIDE_STORIES -> {
                 val new = InuConfig.HIDE_STORIES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 postNotificationForAllAccounts(NotificationCenter.storiesUpdated)
             }
 
@@ -195,7 +195,7 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_ADS -> {
                 val new = InuConfig.DISABLE_ADS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 showRestartBulletin()
             }
 
@@ -237,27 +237,27 @@ class AnnoyancesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_MOTION_PHOTOS -> {
                 val new = InuConfig.DISABLE_MOTION_PHOTOS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_INTRO_STICKER -> {
                 val new = InuConfig.DISABLE_INTRO_STICKER.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_VOLUME_PLAY_VIDEO -> {
                 val new = InuConfig.DISABLE_VOLUME_PLAY_VIDEO.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_QUICK_SHARE -> {
                 val new = InuConfig.DISABLE_QUICK_SHARE.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_PROFILE_MUSIC_AUTOPLAY -> {
                 val new = InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             BUTTON_CLEAR_HINTS -> {

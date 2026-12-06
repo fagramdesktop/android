@@ -4,15 +4,15 @@ Date: Fri, 6 Nov 2026 22:06:02 +0400
 Subject: fix stale unread mention from breaking "jump to mention" button
 
 ---
- .../telegram/messenger/MessagesStorage.java   | 123 +++++++++++++++++-
+ .../telegram/messenger/MessagesStorage.java   | 167 ++++++++++++++++--
  .../java/org/telegram/ui/ChatActivity.java    |   2 +-
- 2 files changed, 117 insertions(+), 8 deletions(-)
+ 2 files changed, 158 insertions(+), 11 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5952,11 +5952,19 @@ public class MessagesStorage extends BaseController {
+@@ -6703,11 +6703,19 @@ public class MessagesStorage extends BaseController {
          storageQueue.postRunnable(() -> {
              SQLiteCursor cursor = null;
              try {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
                  }
                  cursor.dispose();
                  cursor = null;
-@@ -5986,7 +5994,7 @@ public class MessagesStorage extends BaseController {
+@@ -6737,7 +6745,7 @@ public class MessagesStorage extends BaseController {
                      int topicMentionsCount = 0;
                      cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_mentions FROM topics WHERE did = %d AND topic_id = %d", did, topicId));
                      if (cursor.next()) {
@@ -42,10 +42,47 @@ index 0000000..0000000 100644
                      }
                      cursor.dispose();
                      cursor = null;
-@@ -6006,6 +6014,84 @@ public class MessagesStorage extends BaseController {
+@@ -6757,6 +6765,121 @@ public class MessagesStorage extends BaseController {
          });
      }
  
++    private void inu_dropStoredMentions(ArrayList<TLRPC.Message> messages, LongSparseArray<ArrayList<Integer>> dialogMentionsIdsMap) throws Exception {
++        SQLiteCursor cursor = null;
++        try {
++            for (int b = 0; b < dialogMentionsIdsMap.size(); b++) {
++                long did = dialogMentionsIdsMap.keyAt(b);
++                ArrayList<Integer> ids = dialogMentionsIdsMap.valueAt(b);
++                if (ids.isEmpty()) {
++                    continue;
++                }
++                cursor = database.queryFinalized(String.format(Locale.US, "SELECT mid, read_state FROM messages_v2 WHERE uid = %d AND mid IN(%s)", did, TextUtils.join(",", ids)));
++                while (cursor.next()) {
++                    int mid = cursor.intValue(0);
++                    boolean contentRead = (cursor.intValue(1) & 2) != 0;
++                    ids.remove((Integer) mid);
++                    if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
++                        FileLog.d("InuMn db stored mention not counted did=" + did + " mid=" + mid + " contentRead=" + contentRead);
++                    }
++                    if (!contentRead) {
++                        continue;
++                    }
++                    for (int a = 0; a < messages.size(); a++) {
++                        TLRPC.Message message = messages.get(a);
++                        if (message != null && message.dialog_id == did && message.id == mid) {
++                            message.media_unread = false;
++                        }
++                    }
++                }
++                cursor.dispose();
++                cursor = null;
++            }
++        } finally {
++            if (cursor != null) {
++                cursor.dispose();
++            }
++        }
++    }
++
 +    private void inu_applyOverwrittenMentionReads(ArrayList<TLRPC.Message> messages) throws Exception {
 +        LongSparseArray<ArrayList<Integer>> readMentions = new LongSparseArray<>();
 +        for (int a = 0; a < messages.size(); a++) {
@@ -127,7 +164,7 @@ index 0000000..0000000 100644
      public void markMessageAsMention(long dialogId, int mid) {
          storageQueue.postRunnable(() -> {
              try {
-@@ -6363,6 +6449,7 @@ public class MessagesStorage extends BaseController {
+@@ -7114,6 +7237,7 @@ public class MessagesStorage extends BaseController {
                  if (idx1 == 1) {
                      archivedDialogs.put(user.id, true);
                  }
@@ -135,7 +172,7 @@ index 0000000..0000000 100644
                  if (isUserCollapsedInCommunity(chatsDict, user)) {
                      communities[idx1][idx2]++;
                  } else if (user.bot) {
-@@ -6372,6 +6459,7 @@ public class MessagesStorage extends BaseController {
+@@ -7123,6 +7247,7 @@ public class MessagesStorage extends BaseController {
                  } else {
                      nonContacts[idx1][idx2]++;
                  }
@@ -143,7 +180,30 @@ index 0000000..0000000 100644
                  usersDict.put(user.id, user);
              }
          }
-@@ -9060,17 +9148,17 @@ public class MessagesStorage extends BaseController {
+@@ -7785,11 +7910,12 @@ public class MessagesStorage extends BaseController {
+                 }
+                 if (!isEmpty(mentions)) {
+                     for (int b = 0, N = mentions.size(); b < N; b++) {
++                        long inu_key = mentions.keyAt(b);
+                         ArrayList<Integer> arrayList = mentions.valueAt(b);
+                         ArrayList<Integer> notFoundMentions = new ArrayList<>(arrayList);
+                         String ids = TextUtils.join(",", arrayList);
+-                        long channelId = 0;
+-                        SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, read_state, out, mention, mid, is_channel FROM messages_v2 WHERE mid IN(%s)", ids));
++                        long channelId = -inu_key;
++                        SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, read_state, out, mention, mid, is_channel FROM messages_v2 WHERE mid IN(%s) AND " + (inu_key != 0 ? "uid = " + inu_key : "is_channel = 0"), ids));
+                         while (cursor.next()) {
+                             long did = cursor.longValue(0);
+                             notFoundMentions.remove((Integer) cursor.intValue(4));
+@@ -7807,7 +7933,6 @@ public class MessagesStorage extends BaseController {
+                                     dialogsToUpdateMentions.put(did, Math.max(0, unread_count - 1));
+                                 }
+                             }
+-                            channelId = cursor.longValue(5);
+                         }
+                         cursor.dispose();
+                         if (!notFoundMentions.isEmpty() && channelId != 0) {
+@@ -9829,17 +9954,17 @@ public class MessagesStorage extends BaseController {
          return result[0];
      }
  
@@ -154,26 +214,27 @@ index 0000000..0000000 100644
              try {
                  int result;
                  if (topicId != 0) {
--                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
-+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
+-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
++                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid), COUNT(mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
                  } else {
--                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
-+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
+-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
++                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid), COUNT(mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
                  }
 -                if (cursor.next()) {
 +                if (cursor.next() && cursor.intValue(1) == expectedCount) {
                      result = cursor.intValue(0);
                  } else {
                      result = 0;
-@@ -12716,6 +12804,7 @@ public class MessagesStorage extends BaseController {
+@@ -13485,6 +13610,8 @@ public class MessagesStorage extends BaseController {
                      }
                  }
  
++                inu_dropStoredMentions(messages, dialogMentionsIdsMap);
 +                inu_applyOverwrittenMentionReads(messages);
                  if (!messageIdsMap.isEmpty()) {
                      for (int b = 0, N2 = messageIdsMap.size(); b < N2; b++) {
                          long dialogId = messageIdsMap.keyAt(b);
-@@ -12880,7 +12969,12 @@ public class MessagesStorage extends BaseController {
+@@ -13649,7 +13776,12 @@ public class MessagesStorage extends BaseController {
                          if (isTopic) {
                              statement.bindLong(pointer++, topicId);
                          }
@@ -187,7 +248,7 @@ index 0000000..0000000 100644
                          statement.bindInteger(pointer++, message.send_state);
                          statement.bindInteger(pointer++, message.date);
                          statement.bindByteBuffer(pointer++, data);
-@@ -16554,6 +16648,21 @@ public class MessagesStorage extends BaseController {
+@@ -17323,6 +17455,21 @@ public class MessagesStorage extends BaseController {
                                          }
                                      }
                                  }
@@ -213,7 +274,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -47801,7 +47801,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48609,7 +48609,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

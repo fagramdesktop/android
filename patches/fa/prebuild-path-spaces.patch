@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Burhanverse <contact@burhanverse.eu.org>
+Date: Sun, 6 Dec 2026 07:00:04 +0530
+Subject: Skip C/C++ prefix-map flags when checkout or NDK path contains whitespace
+
+---
+ TMessagesProj/jni/prebuild/common.sh | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
+index 0000000..0000000 100755
+--- a/TMessagesProj/jni/prebuild/common.sh
++++ b/TMessagesProj/jni/prebuild/common.sh
+@@ -103,7 +103,13 @@ native_path() {
+ REPRODUCIBLE_SOURCE_ROOT="${REPRODUCIBLE_SOURCE_ROOT:-/jni}"
+ REPRODUCIBLE_NDK_ROOT="${REPRODUCIBLE_NDK_ROOT:-/android-ndk}"
+ 
+-REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
++REPRODUCIBLE_PATH_FLAGS=""
++if [[ "$JNI_DIR" != *[[:space:]]* ]]; then
++    REPRODUCIBLE_PATH_FLAGS="${REPRODUCIBLE_PATH_FLAGS:+$REPRODUCIBLE_PATH_FLAGS }-ffile-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT"
++fi
++if [[ "$ANDROID_NDK_HOME" != *[[:space:]]* ]]; then
++    REPRODUCIBLE_PATH_FLAGS="${REPRODUCIBLE_PATH_FLAGS:+$REPRODUCIBLE_PATH_FLAGS }-ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
++fi
+ 
+ # Produce final static-library objects directly. Avoid post-build strip/objcopy,
+ # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
