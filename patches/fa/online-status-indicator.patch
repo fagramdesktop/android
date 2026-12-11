@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -2487,6 +2487,9 @@ public class Theme {
+@@ -2509,6 +2509,9 @@ public class Theme {
      public static final int key_actionBarBrowser = colorsCount++;
  
      public static final int key_chats_onlineCircle = colorsCount++;
@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -19775,6 +19775,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -19738,6 +19738,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  avatarImage.setAlpha(avatarAlpha);
                  avatarImage.draw(canvas);
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
      }
  
      private boolean isOnline() {
-@@ -5229,7 +5243,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5231,7 +5245,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              return false;
          }
          if (isDialogCell && currentDialogFolderId == 0 && !stars) {
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
              if (rightFragmentOpenedProgress != 1f && (showTtl || ttlProgress > 0)) {
                  if (timerDrawable == null || (timerDrawable.getTime() != ttlPeriod && ttlPeriod > 0)) {
                      timerDrawable = TimerDrawable.getTtlIconForDialogs(ttlPeriod);
-@@ -5283,9 +5297,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5285,9 +5299,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  canvas.restore();
              }
              if (user != null && !MessagesController.isSupportUser(user) && !user.bot) {
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
                      int top = (int) (storyParams.originalAvatarRect.bottom - dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 6 : 8));
                      int left;
                      if (LocaleController.isRTL) {
-@@ -5296,9 +5321,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5298,9 +5323,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
  
                      Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                      canvas.drawCircle(left, top, dp(7) * onlineProgress, Theme.dialogs_onlineCirclePaint);
@@ -139,7 +139,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6655,7 +6655,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -6676,7 +6676,14 @@ public class ChatActivity extends BaseFragment implements
                              canvas.scale(1f - getSideMenuAlpha(), 1f - getSideMenuAlpha(), imageReceiver.getImageX2(), imageReceiver.getImageY2());
                              canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                          }

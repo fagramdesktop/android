@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -7774,7 +7774,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7753,7 +7753,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void showSearch(boolean show, boolean startFromDownloads, boolean animated) {
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
      }
  
      private void showSearch(boolean show, boolean startFromDownloads, boolean animated, boolean forceNotOnlyDialogs) {
-@@ -10877,7 +10877,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10856,7 +10856,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  break;
              }
          }

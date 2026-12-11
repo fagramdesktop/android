@@ -10,16 +10,19 @@ import android.os.Bundle
 import android.graphics.drawable.Drawable
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.collection.LongSparseArray
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
 import desu.inugram.InuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionKey
 import desu.inugram.helpers.plugins.ui.ActionRow
 import desu.inugram.helpers.plugins.ui.ActionSurface
 import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.chat.BlockedMessagesHelper
@@ -83,6 +86,22 @@ object ProfileHelper {
 
     @JvmStatic
     fun useMaterialProfileActions(): Boolean = InuConfig.MATERIAL_PROFILE_ACTIONS.value
+
+    @JvmStatic
+    fun applyMaterialActionsLayout(row: LinearLayout, width: Int) {
+        if (!useMaterialProfileActions()) return
+        val actions = row.children.filter { it.visibility != View.GONE }.toList()
+        val gap = AndroidUtilities.dp(7f)
+        val slots = maxOf(4, actions.size)
+        val actionWidth = minOf((width - gap * (slots - 1)) / slots, AndroidUtilities.dp(112f))
+        actions.forEachIndexed { index, action ->
+            val lp = action.layoutParams as LinearLayout.LayoutParams
+            lp.width = actionWidth
+            lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+            lp.weight = 0f
+            lp.rightMargin = if (index == actions.lastIndex) 0 else gap
+        }
+    }
 
     @JvmStatic
     fun applyReduceMotionAlpha(openAnimationInProgress: Boolean, diff: Float, vararg views: View?) {
@@ -324,15 +343,16 @@ object ProfileHelper {
             for (row in rows) {
                 val id = PluginActions.optionIdFor(row.key)
                 val cell = if (otherItem.hasSubItem(id)) {
-                    // the cell outlives the engine that drew it, so a reload may have renamed it
-                    val existing = otherItem.getSubItem(id) as? ActionBarMenuSubItem
-                    existing?.setTextAndIcon(row.text, R.drawable.msg_settings_old)
                     otherItem.showSubItem(id)
-                    existing
+                    otherItem.getSubItem(id) as? ActionBarMenuSubItem
                 } else {
                     otherItem.addSubItem(id, R.drawable.msg_settings_old, row.text)
                 }
-                if (cell != null) PluginActions.bindSecondaryCallback(cell, row, state.surface) { otherItem.closeSubMenu() }
+                if (cell != null) {
+                    // the cell outlives the engine that drew it, so a reload may have renamed it
+                    PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
+                    PluginActions.bindSecondaryCallback(cell, row, state.surface) { otherItem.closeSubMenu() }
+                }
             }
             state.shownKeys = keys
         }

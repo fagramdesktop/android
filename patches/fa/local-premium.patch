@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -123,6 +123,9 @@ import org.telegram.ui.community.CommunityChatType;
+@@ -124,6 +124,9 @@ import org.telegram.ui.community.CommunityChatType;
  import org.telegram.ui.community.CommunityUtils;
  import org.telegram.utils.twidget.WidgetMedia;
  
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
  import java.io.File;
  import java.util.ArrayList;
  import java.util.Arrays;
-@@ -586,6 +589,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -587,6 +590,9 @@ public class MessagesController extends BaseController implements NotificationCe
          return config.premiumLocked.get() && !getUserConfig().isPremium();
      }
      public boolean premiumPurchaseBlocked() {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
          return config.premiumLocked.get();
      }
  
-@@ -772,6 +778,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -773,6 +779,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isPremiumUser(TLRPC.User currentUser) {

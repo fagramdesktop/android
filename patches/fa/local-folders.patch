@@ -19,7 +19,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -145,6 +145,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
+@@ -146,6 +146,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  import java.util.stream.Collectors;
  
  import me.vkryl.core.BitwiseUtils;
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
  
  public class MessagesController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
  
-@@ -707,14 +708,27 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -708,14 +709,27 @@ public class MessagesController extends BaseController implements NotificationCe
              return;
          }
          if (!premium) {
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
              }
              lockFiltersInternal();
          } else {
-@@ -728,23 +742,37 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -729,23 +743,37 @@ public class MessagesController extends BaseController implements NotificationCe
          getStoriesController().onPremiumChanged();
      }
  
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
                  }
              }
          }
-@@ -1131,6 +1159,18 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1132,6 +1160,18 @@ public class MessagesController extends BaseController implements NotificationCe
      public static int DIALOG_FILTER_FLAG_CHATLIST = 0x00000200;
      public static int DIALOG_FILTER_FLAG_CHATLIST_ADMIN = 0x00000400;
  
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
      public static class DialogFilter {
          public int id;
          public String name;
-@@ -1154,6 +1194,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1155,6 +1195,9 @@ public class MessagesController extends BaseController implements NotificationCe
          public int localId = dialogFilterPointer++;
          public boolean locked;
  
@@ -133,7 +133,7 @@ index 0000000..0000000 100644
          public boolean includesDialog(AccountInstance accountInstance, long dialogId) {
              MessagesController messagesController = accountInstance.getMessagesController();
              TLRPC.Dialog dialog = messagesController.dialogs_dict.get(dialogId);
-@@ -1230,10 +1273,22 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1231,10 +1274,22 @@ public class MessagesController extends BaseController implements NotificationCe
                      } else if (ChatObject.isChatCollapsedInCommunity(accountInstance.getCurrentAccount(), chat)) {
                          return false;
                      } else if (ChatObject.isChannel(chat) && !chat.megagroup) {
@@ -156,7 +156,7 @@ index 0000000..0000000 100644
                          if ((flags & DIALOG_FILTER_FLAG_GROUPS) != 0) {
                              return true;
                          }
-@@ -2114,9 +2169,25 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2115,9 +2170,25 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                          return 0;
                      });
@@ -182,7 +182,7 @@ index 0000000..0000000 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                      if (remote == 0) {
                          loadRemoteFilters(false);
-@@ -2426,7 +2497,13 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2427,7 +2498,13 @@ public class MessagesController extends BaseController implements NotificationCe
          if (unreadOnlyFilterIds.contains(0)) {
              sortDialogs(null); // the All chats tab may appear with the first folder
          }
@@ -197,7 +197,7 @@ index 0000000..0000000 100644
              SharedConfig.updateChatListSwipeSetting(SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS);
          }
          lockFiltersInternal();
-@@ -2498,6 +2575,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2558,6 +2635,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void removeFilter(DialogFilter filter) {
@@ -521,7 +521,7 @@ index 0000000..0000000 100644
          allTabsWidth += tab.getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
          tabs.add(tab);
      }
-@@ -1935,6 +1940,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -1939,6 +1944,9 @@ public class FilterTabsView extends FrameLayout {
              ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
                  MessagesController.DialogFilter filter = filters.get(a);
@@ -531,7 +531,7 @@ index 0000000..0000000 100644
                  if (filter.isDefault()) {
                      req.order.add(0);
                  } else {
-@@ -2158,7 +2166,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -2162,7 +2170,7 @@ public class FilterTabsView extends FrameLayout {
  
          @Override
          public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -540,7 +540,7 @@ index 0000000..0000000 100644
                  return makeMovementFlags(0, 0);
              }
              return makeMovementFlags(ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, 0);
-@@ -2166,7 +2174,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -2170,7 +2178,7 @@ public class FilterTabsView extends FrameLayout {
  
          @Override
          public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, @NonNull RecyclerView.ViewHolder target) {
@@ -549,7 +549,7 @@ index 0000000..0000000 100644
                  return false;
              }
              adapter.swapElements(source.getAdapterPosition(), target.getAdapterPosition());
-@@ -2174,7 +2182,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -2178,7 +2186,7 @@ public class FilterTabsView extends FrameLayout {
          }
  
          private final Runnable resetDefaultPosition = () ->  {
@@ -612,7 +612,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3638,9 +3638,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3620,9 +3620,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          builder.setMessage(LocaleController.getString(R.string.FilterDeleteAlert));
                          builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                          builder.setPositiveButton(LocaleController.getString(R.string.Delete), (dialog2, which2) -> {
@@ -627,7 +627,7 @@ index 0000000..0000000 100644
                              getMessagesController().removeFilter(dialogFilter);
                              getMessagesStorage().deleteDialogFilter(dialogFilter);
                          });
-@@ -3868,7 +3870,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3850,7 +3852,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  filterTabsView.setIsEditing(true);
                                  showDoneItem(true);
                              })

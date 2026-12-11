@@ -6,19 +6,24 @@ Subject: translator-related features
 ---
  .../messenger/MediaDataController.java        |   2 +-
  .../org/telegram/messenger/MessageObject.java |  13 +-
- .../messenger/TranslateController.java        |  73 +++++--
+ .../messenger/TranslateController.java        |  75 +++++--
  .../telegram/tgnet/ConnectionsManager.java    |   9 +
  .../java/org/telegram/ui/ArticleViewer.java   |  17 +-
  .../telegram/ui/Cells/ChatMessageCell.java    |  38 +++-
  .../ui/Cells/ChatMessageLinkPreview.java      |   4 +-
+ .../org/telegram/ui/Cells/FeedItemCell.java   |   8 +-
  .../ui/Cells/TextSelectionHelper.java         |   1 +
  .../java/org/telegram/ui/ChatActivity.java    | 202 +++---------------
  .../ui/Components/TranslateAlert2.java        |  38 ++--
  .../ui/Components/TranslateAlert3.java        |   5 +-
  .../ui/Components/TranslateButton.java        |   4 +-
  .../telegram/ui/LanguageSelectActivity.java   |   2 +-
+ .../java/org/telegram/ui/NewsActivity.java    |   2 +-
+ .../java/org/telegram/ui/NewsSettings.java    |  11 +-
+ .../org/telegram/ui/NewsSettingsActivity.java |   2 +-
+ .../java/org/telegram/ui/NewsTranslator.java  |  19 +-
  .../org/telegram/ui/web/WebActionBar.java     |   3 +
- 14 files changed, 186 insertions(+), 225 deletions(-)
+ 19 files changed, 216 insertions(+), 239 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 index 0000000..0000000 100644
@@ -37,7 +42,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -3833,7 +3833,7 @@ public class MessageObject {
+@@ -3835,7 +3835,7 @@ public class MessageObject {
      public boolean updateTranslation(boolean force) {
          boolean replyUpdated = replyMessageObject != null && replyMessageObject != this && replyMessageObject.updateTranslation(force);
          TranslateController translateController = MessagesController.getInstance(currentAccount).getTranslateController();
@@ -46,7 +51,7 @@ index 0000000..0000000 100644
          final TLRPC.TL_textWithEntities summarizedText = messageOwner != null && messageOwner.summarizedOpen ? messageOwner.summaryText : null;
          final TLRPC.TL_textWithEntities summarizeTranslatedText = messageOwner != null && messageOwner.summarizedOpen ? messageOwner.translatedSummaryText : null;
          if (
-@@ -3869,6 +3869,7 @@ public class MessageObject {
+@@ -3871,6 +3871,7 @@ public class MessageObject {
              generateCaption();
              return replyUpdated || true;
          } else if (
@@ -54,7 +59,7 @@ index 0000000..0000000 100644
              messageOwner != null &&
              TranslateController.isTranslatable(this) &&
              translateController.isTranslatingDialog(getDialogId()) &&
-@@ -7769,7 +7770,7 @@ public class MessageObject {
+@@ -7772,7 +7773,7 @@ public class MessageObject {
          }
          if (linkDescription == null) {
              if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWebPage && getMedia(messageOwner).webpage instanceof TLRPC.TL_webPage && getMedia(messageOwner).webpage.description != null) {
@@ -63,7 +68,7 @@ index 0000000..0000000 100644
                  String siteName = getMedia(messageOwner).webpage.site_name;
                  if (siteName != null) {
                      siteName = siteName.toLowerCase();
-@@ -7925,8 +7926,9 @@ public class MessageObject {
+@@ -7928,8 +7929,9 @@ public class MessageObject {
          } else if (messageOwner.translatedText != null && translated) {
              captionSummarized = false;
              captionTranslated = true;
@@ -75,7 +80,7 @@ index 0000000..0000000 100644
          } else {
              captionSummarized = false;
              captionTranslated = false;
-@@ -8277,7 +8279,8 @@ public class MessageObject {
+@@ -8280,7 +8282,8 @@ public class MessageObject {
              if (messageOwner.voiceTranscriptionOpen) {
                  return messageOwner.translatedVoiceTranscription != null ? messageOwner.translatedVoiceTranscription.entities : null;
              } else {
@@ -133,7 +138,16 @@ index 0000000..0000000 100644
              return false;
          }
          if (contextTranslateEnabled == null) {
-@@ -770,6 +771,9 @@ public class TranslateController extends BaseController {
+@@ -284,7 +285,7 @@ public class TranslateController extends BaseController {
+             newsTranslations.put(dialogId + "_" + m.id, t);
+         }
+         android.util.Log.d("NEWSTR", "premium=" + getUserConfig().isPremium() + " chatTr=" + isChatTranslateEnabled() + " avail=" + isFeatureAvailable(dialogId) + " hasSetting=" + translatingDialogs.indexOfKey(dialogId) + " hidden=" + isTranslateDialogHidden(dialogId) + " restricted=" + isLanguageRestricted(from) + " chatTo=" + getDialogTranslateTo(dialogId));
+-        if (!getUserConfig().isPremium() || !isChatTranslateEnabled() || !isFeatureAvailable(dialogId)) return;
++        if (!desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount) || !isChatTranslateEnabled() || !isFeatureAvailable(dialogId)) return;
+         if (translatingDialogs.indexOfKey(dialogId) >= 0 || isTranslateDialogHidden(dialogId) || isLanguageRestricted(from)) return;
+         synchronized (this) {
+             translatableDialogs.add(dialogId);
+@@ -866,6 +867,9 @@ public class TranslateController extends BaseController {
          if (messageObject == null || messageObject.messageOwner == null) {
              return;
          }
@@ -143,7 +157,7 @@ index 0000000..0000000 100644
          final long dialogId = messageObject.getDialogId();
          if (!isFeatureAvailable(dialogId)) {
              return;
-@@ -1015,6 +1019,7 @@ public class TranslateController extends BaseController {
+@@ -1111,6 +1115,7 @@ public class TranslateController extends BaseController {
          ArrayList<TLRPC.TL_textWithEntities> messageTexts = new ArrayList<>();
          ArrayList<Utilities.Callback4<Boolean, Integer, TLRPC.TL_textWithEntities, String>> callbacks = new ArrayList<>();
          String language;
@@ -151,7 +165,7 @@ index 0000000..0000000 100644
  
          int delay = GROUPING_TRANSLATIONS_TIMEOUT;
          int symbolsCount;
-@@ -1022,9 +1027,18 @@ public class TranslateController extends BaseController {
+@@ -1118,9 +1123,18 @@ public class TranslateController extends BaseController {
          int reqId = -1;
      }
  
@@ -171,7 +185,7 @@ index 0000000..0000000 100644
          Utilities.Callback4<Boolean, Integer, TLRPC.TL_textWithEntities, String> callback
      ) {
          if (message == null || message.messageOwner == null || message.getId() < 0 || callback == null) {
-@@ -1044,6 +1058,7 @@ public class TranslateController extends BaseController {
+@@ -1140,6 +1154,7 @@ public class TranslateController extends BaseController {
          } else {
              source.text = message.messageOwner.message;
              source.entities = message.messageOwner.entities;
@@ -179,7 +193,7 @@ index 0000000..0000000 100644
          }
  
          PendingTranslation pendingTranslation;
-@@ -1053,7 +1068,7 @@ public class TranslateController extends BaseController {
+@@ -1149,7 +1164,7 @@ public class TranslateController extends BaseController {
                  pendingTranslations.put(dialogId, dialogPendingTranslations = new ArrayList<>());
              }
  
@@ -188,7 +202,7 @@ index 0000000..0000000 100644
                  dialogPendingTranslations.add(pendingTranslation = new PendingTranslation());
              } else {
                  pendingTranslation = dialogPendingTranslations.get(dialogPendingTranslations.size() - 1);
-@@ -1090,6 +1105,7 @@ public class TranslateController extends BaseController {
+@@ -1186,6 +1201,7 @@ public class TranslateController extends BaseController {
              pendingTranslation.messageTexts.add(source);
              pendingTranslation.callbacks.add(callback);
              pendingTranslation.language = language;
@@ -196,7 +210,7 @@ index 0000000..0000000 100644
              pendingTranslation.symbolsCount += messageSymbolsCount;
              final PendingTranslation pendingTranslation1 = pendingTranslation;
              pendingTranslation.runnable = () -> {
-@@ -1104,7 +1120,7 @@ public class TranslateController extends BaseController {
+@@ -1200,7 +1216,7 @@ public class TranslateController extends BaseController {
                  }
  
                  final String method = getMessagesController().config.translationsAutoEnabled.get();
@@ -205,7 +219,7 @@ index 0000000..0000000 100644
                      final String toLanguage = pendingTranslation1.language;
                      for (int i = 0; i < pendingTranslation1.messageIds.size(); ++i) {
                          final int id = pendingTranslation1.messageIds.get(i);
-@@ -1143,7 +1159,7 @@ public class TranslateController extends BaseController {
+@@ -1239,7 +1255,7 @@ public class TranslateController extends BaseController {
                  }*/
  
                  final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
@@ -214,7 +228,7 @@ index 0000000..0000000 100644
                      req.flags |= 2;
                      req.text.addAll(pendingTranslation1.messageTexts);
                  } else {
-@@ -1152,6 +1168,7 @@ public class TranslateController extends BaseController {
+@@ -1248,6 +1264,7 @@ public class TranslateController extends BaseController {
                      req.id = pendingTranslation1.messageIds;
                  }
                  req.to_lang = normalizeLanguage(pendingTranslation1.language);
@@ -222,7 +236,7 @@ index 0000000..0000000 100644
  
                  final int reqId = getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                      final ArrayList<Integer> ids;
-@@ -1487,18 +1504,29 @@ public class TranslateController extends BaseController {
+@@ -1583,18 +1600,29 @@ public class TranslateController extends BaseController {
      private static class PendingRichTranslation {
          Runnable runnable;
          ArrayList<Integer> messageIds = new ArrayList<>();
@@ -253,7 +267,7 @@ index 0000000..0000000 100644
      ) {
          if (message == null || message.messageOwner == null || message.getId() < 0 || callback == null) {
              return;
-@@ -1516,7 +1544,7 @@ public class TranslateController extends BaseController {
+@@ -1612,7 +1640,7 @@ public class TranslateController extends BaseController {
                  pendingRichTranslations.put(dialogId, dialogPendingTranslations = new ArrayList<>());
              }
  
@@ -262,7 +276,7 @@ index 0000000..0000000 100644
                  dialogPendingTranslations.add(pendingTranslation = new PendingRichTranslation());
              } else {
                  pendingTranslation = dialogPendingTranslations.get(dialogPendingTranslations.size() - 1);
-@@ -1537,9 +1565,11 @@ public class TranslateController extends BaseController {
+@@ -1633,9 +1661,11 @@ public class TranslateController extends BaseController {
              }
              loadingTranslations.add(message.getId());
              pendingTranslation.messageIds.add(message.getId());
@@ -274,7 +288,7 @@ index 0000000..0000000 100644
              final PendingRichTranslation pendingTranslation1 = pendingTranslation;
              pendingTranslation.runnable = () -> {
                  synchronized (TranslateController.this) {
-@@ -1552,11 +1582,18 @@ public class TranslateController extends BaseController {
+@@ -1648,11 +1678,18 @@ public class TranslateController extends BaseController {
                      }
                  }
  
@@ -298,7 +312,7 @@ index 0000000..0000000 100644
  
                  final int reqId = getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                      final ArrayList<Integer> ids;
-@@ -1607,7 +1644,7 @@ public class TranslateController extends BaseController {
+@@ -1703,7 +1740,7 @@ public class TranslateController extends BaseController {
                  (messageObject.messageOwner.voiceTranscriptionOpen && messageObject.messageOwner.voiceTranscriptionFinal ?
                      loadingTranscriptionTranslations : loadingTranslations
                  ).contains(messageObject.getId()) &&
@@ -307,7 +321,7 @@ index 0000000..0000000 100644
              );
          }
      }
-@@ -1616,7 +1653,7 @@ public class TranslateController extends BaseController {
+@@ -1712,7 +1749,7 @@ public class TranslateController extends BaseController {
          if (messageObject == null) {
              return false;
          }
@@ -316,7 +330,7 @@ index 0000000..0000000 100644
              return false;
          }
          final boolean isTranscription = messageObject.messageOwner != null && messageObject.messageOwner.voiceTranscriptionOpen && messageObject.messageOwner.voiceTranscriptionFinal;
-@@ -1941,6 +1978,7 @@ public class TranslateController extends BaseController {
+@@ -2037,6 +2074,7 @@ public class TranslateController extends BaseController {
          final TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
          text.text = storyItem.caption;
          text.entities = storyItem.entities;
@@ -324,7 +338,7 @@ index 0000000..0000000 100644
          req.text.add(text);
          req.to_lang = normalizeLanguage(toLang);
          getConnectionsManager().sendRequest(req, (res, err) -> {
-@@ -2078,6 +2116,7 @@ public class TranslateController extends BaseController {
+@@ -2174,6 +2212,7 @@ public class TranslateController extends BaseController {
          if (text.entities == null) {
              text.entities = new ArrayList<>();
          }
@@ -372,7 +386,7 @@ index 0000000..0000000 100644
      private AddressBarList addressBarList;
  //    private FrameLayout headerView;
  //    private SimpleTextView titleTextView;
-@@ -1996,6 +1996,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2006,6 +2006,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              pages[index].setType(PageLayout.TYPE_ARTICLE);
              adapter.isRtl = webPage.cached_page.rtl;
              adapter.currentPage = webPage;
@@ -380,7 +394,7 @@ index 0000000..0000000 100644
  
              int numBlocks = 0;
              int count = webPage.cached_page.blocks.size();
-@@ -2911,6 +2912,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2925,6 +2926,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          if (richText == null) {
              return null;
          }
@@ -391,7 +405,7 @@ index 0000000..0000000 100644
          if (richText instanceof TL_iv.textFixed) {
              return getText(parent, page, parentView, parentRichText, ((TL_iv.textFixed) richText).text, parentBlock, maxWidth);
          } else if (richText instanceof TL_iv.textItalic) {
-@@ -3468,7 +3473,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -3482,7 +3487,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
  
          CharSequence text;
          if (plainText != null) {
@@ -400,7 +414,7 @@ index 0000000..0000000 100644
          } else {
              text = getText(parent, parentAdapter, parentView, richText, richText, parentBlock, width);
          }
-@@ -4353,6 +4358,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -4367,6 +4372,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          headerProgressPaint.setColor(0xff242426);
          navigationBarPaint.setColor(Color.BLACK);
          actionBar = new WebActionBar(activity, getResourcesProvider()) {
@@ -411,7 +425,7 @@ index 0000000..0000000 100644
              @Override
              protected void onOpenedMenu() {
                  pages[0].listView.stopScroll();
-@@ -4799,6 +4808,8 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -4813,6 +4822,8 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              if (id == WebActionBar.search_item) {
                  actionBar.setHeight(currentHeaderHeight = dp(56));
                  actionBar.showSearch(true, true);
@@ -420,7 +434,7 @@ index 0000000..0000000 100644
              } else if (id == WebActionBar.share_item) {
                  String url;
                  if (pages[0].isWeb()) {
-@@ -6470,7 +6481,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -6484,7 +6495,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          private ArrayList<Object> textBlocks = new ArrayList<>();
          private HashMap<String, Integer> searchTextOffset = new HashMap<>();
  
@@ -433,7 +447,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1087,6 +1087,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1082,6 +1082,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      public int textX;
      int unmovedTextX;
      int linkPreviewY;
@@ -442,7 +456,7 @@ index 0000000..0000000 100644
      int factCheckY;
      ChatMessageFactCheck factCheck;
      private ChatMessageLocation location;
-@@ -1764,6 +1766,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1759,6 +1761,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      private int lastDeleteDate;
      private int lastViewsCount;
      private int lastRepliesCount;
@@ -450,7 +464,7 @@ index 0000000..0000000 100644
      private float selectedBackgroundProgress;
      private boolean lastTranslated;
  
-@@ -6282,7 +6285,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6281,7 +6284,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  lastPostAuthor != messageObject.messageOwner.post_author ||
                  wasPinned != isPinned ||
                  newReply != lastReplyMessage ||
@@ -460,7 +474,7 @@ index 0000000..0000000 100644
          boolean groupChanged = groupedMessages != currentMessagesGroup;
          boolean pollChanged = false;
  
-@@ -6429,6 +6433,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6428,6 +6432,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              linkPreviewY = 0;
              factCheckY = 0;
              lastTranslated = messageObject.translated;
@@ -468,7 +482,7 @@ index 0000000..0000000 100644
              lastSendState = messageObject.messageOwner.send_state;
              lastDeleteDate = messageObject.messageOwner.destroyTime;
              lastViewsCount = messageObject.messageOwner.views;
-@@ -7440,7 +7445,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7439,7 +7444,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          isSmallImage = false;
                          linkPreviewAbove = currentMessageObject.messageOwner != null && currentMessageObject.messageOwner.invert_media;
                      } else if (hasLinkPreview) {
@@ -477,7 +491,7 @@ index 0000000..0000000 100644
                          site_name = webPage.site_name;
                          title = drawInstantViewType != 6 && drawInstantViewType != 7 ? webPage.title : null;
                          if (instantViewTypeIsGiftAuction != null) {
-@@ -11037,6 +11042,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11036,6 +11041,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          }
      }
  
@@ -505,7 +519,7 @@ index 0000000..0000000 100644
      @Override
      public void invalidate() {
          if (currentMessageObject == null) {
-@@ -14034,7 +14060,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14000,7 +14026,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
          final TranslateController translateController = MessagesController.getInstance(currentAccount).getTranslateController();
          final boolean translating = translateController.isTranslating(currentMessageObject);
@@ -514,7 +528,7 @@ index 0000000..0000000 100644
          final boolean shouldSummarize = currentMessageObject != null && currentMessageObject.messageOwner.summarizedOpen;
          final boolean isFinal = shouldTranslate == (currentMessageObject != null && currentMessageObject.translated) && shouldSummarize == (currentMessageObject != null && currentMessageObject.summarized);
          if (origin == !isFinal) {
-@@ -15692,7 +15718,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15658,7 +15684,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  return LocaleController.formatPmEditedDate(editDate);
              }
@@ -523,7 +537,7 @@ index 0000000..0000000 100644
          } else if (current.isSaved && current.messageOwner.fwd_from != null && (current.messageOwner.fwd_from.date != 0 || current.messageOwner.fwd_from.saved_date != 0)
                  // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
                  && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
-@@ -15815,7 +15841,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15781,7 +15807,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
              }
          }
@@ -533,7 +547,7 @@ index 0000000..0000000 100644
          if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
              timeWidth -= dp(8);
          }
-@@ -15913,6 +15940,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15879,6 +15906,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          } else {
              signWidth = 0;
          }
@@ -545,7 +559,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPr
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-@@ -170,7 +170,7 @@ class ChatMessageLinkPreview {
+@@ -169,7 +169,7 @@ class ChatMessageLinkPreview {
              restore = true;
  
              AndroidUtilities.rectTmp.set(linkX, linkPreviewY - dp(6), linkX + width, linkPreviewY + linkPreviewHeight + (drawInstantButtonInside && cell.drawInstantView ? dp(42) : 0));
@@ -554,7 +568,7 @@ index 0000000..0000000 100644
              float rad = (float) Math.floor(SharedConfig.bubbleRadius / (cell.currentMessageObject.isSponsored() ? 2f : 3f));
              cell.linkLine
                  .offsetEmoji(0, drawPhotoImageBefore ? (1f - cell.isSmallImage()) * (dp(18) + cell.photoImage.getImageHeight() + (cell.siteNameLayout != null ? cell.siteNameLayout.getLineBottom(cell.siteNameLayout.getLineCount() - 1) : 0)) : 0)
-@@ -545,7 +545,7 @@ class ChatMessageLinkPreview {
+@@ -544,7 +544,7 @@ class ChatMessageLinkPreview {
                  cell.photoImage.setImageY(smallImageStartY);
              } else {
                  cell.photoImage.setImageX(linkX + (cell.hasInvoicePreview ? -dp(6.3f) : dp(10)));
@@ -563,6 +577,40 @@ index 0000000..0000000 100644
              }
              if (cell.transitionParams != null && cell.transitionParams.animateSmallImage) {
                  if (!cell.isSmallImage && cell.documentAttachType != cell.DOCUMENT_ATTACH_TYPE_DOCUMENT) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+@@ -125,6 +125,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+     private int translateState;
+     private String translateFrom;
+     private boolean showingTranslation;
++    private TLRPC.TL_textWithEntities inu_shownTranslation;
+     private final Drawable viewsEye;
+     private final FrameLayout bodyClip;
+     private final TextView body;
+@@ -871,6 +872,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         showingTranslation = translateState == NewsTranslator.STATE_TRANSLATED && owner.translatedText != null
+             && !TextUtils.isEmpty(owner.message) && !TextUtils.isEmpty(owner.translatedText.text);
+         if (!showingTranslation && translateState == NewsTranslator.STATE_TRANSLATED) translateState = NewsTranslator.STATE_NONE;
++        inu_shownTranslation = showingTranslation ? owner.translatedText : null;
+     }
+ 
+     /**
+@@ -969,10 +971,10 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         if (message == null) return;
+         final int oldState = translateState;
+         final String oldFrom = translateFrom;
+-        final boolean oldShowing = showingTranslation;
++        final TLRPC.TL_textWithEntities inu_oldTranslation = inu_shownTranslation;
+         readTranslation();
+-        if (oldState == translateState && TextUtils.equals(oldFrom, translateFrom) && oldShowing == showingTranslation) return;
+-        final boolean textChanged = oldShowing != showingTranslation;
++        if (oldState == translateState && TextUtils.equals(oldFrom, translateFrom) && inu_oldTranslation == inu_shownTranslation) return;
++        final boolean textChanged = inu_oldTranslation != inu_shownTranslation;
+         animated = animated && isAttachedToWindow() && isLaidOut() && getHeight() > 0;
+         if (animated) {
+             fromPreviewH = previewHNow;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
@@ -579,7 +627,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10144,7 +10144,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -10165,7 +10165,7 @@ public class ChatActivity extends BaseFragment implements
          translateButton = new TranslateButton(getContext(), this, themeDelegate) {
              @Override
              protected void onButtonClick() {
@@ -588,7 +636,7 @@ index 0000000..0000000 100644
                      getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId());
                  } else {
                      MessagesController.getNotificationsSettings(currentAccount).edit().putInt("dialog_show_translate_count" + getDialogId(), 14).commit();
-@@ -12024,7 +12024,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12045,7 +12045,7 @@ public class ChatActivity extends BaseFragment implements
          if (translateItem == null) {
              return;
          }
@@ -597,7 +645,7 @@ index 0000000..0000000 100644
      }
  
      private Animator infoTopViewAnimator;
-@@ -26242,6 +26242,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -26269,6 +26269,14 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void saveGeneralScroll() {
@@ -612,7 +660,7 @@ index 0000000..0000000 100644
          int scrollByCellHeight = 0;
          View scrollByCell = null;
          for (int i = 0; i < chatListView.getChildCount(); ++i) {
-@@ -26278,6 +26286,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26305,6 +26313,7 @@ public class ChatActivity extends BaseFragment implements
          for (MessageObject pinnedMessageObject : pinnedMessageObjects.values()) {
              if (pinnedMessageObject != null && pinnedMessageObject.getId() == messageObject.getId()) {
                  pinnedMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -620,7 +668,7 @@ index 0000000..0000000 100644
                  pinnedMessageObject.messageOwner.translatedToLanguage = messageObject.messageOwner.translatedToLanguage;
                  if (pinnedMessageObject.updateTranslation(true)) {
                      updatePinnedMessageView(true, 1);
-@@ -26300,16 +26309,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -26327,16 +26336,20 @@ public class ChatActivity extends BaseFragment implements
                  boolean update = false;
                  if (cellMessageObject.getId() == messageObject.getId()) {
                      cellMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -647,7 +695,7 @@ index 0000000..0000000 100644
                      }
                  }
                  MessageObject.GroupedMessages group = groupedMessagesMap.get(messageObject.getGroupId());
-@@ -26338,6 +26351,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26365,6 +26378,7 @@ public class ChatActivity extends BaseFragment implements
                          saveGeneralScroll();
                      }
                      cellMessageObject.forceUpdate = true;
@@ -655,7 +703,7 @@ index 0000000..0000000 100644
                      cell.setMessageObject(cellMessageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
                      if (group != null) {
                          if (chatListItemAnimator != null) {
-@@ -28356,6 +28370,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -28383,6 +28397,8 @@ public class ChatActivity extends BaseFragment implements
                  a--;
              }
  
@@ -664,7 +712,7 @@ index 0000000..0000000 100644
              addToPolls(messageObject, old);
              if (old.richCheckboxEcho && messageObject.type == MessageObject.TYPE_ARTICLE && old.richLayout != null && messageObject.messageOwner != null) {
                  messageObject.richLayout = old.richLayout;
-@@ -30860,7 +30876,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30894,7 +30910,7 @@ public class ChatActivity extends BaseFragment implements
  
          boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
          boolean showTranslate = (
@@ -673,7 +721,7 @@ index 0000000..0000000 100644
                  getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) :
                  !getMessagesController().premiumFeaturesBlocked() && preferences.getInt("dialog_show_translate_count" + did, 5) <= 0
          ) || DEBUG_TOP_PANELS;
-@@ -33781,169 +33797,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33815,169 +33831,7 @@ public class ChatActivity extends BaseFragment implements
                      });
                      cell.setOnLongClickListener(v1 -> ChatHelper.onMenuOptionLongClick(this, popupLayout, cell, options, i, selectedObject, selectedObjectGroup));
                      if (option == OPTION_TRANSLATE) {
@@ -844,7 +892,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.video_processing_pending) {
-@@ -47663,7 +47517,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47692,7 +47546,7 @@ public class ChatActivity extends BaseFragment implements
                      options.add(OPTION_PIN);
                      icons.add(R.drawable.msg_pin);
                  }
@@ -853,7 +901,7 @@ index 0000000..0000000 100644
                      items.add(LocaleController.getString(R.string.TranslateMessage));
                      options.add(OPTION_TRANSLATE);
                      icons.add(R.drawable.msg_translate);
-@@ -48029,7 +47883,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48058,7 +47912,7 @@ public class ChatActivity extends BaseFragment implements
                          icons.add(R.drawable.msg_cancel);
                      }
                  }
@@ -963,7 +1011,7 @@ index 0000000..0000000 100644
          reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
              AndroidUtilities.runOnUIThread(() -> {
                  reqId = null;
-@@ -1787,8 +1799,8 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
+@@ -1817,8 +1829,8 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
          }
      }
  
@@ -974,7 +1022,7 @@ index 0000000..0000000 100644
              @Override
              public void dismiss() {
                  super.dismiss();
-@@ -1810,11 +1822,11 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
+@@ -1840,11 +1852,11 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
          return alert;
      }
  
@@ -1051,6 +1099,147 @@ index 0000000..0000000 100644
                              showDialog(new PremiumFeatureBottomSheet(LanguageSelectActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_TRANSLATIONS, false));
                              return;
                          }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -1605,7 +1605,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     private FeedPromptCell.Prompt translatePrompt() {
+         if (NewsHints.isTranslateAnswered(currentAccount) && !translateFolding) return null;
+         // [NEWS-TRANSLATE] translation is Premium's
+-        if (!translateFolding && !getUserConfig().isPremium()) return null;
++        if (!translateFolding && !desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount)) return null;
+         FeedPromptCell.Prompt prompt = new FeedPromptCell.Prompt("news_translate", translateStep == 0 ? "ask" : "languages");
+         if (translateStep == 0) {
+             String target = NewsTranslator.target(currentAccount);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
+@@ -119,8 +119,13 @@ public class NewsSettings {
+         String to = settings.for_you_translate_to_lang;
+         boolean enabled = !TextUtils.isEmpty(to);
+         HashSet<String> skip = settings.for_you_do_not_translate_langs == null ? null : new HashSet<>(settings.for_you_do_not_translate_langs);
++        if (desu.inugram.helpers.translate.TranslationProviderHelper.keepsNewsSettingsLocal(account)) {
++            enabled = s.translateEnabled;
++            to = s.translateTarget;
++            skip = s.skipped;
++        }
+         boolean changed = include != s.includeArchive || !filter.equals(s.folders) || settings.open_added != s.openAdded
+-            || enabled != s.translateEnabled || enabled && !to.equals(s.translateTarget)
++            || enabled != s.translateEnabled || enabled && !TextUtils.equals(to, s.translateTarget)
+             || (skip == null ? s.skipped != null : !skip.equals(s.skipped));
+         if (!changed) return;
+         s.includeArchive = include;
+@@ -167,6 +172,10 @@ public class NewsSettings {
+ 
+     /** Saves For you's translation as cached: the target while it is on, and the Don't translate list. */
+     public static void saveForYou(int account, Utilities.Callback<Boolean> done) {
++        if (desu.inugram.helpers.translate.TranslationProviderHelper.keepsNewsSettingsLocal(account)) {
++            if (done != null) AndroidUtilities.runOnUIThread(() -> done.run(true));
++            return;
++        }
+         NewsSettings s = get(account);
+         TL_feed.TL_feed_setForYouSettings req = new TL_feed.TL_feed_setForYouSettings();
+         if (s.translateEnabled) req.translate_to_lang = NewsTranslator.target(account);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
+@@ -271,7 +271,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
+         }
+ 
+         // [NEWS-TRANSLATE] translating For you is Premium's: without it the island isn't shown
+-        final boolean premium = getUserConfig().isPremium();
++        final boolean premium = desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount);
+         boolean translate = premium && NewsSettings.isTranslateEnabled(currentAccount);
+         if (premium) {
+             // the island's header with the translate sheet's language selector
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
+@@ -88,7 +88,7 @@ public class NewsTranslator {
+     /** Whether For you is translated now: turned on, and the user has Premium. */
+     public static boolean isActive(int account) {
+         // nothing is assumed before the server's settings arrive
+-        return NewsSettings.isTranslateEnabled(account) && UserConfig.getInstance(account).isPremium();
++        return NewsSettings.isTranslateEnabled(account) && desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(account);
+     }
+ 
+     /** The language posts are translated into: the one picked in News Settings, else the app's. */
+@@ -99,12 +99,16 @@ public class NewsTranslator {
+         return lang == null ? "en" : normalize(lang);
+     }
+ 
++    private boolean inu_isStopped() {
++        return stopped && !desu.inugram.helpers.translate.TranslationProviderHelper.isActive();
++    }
++
+     static String key(TLRPC.Message m) {
+         return MessageObject.getDialogId(m) + "_" + m.id;
+     }
+ 
+     private static String cacheKey(TLRPC.Message m, String to) {
+-        return key(m) + "_" + m.edit_date + ">" + to;
++        return key(m) + "_" + m.edit_date + ">" + to + desu.inugram.helpers.translate.TranslationProviderHelper.getCacheSuffix();
+     }
+ 
+     static String normalize(String lang) {
+@@ -130,7 +134,7 @@ public class NewsTranslator {
+         if (translated) return shownOriginal.contains(k) ? STATE_ORIGINAL : STATE_TRANSLATED;
+         String lang = languages.get(k);
+         if (lang == null) return STATE_NONE;
+-        if (!wanted(lang, to) || untranslatable.contains(cacheKey(m, to)) || stopped) return STATE_NONE;
++        if (!wanted(lang, to) || untranslatable.contains(cacheKey(m, to)) || inu_isStopped()) return STATE_NONE;
+         return STATE_TRANSLATING;
+     }
+ 
+@@ -150,7 +154,6 @@ public class NewsTranslator {
+     }
+ 
+     private boolean hasTranslation(TLRPC.Message m, String to) {
+-        if (m.translatedText != null && to.equals(m.translatedToLanguage) && !TextUtils.isEmpty(m.translatedText.text)) return true;
+         Translation cached = Cache.get(account).get(cacheKey(m, to));
+         if (cached == null) return false;
+         m.translatedText = cached.text;
+@@ -175,7 +178,7 @@ public class NewsTranslator {
+ 
+     /** A post on (or near) the screen: its language detected, then queued for the next batch if it needs translating. */
+     public void check(TLRPC.Message m) {
+-        if (!hasText(m) || !isActive(account) || stopped) return;
++        if (!hasText(m) || !isActive(account) || inu_isStopped()) return;
+         Cache.get(account).load(() -> detect(m, () -> {
+             final String to = target(account);
+             if (hasTranslation(m, to)) {
+@@ -203,7 +206,7 @@ public class NewsTranslator {
+      * the moment it is bound, and a translation already on the device right away.
+      */
+     public void detectAhead(TLRPC.Message m) {
+-        if (!hasText(m) || !isActive(account) || stopped) return;
++        if (!hasText(m) || !isActive(account) || inu_isStopped()) return;
+         final String k = key(m);
+         if (languages.containsKey(k) || detecting.containsKey(k)) return;
+         Cache.get(account).load(() -> {
+@@ -321,8 +324,9 @@ public class NewsTranslator {
+             req.posts.add(post);
+         }
+         req.to_lang = to;
++        final TLRPC.TL_messages_translateText inu_textRequest = desu.inugram.helpers.translate.TranslationProviderHelper.isActive() ? desu.inugram.helpers.translate.TranslationProviderHelper.createTextRequest(posts, this::sourceLanguage, to) : null;
+         sending.add(batch);
+-        batch.requestId = ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
++        batch.requestId = ConnectionsManager.getInstance(account).sendRequest(inu_textRequest != null ? inu_textRequest : req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+             sending.remove(batch);
+             if (batch.cancelled) return;
+             ArrayList<TLRPC.TL_textWithEntities> result = response instanceof TLRPC.TL_messages_translateResult ? ((TLRPC.TL_messages_translateResult) response).result : null;
+@@ -338,6 +342,7 @@ public class NewsTranslator {
+                 translating.remove(ck);
+                 // in the posts' order; an empty text for a post the server couldn't read
+                 TLRPC.TL_textWithEntities text = result != null && i < result.size() ? result.get(i) : null;
++                if (inu_textRequest != null) text = org.telegram.ui.Components.TranslateAlert2.preprocess(inu_textRequest.text.get(i), text);
+                 if (text == null || TextUtils.isEmpty(text.text) || TextUtils.equals(text.text, m.message)) {
+                     // no translation, or the request failed: remembered, not asked again; the post shows as it is
+                     untranslatable.add(ck);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java

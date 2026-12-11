@@ -15,6 +15,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
+import org.telegram.ui.PhotoViewer
 
 class AppearanceSettingsActivity : SettingsPageActivity() {
 
@@ -42,6 +43,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuNonIslandGlobalSearch, InuConfig.NON_ISLAND_GLOBAL_SEARCH, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),
             ExpandableBoolGroup.Option(R.string.InuNonIslandChatElements, InuConfig.NON_ISLAND_CHAT_ELEMENTS, TOGGLE_NON_ISLAND_CHAT_ELEMENTS),
             ExpandableBoolGroup.Option(R.string.InuNonIslandHeaders, InuConfig.NON_ISLAND_HEADERS, TOGGLE_NON_ISLAND_HEADERS),
+            ExpandableBoolGroup.Option(R.string.InuNonIslandPhotoViewer, InuConfig.NON_ISLAND_PHOTO_VIEWER, TOGGLE_NON_ISLAND_PHOTO_VIEWER),
             ExpandableBoolGroup.Option(R.string.InuHideFadeView, InuConfig.HIDE_FADE_VIEW, TOGGLE_HIDE_FADE_VIEW),
             ExpandableBoolGroup.Option(R.string.InuDisableGlassGlare, InuConfig.DISABLE_GLASS_GLARE, TOGGLE_DISABLE_GLASS_GLARE),
         ),
@@ -113,6 +115,13 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 )
             )
         }
+        items.add(
+            UItem.asButton(
+                BUTTON_TABLET_MODE,
+                LocaleController.getString(R.string.InuTabletMode),
+                tabletModeLabel(InuConfig.TABLET_MODE.value),
+            )
+        )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuNonIslandHint)))
 
         if (animationSpeedSlider == null) animationSpeedSlider = SliderCell(
@@ -147,10 +156,10 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
     private fun applyStyleChanges(changed: List<ExpandableBoolGroup.Option>) {
         val configs = changed.map { it.config }
         if (InuConfig.MATERIAL3_SWITCHES in configs || InuConfig.MATERIAL3_SLIDERS in configs) invalidateVisibleRows()
-        if (InuConfig.NON_ISLAND_HEADERS in configs) rebuildAll()
+        if (InuConfig.NON_ISLAND_HEADERS in configs || InuConfig.M3_SECTIONS_STYLE in configs) rebuildAll()
         else if (configs.any { it in SOFT_REBUILD_CONFIGS }) softRebuild()
-        // if (InuConfig.M3_SECTIONS_STYLE in configs) inu_rebuildSelf()
         if (InuConfig.NON_ISLAND_CHAT_ELEMENTS in configs) InuHooks.syncChatInputRowHeight()
+        if (InuConfig.NON_ISLAND_PHOTO_VIEWER in configs && PhotoViewer.hasInstance()) PhotoViewer.getInstance().destroyPhotoViewer()
         listView.adapter.update(true)
     }
 
@@ -231,6 +240,20 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 InuConfig.PREDICTIVE_BACK_MODE.value = which
                 showRestartBulletin()
             }
+
+            BUTTON_TABLET_MODE -> RadioItemOptions.show(
+                this, view,
+                listOf(
+                    LocaleController.getString(R.string.InuTabletModeAuto),
+                    LocaleController.getString(R.string.InuTabletModeOn),
+                    LocaleController.getString(R.string.InuTabletModeOff),
+                ),
+                InuConfig.TABLET_MODE.value,
+            ) { which ->
+                if (InuConfig.TABLET_MODE.value == which) return@show
+                InuConfig.TABLET_MODE.value = which
+                showRestartBulletin()
+            }
         }
     }
 
@@ -243,6 +266,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_NON_ISLAND_GLOBAL_SEARCH = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_CHAT_ELEMENTS = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_HEADERS = InuUtils.generateId()
+        private val TOGGLE_NON_ISLAND_PHOTO_VIEWER = InuUtils.generateId()
         private val BUTTON_FONTS = InuUtils.generateId()
         private val TOGGLE_DISABLE_SCRIM_BLUR = InuUtils.generateId()
         private val TOGGLE_DISABLE_GLASS_GLARE = InuUtils.generateId()
@@ -259,11 +283,11 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val BUTTON_NOTIFICATION_ICON = InuUtils.generateId()
         private val BUTTON_PREDICTIVE_BACK_MODE = InuUtils.generateId()
         private val BUTTON_MONET_THEME = InuUtils.generateId()
+        private val BUTTON_TABLET_MODE = InuUtils.generateId()
 
         private val SOFT_REBUILD_CONFIGS = setOf(
             InuConfig.MATERIAL3_SWITCHES,
             InuConfig.MATERIAL3_FABS,
-            InuConfig.M3_SECTIONS_STYLE,
             InuConfig.M3_BOTTOM_TABS,
             InuConfig.MATERIAL_PROFILE_ACTIONS,
             InuConfig.NON_ISLAND_FOLDERS_BAR,
@@ -285,6 +309,12 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             InuConfig.PredictiveBackModeItem.OFF -> LocaleController.getString(R.string.InuPredictiveBackOff)
             InuConfig.PredictiveBackModeItem.STOCK -> LocaleController.getString(R.string.InuPredictiveBackStock)
             else -> LocaleController.getString(R.string.InuPredictiveBackMaterial3)
+        }
+
+        private fun tabletModeLabel(value: Int): String = when (value) {
+            InuConfig.TabletModeItem.ON -> LocaleController.getString(R.string.InuTabletModeOn)
+            InuConfig.TabletModeItem.OFF -> LocaleController.getString(R.string.InuTabletModeOff)
+            else -> LocaleController.getString(R.string.InuTabletModeAuto)
         }
 
         @JvmField
@@ -310,12 +340,14 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("notification-icon", R.string.InuNotificationIcon, BUTTON_NOTIFICATION_ICON),
                 SearchRegistry.Entry("font", R.string.InuFonts, BUTTON_FONTS),
                 SearchRegistry.Entry("predictive-back-mode", R.string.InuPredictiveBack, BUTTON_PREDICTIVE_BACK_MODE),
+                SearchRegistry.Entry("tablet-mode", R.string.InuTabletMode, BUTTON_TABLET_MODE),
                 SearchRegistry.Entry("navigation-drawer", R.string.InuNavigationDrawer, TOGGLE_NAVIGATION_DRAWER),
                 SearchRegistry.Entry("bottom-tabs-hide", R.string.InuBottomTabs, TOGGLE_BOTTOM_TABS),
                 SearchRegistry.Entry("non-island-folders-bar", R.string.InuNonIslandFoldersBar, TOGGLE_NON_ISLAND_FOLDERS_BAR),
                 SearchRegistry.Entry("non-island-shared-media-tabs", R.string.InuNonIslandSharedMediaTabs, TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS),
                 SearchRegistry.Entry("non-island-global-search", R.string.InuNonIslandGlobalSearch, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),
                 SearchRegistry.Entry("non-island-chat-elements", R.string.InuNonIslandChatElements, TOGGLE_NON_ISLAND_CHAT_ELEMENTS),
+                SearchRegistry.Entry("non-island-photo-viewer", R.string.InuNonIslandPhotoViewer, TOGGLE_NON_ISLAND_PHOTO_VIEWER),
                 SearchRegistry.Entry("hide-fade-view", R.string.InuHideFadeView, TOGGLE_HIDE_FADE_VIEW),
             ),
         )

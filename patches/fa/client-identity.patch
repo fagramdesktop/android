@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -231,6 +231,30 @@ tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('bui
+@@ -234,6 +234,30 @@ tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('bui
  // the prebuilt sqlite is compiled with hidden visibility; plugins link against stock's copy
  def inuSqliteDir = layout.buildDirectory.dir('inuSqlite').get().asFile
  
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
  android {
      compileSdk 36
      buildToolsVersion '36.0.0'
-@@ -306,6 +330,8 @@ android {
+@@ -309,6 +333,8 @@ android {
              buildConfigField "boolean", "DEBUG_VERSION", "true"
              buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "true"
              buildConfigField "boolean", "BUNDLE", "false"
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -320,12 +346,38 @@ android {
+@@ -323,12 +349,38 @@ android {
              buildConfigField "boolean", "DEBUG_VERSION", "false"
              buildConfigField "boolean", "DEBUG_PRIVATE_VERSION", "false"
              buildConfigField "boolean", "BUNDLE", "false"

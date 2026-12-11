@@ -452,6 +452,10 @@
     <string name="InuProfilePhotoGradientFade">Disable profile photo blur</string>
     <string name="InuNonIslandUI">Classic UI</string>
     <string name="InuInterfaceStyle">Interface style</string>
+    <string name="InuTabletMode">Tablet mode</string>
+    <string name="InuTabletModeAuto">Auto</string>
+    <string name="InuTabletModeOn">On</string>
+    <string name="InuTabletModeOff">Off</string>
     <string name="InuTypographyAndIcons">Typography &amp; icons</string>
     <string name="InuMotion">Motion</string>
     <string name="InuFormatting">Formatting</string>
@@ -472,6 +476,7 @@
     <string name="InuNonIslandGlobalSearch">Global search</string>
     <string name="InuNonIslandChatElements">Chat elements</string>
     <string name="InuNonIslandHeaders">Headers</string>
+    <string name="InuNonIslandPhotoViewer">Photo viewer</string>
     <string name="InuNonIslandHint">Classic UI reverts some of the new (>12.6) "Liquid Glass" UI changes back towards the older flat design (best-effort).\nThere are probably a bunch of visual bugs, so be advised.</string>
 
     <string name="InuHideFadeView">Hide fade views</string>

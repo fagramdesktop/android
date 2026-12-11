@@ -205,6 +205,17 @@ object InuConfig {
     @JvmField
     val PREDICTIVE_BACK_MODE = PredictiveBackModeItem()
 
+    class TabletModeItem : IntItem("tablet_mode", AUTO, exportable = false) {
+        companion object {
+            const val AUTO = 0
+            const val ON = 1
+            const val OFF = 2
+        }
+    }
+
+    @JvmField
+    val TABLET_MODE = TabletModeItem()
+
     @JvmField
     val HDR_IMAGES = BoolItem("hdr_images", true, exportable = false)
 
@@ -372,9 +383,6 @@ object InuConfig {
 
     @JvmField
     val DIALOGS_FAB_HIDE_ON_SCROLL = BoolItem("dialogs_fab_hide_on_scroll", true)
-
-    @JvmField
-    val NEWS_FEED_PAGE = IntItem("news_feed_page", 0, exportable = false)
 
     @JvmField
     val DIALOGS_FAB_LEFT_SIDE = BoolItem("dialogs_fab_left_side", false)
@@ -767,6 +775,9 @@ object InuConfig {
 
     @JvmField
     val NON_ISLAND_HEADERS = BoolItem("non_island_headers", false)
+
+    @JvmField
+    val NON_ISLAND_PHOTO_VIEWER = BoolItem("non_island_photo_viewer", false)
 
     @JvmField
     val HIDE_FADE_VIEW = BoolItem("hide_fade_view", false)
