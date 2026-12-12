@@ -1,0 +1,146 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Burhanverse <contact@burhanverse.eu.org>
+Date: Sat, 12 Dec 2026 13:02:16 +0530
+Subject: Show search button directly in chat header
+
+---
+ .../java/org/telegram/ui/ChatActivity.java    | 66 ++++++++++---------
+ 1 file changed, 36 insertions(+), 30 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -2308,6 +2308,9 @@ public class ChatActivity extends BaseFragment implements
+             if (headerItem != null) {
+                 headerItem.setVisibility(View.VISIBLE);
+             }
++            if (searchIconItem != null && showSearchAsIcon) {
++                searchIconItem.setVisibility(View.VISIBLE);
++            }
+             if (attachItem != null) {
+                 attachItem.setVisibility(View.GONE);
+             }
+@@ -4392,12 +4395,15 @@ public class ChatActivity extends BaseFragment implements
+         if (currentEncryptedChat == null && (chatMode == 0 || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS) && !isReport()) {
+             searchIconItem = menu.addItem(search, isSupportedTags() ? R.drawable.navbar_search_tag : R.drawable.outline_header_search);
+             searchIconItem.setContentDescription(LocaleController.getString(R.string.Search));
++            if (inPreviewMode) {
++                searchIconItem.setVisibility(View.GONE);
++            }
+             searchItem = menu.addItem(chat_menu_search, R.drawable.outline_header_search, themeDelegate);
+             searchItem.setSearchPaddingStart(7);
+             searchItem.setIsSearchField(true);
+             searchItem.setActionBarMenuItemSearchListener(getSearchItemListener());
+             searchItem.setSearchFieldHint(isSupportedTags() ? LocaleController.getString(R.string.SavedTagSearchHint) : LocaleController.getString(R.string.Search));
+-            if (chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS || threadMessageId == 0 && !UserObject.isReplyUser(currentUser) || threadMessageObject != null && threadMessageObject.getRepliesCount() < 10) {
++            if (chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS || isTopic || threadMessageId == 0 && !UserObject.isReplyUser(currentUser)) {
+                 searchItem.setVisibility(View.GONE);
+             } else {
+                 searchItem.setVisibility(View.VISIBLE);
+@@ -19926,29 +19932,25 @@ public class ChatActivity extends BaseFragment implements
+             if (lastWidth != widthSize) {
+                 globalIgnoreLayout = false;
+                 lastWidth = widthMeasureSpec;
+-                if (!inPreviewMode && currentUser != null && currentUser.self) {
+-                    SimpleTextView textView = avatarContainer.getTitleTextView();
+-                    int textWidth = (int) textView.getPaint().measureText(textView.getText(), 0, textView.getText().length());
+-                    if (widthSize - AndroidUtilities.dp(96 + 56) > textWidth + AndroidUtilities.dp(10)) {
+-                        showSearchAsIcon = !showAudioCallAsIcon;
+-                    } else {
+-                        showSearchAsIcon = false;
+-                    }
+-                } /*else if (chatMode == MODE_SUGGESTIONS) {
+-                    showSearchAsIcon = true;
+-                }*/ else {
+-                    showSearchAsIcon = false;
+-                }
+-                if (showSearchAsIcon || showAudioCallAsIcon || UserObject.isBotForumWithEditableTopics(currentUser)) {
+-                    if (avatarContainer != null && avatarContainer.getLayoutParams() != null) {
+-                        // a saved chat has no menu button, but may have the sidebar's button next to the search
+-                        final boolean oneIcon = chatMode == MODE_SAVED && (topicsPanelItem == null || topicsPanelItem.getVisibility() != View.VISIBLE);
+-                        ((ViewGroup.MarginLayoutParams) avatarContainer.getLayoutParams()).rightMargin = AndroidUtilities.dp(oneIcon ? 52 : 92);
+-                    }
+-                } else {
+-                    if (avatarContainer != null && avatarContainer.getLayoutParams() != null) {
+-                        ((ViewGroup.MarginLayoutParams) avatarContainer.getLayoutParams()).rightMargin = AndroidUtilities.dp(52);
+-                    }
++                boolean directSearchVisible = searchItem != null && !actionBar.isSearchFieldVisible() && searchItem.getVisibility() == View.VISIBLE;
++                int otherIcons = ChatHelper.countHeaderIcons(
++                    headerItem != null || attachItem != null,
++                    showAudioCallAsIcon && audioCallIconItem != null,
++                    topicCreateItem != null,
++                    topicsPanelItem != null && topicsPanelItem.getVisibility() == View.VISIBLE,
++                    isReplyChatComment(),
++                    directSearchVisible
++                );
++                showSearchAsIcon = ChatHelper.shouldShowHeaderSearchIcon(
++                    widthSize,
++                    inPreviewMode,
++                    searchIconItem != null,
++                    directSearchVisible,
++                    headerItem != null,
++                    otherIcons
++                );
++                if (avatarContainer != null && avatarContainer.getLayoutParams() != null) {
++                    ((ViewGroup.MarginLayoutParams) avatarContainer.getLayoutParams()).rightMargin = ChatHelper.headerAvatarRightMarginPx(otherIcons + (showSearchAsIcon ? 1 : 0));
+                 }
+                 if (showSearchAsIcon) {
+                     if (!actionBar.isSearchFieldVisible() && searchIconItem != null) {
+@@ -19959,14 +19961,18 @@ public class ChatActivity extends BaseFragment implements
+                     }
+                 } else {
+                     if (headerItem != null) {
+-                        headerItem.showSubItem(search);
++                        if (directSearchVisible) {
++                            headerItem.hideSubItem(search);
++                        } else {
++                            headerItem.showSubItem(search);
++                        }
+                     }
+                     if (searchIconItem != null) {
+                         searchIconItem.setVisibility(View.GONE);
+                     }
+                 }
+                 if (!actionBar.isSearchFieldVisible() && audioCallIconItem != null) {
+-                    audioCallIconItem.setVisibility((showAudioCallAsIcon && !showSearchAsIcon) ? View.VISIBLE : View.GONE);
++                    audioCallIconItem.setVisibility(showAudioCallAsIcon ? View.VISIBLE : View.GONE);
+                 }
+                 if (headerItem != null) {
+                     TLRPC.UserFull userInfo = getCurrentUserInfo();
+@@ -37480,7 +37486,7 @@ public class ChatActivity extends BaseFragment implements
+             if (otherIcon != null) {
+                 otherIcon.setIconVisible(false);
+             }
+-            if ((threadMessageId == 0 || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS) && searchItem != null) {
++            if ((threadMessageId == 0 || isTopic || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS) && searchItem != null) {
+                 searchItem.setVisibility(View.VISIBLE);
+             }
+             if (searchIconItem != null && showSearchAsIcon) {
+@@ -37550,7 +37556,7 @@ public class ChatActivity extends BaseFragment implements
+             if (otherIcon != null) {
+                 otherIcon.setIconVisible(false);
+             }
+-            if ((threadMessageId == 0 || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS) && searchItem != null) {
++            if ((threadMessageId == 0 || isTopic || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS) && searchItem != null) {
+                 searchItem.setVisibility(View.VISIBLE);
+             }
+             if (searchIconItem != null && showSearchAsIcon) {
+@@ -41034,7 +41040,7 @@ public class ChatActivity extends BaseFragment implements
+                     otherIcon.setIconVisible(true);
+                 }
+                 if (searchIconItem != null && showSearchAsIcon) {
+-                    searchIconItem.setVisibility(View.GONE);
++                    searchIconItem.setVisibility(View.VISIBLE);
+                 }
+                 if (audioCallIconItem != null && showAudioCallAsIcon) {
+                     audioCallIconItem.setVisibility(View.GONE);
+@@ -41073,7 +41079,7 @@ public class ChatActivity extends BaseFragment implements
+                     searchViewPager.clearViews();
+                 }
+             }
+-            if (chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS || threadMessageId == 0 && !UserObject.isReplyUser(currentUser) || threadMessageObject != null && threadMessageObject.getRepliesCount() < 10) {
++            if (chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS || isTopic || threadMessageId == 0 && !UserObject.isReplyUser(currentUser)) {
+                 searchItem.setVisibility(View.GONE);
+             }
+             searchItemVisible = false;

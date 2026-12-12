@@ -2166,4 +2166,49 @@ object ChatHelper {
         val name = UserObject.getFirstName(user)
         return if (name.isNullOrBlank()) LocaleController.getString(R.string.AppName) else name
     }
+
+    @JvmStatic
+    fun countHeaderIcons(
+        hasMenuOrAttach: Boolean,
+        hasAudioCall: Boolean,
+        hasTopicCreate: Boolean,
+        hasTopicsSidebar: Boolean,
+        hasOpenInDiscussion: Boolean,
+        hasDirectSearch: Boolean,
+    ): Int {
+        var count = 0
+        if (hasMenuOrAttach) count++
+        if (hasAudioCall) count++
+        if (hasTopicCreate) count++
+        if (hasTopicsSidebar) count++
+        if (hasOpenInDiscussion) count++
+        if (hasDirectSearch) count++
+        return count
+    }
+
+    @JvmStatic
+    fun shouldShowHeaderSearchIcon(
+        widthSize: Int,
+        inPreviewMode: Boolean,
+        hasSearchIconItem: Boolean,
+        hasDirectSearch: Boolean,
+        hasOverflowMenu: Boolean,
+        otherVisibleIcons: Int,
+    ): Boolean {
+        if (inPreviewMode || !hasSearchIconItem || hasDirectSearch) return false
+        if (!hasOverflowMenu) return true
+        val rightMarginDp = headerAvatarRightMarginDp(otherVisibleIcons + 1)
+        return widthSize - AndroidUtilities.dp(56f + rightMarginDp) >= AndroidUtilities.dp(120f)
+    }
+
+    @JvmStatic
+    fun headerAvatarRightMarginDp(visibleIconCount: Int): Int = when {
+        visibleIconCount <= 0 -> 12
+        visibleIconCount == 1 -> 52
+        else -> 52 + (visibleIconCount - 1) * 40
+    }
+
+    @JvmStatic
+    fun headerAvatarRightMarginPx(visibleIconCount: Int): Int =
+        AndroidUtilities.dp(headerAvatarRightMarginDp(visibleIconCount).toFloat())
 }
