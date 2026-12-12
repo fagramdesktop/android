@@ -1,0 +1,235 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Burhanverse <contact@burhanverse.eu.org>
+Date: Sat, 12 Dec 2026 20:11:27 +0530
+Subject: Improve non-Premium large-file download boost with adaptive backoff
+
+---
+ .../telegram/messenger/FileLoadOperation.java | 68 +++++++++++++++++--
+ .../org/telegram/messenger/FileLoader.java    |  2 +
+ .../messenger/FileLoaderPriorityQueue.java    | 24 +++++++
+ .../telegram/tgnet/ConnectionsManager.java    |  1 +
+ 4 files changed, 90 insertions(+), 5 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+@@ -48,6 +48,9 @@ public class FileLoadOperation {
+     public static ImmutableByteArrayOutputStream filesQueueByteBuffer;
+     private boolean forceSmallChunk;
+     private boolean useDownloadByteBudget;
++    private boolean inu_useNativeByteBudget = true;
++    private boolean inu_downloadBoosted;
++    private int inu_floodWaitCount;
+     private int downloadConnectionsCount = 2;
+     private boolean paceDocumentRequests;
+     private DownloadRequestPacer downloadRequestPacer;
+@@ -80,6 +83,9 @@ public class FileLoadOperation {
+             if (stream != null && state != stateDownloading && state != stateIdle) {
+                 stream.newDataAvailable();
+             }
++            if (stream != null && inu_downloadBoosted && canUseDownloadByteBudget()) {
++                updateDownloadByteBudget();
++            }
+         });
+     }
+ 
+@@ -861,10 +867,29 @@ public class FileLoadOperation {
+         useDownloadByteBudget = !MessagesController.getInstance(currentAccount).config.downloadImprovementKillswitch.get() &&
+                 totalBytesCount > 0 && key == null && !encryptFile && !isPreloadVideoOperation && preloadPrefixSize == 0;
+         if (useDownloadByteBudget) {
+-            boolean premium = UserConfig.getInstance(currentAccount).isPremium();
+-            downloadConnectionsCount = premium ? ConnectionsManager.DownloadConnectionsCount : 2;
+-            int byteBudget = (premium ? 16 : 2) * 1024 * 1024;
+-            currentMaxDownloadRequests = byteBudget / currentDownloadChunkSize;
++            desu.inugram.core.download.DownloadBoostPolicy.DownloadParams params = desu.inugram.helpers.DownloadBoostHelper.resolveParams(
++                    currentAccount,
++                    isCdn ? cdnDatacenterId : datacenterId,
++                    UserConfig.getInstance(currentAccount).inu_isGenuinelyPremium(),
++                    totalBytesCount,
++                    currentDownloadChunkSize,
++                    useDownloadByteBudget,
++                    forceSmallChunk,
++                    isStory,
++                    isStream,
++                    stream != null || (streamListeners != null && !streamListeners.isEmpty()),
++                    isCdn,
++                    isPreloadVideoOperation,
++                    preloadPrefixSize,
++                    key != null || encryptFile
++            );
++            downloadConnectionsCount = params.getConnectionsCount();
++            currentMaxDownloadRequests = params.getMaxRequests();
++            inu_useNativeByteBudget = params.getUseNativeByteBudget();
++            inu_downloadBoosted = params.getBoosted();
++        } else {
++            inu_useNativeByteBudget = true;
++            inu_downloadBoosted = false;
+         }
+     }
+ 
+@@ -873,6 +898,27 @@ public class FileLoadOperation {
+         return currentDownloadChunkSize != 0 && !forceSmallChunk && !isStory && !isStream;
+     }
+ 
++    public boolean inu_isBoostCandidate() {
++        return inu_downloadBoosted || (
++                !isStory && !isStream && !isCdn && !forceSmallChunk &&
++                !isPreloadVideoOperation && preloadPrefixSize == 0 &&
++                key == null && !encryptFile &&
++                totalBytesCount >= desu.inugram.core.download.DownloadBoostPolicy.MIN_BOOST_FILE_BYTES &&
++                stream == null && (streamListeners == null || streamListeners.isEmpty()) &&
++                !UserConfig.getInstance(currentAccount).inu_isGenuinelyPremium()
++        );
++    }
++
++    public void inu_onFloodWait() {
++        Utilities.stageQueue.postRunnable(() -> {
++            inu_floodWaitCount++;
++            desu.inugram.helpers.DownloadBoostHelper.onFloodWait(currentAccount, isCdn ? cdnDatacenterId : datacenterId);
++            if (canUseDownloadByteBudget()) {
++                updateDownloadByteBudget();
++            }
++        });
++    }
++
+     public boolean start(final FileLoadOperationStream stream, final long streamOffset, final boolean streamPriority) {
+         startTime = System.currentTimeMillis();
+         updateParams();
+@@ -931,6 +977,9 @@ public class FileLoadOperation {
+                     streamListeners.add(stream);
+                     FileLog.e("FileLoadOperation " + getFileName() + " start, adding stream " + stream);
+                 }
++                if (inu_downloadBoosted && canUseDownloadByteBudget()) {
++                    updateDownloadByteBudget();
++                }
+                 if (!streamListeners.isEmpty()) {
+                     Utilities.stageQueue.cancelRunnable(cancelAfterNoStreamListeners);
+                 }
+@@ -1615,6 +1664,9 @@ public class FileLoadOperation {
+         state = stateFinished;
+         notifyStreamListeners();
+         cleanup();
++        if (!preload && finishCode == FINISH_CODE_DEFAULT) {
++            desu.inugram.helpers.DownloadBoostHelper.logComplete(isCdn ? cdnDatacenterId : datacenterId, totalBytesCount, startTime, inu_downloadBoosted, inu_floodWaitCount);
++        }
+         if (isPreloadVideoOperation || preload) {
+             preloadFinished = true;
+             if (BuildVars.DEBUG_VERSION) {
+@@ -2167,6 +2219,9 @@ public class FileLoadOperation {
+             } else if (error.text.contains("RETRY_LIMIT")) {
+                 onFail(false, 2);
+             } else {
++                if (error.text != null && (error.text.contains("FLOOD_WAIT") || error.text.contains("FLOOD_PREMIUM_WAIT"))) {
++                    inu_onFloodWait();
++                }
+                 if (BuildVars.LOGS_ENABLED) {
+                     if (location != null) {
+                         if (location instanceof TLRPC.TL_inputPeerPhotoFileLocation) {
+@@ -2462,7 +2517,7 @@ public class FileLoadOperation {
+             }
+ 
+             int flags = (isForceRequest ? ConnectionsManager.RequestFlagForceDownload : 0);
+-            if (useDownloadByteBudget) {
++            if (useDownloadByteBudget && inu_useNativeByteBudget) {
+                 flags |= ConnectionsManager.RequestFlagDownloadByteBudget;
+                 if (totalBytesCount < 20 * 1024) {
+                     flags |= ConnectionsManager.RequestFlagSmallDownload;
+@@ -2631,6 +2686,9 @@ public class FileLoadOperation {
+                         processRequestResult(requestInfo, error);
+                     } else {
+                         isCdn = true;
++                        if (canUseDownloadByteBudget()) {
++                            updateDownloadByteBudget();
++                        }
+                         if (notCheckedCdnRanges == null) {
+                             notCheckedCdnRanges = new ArrayList<>();
+                             notCheckedCdnRanges.add(new Range(0, maxCdnParts));
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+@@ -249,6 +249,8 @@ public class FileLoader extends BaseController {
+         for (int i = 0; i < smallFilesQueue.length; i++)  {
+             smallFilesQueue[i] = new FileLoaderPriorityQueue(instance, "smallFilesQueue dc" + (i + 1), FileLoaderPriorityQueue.TYPE_SMALL, fileLoaderQueue);
+             largeFilesQueue[i] = new FileLoaderPriorityQueue(instance, "largeFilesQueue dc" + (i + 1), FileLoaderPriorityQueue.TYPE_LARGE, fileLoaderQueue);
++            smallFilesQueue[i].inu_largeQueue = largeFilesQueue[i];
++            largeFilesQueue[i].inu_smallQueue = smallFilesQueue[i];
+         }
+         dumpFilesQueue();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoaderPriorityQueue.java
+@@ -20,6 +20,9 @@ public class FileLoaderPriorityQueue {
+     public final static int PRIORITY_VALUE_LOW = 0;
+ 
+     final DispatchQueue2 workerQueue;
++    public FileLoaderPriorityQueue inu_smallQueue;
++    public FileLoaderPriorityQueue inu_largeQueue;
++    public boolean inu_hasActiveUserBoostedLarge;
+ 
+     boolean checkOperationsScheduled = false;
+     private final Runnable checkVisibleStoryRunnable = () -> checkLoadingOperations();
+@@ -66,6 +69,9 @@ public class FileLoaderPriorityQueue {
+         }
+         if (allOperations.remove(operation)) {
+             operation.cancel();
++            if (type == TYPE_LARGE && inu_hasActiveUserBoostedLarge) {
++                checkLoadingOperations();
++            }
+         }
+     }
+ 
+@@ -92,6 +98,9 @@ public class FileLoaderPriorityQueue {
+         int lastPriority = 0;
+         boolean pauseAllNextOperations = false;
+         int max = type == TYPE_LARGE ? MessagesController.getInstance(currentAccount).config.largeQueueMaxActiveOperations.get() : MessagesController.getInstance(currentAccount).config.smallQueueMaxActiveOperations.get();
++        if (type == TYPE_LARGE && desu.inugram.helpers.DownloadBoostHelper.shouldCapLargeQueue(allOperations)) {
++            max = Math.min(max, 1);
++        }
+         tmpListOperations.clear();
+         // Until the visible story can be shown, other large downloads wait, as they would share its bandwidth.
+         FileLoadOperation visibleStory = null;
+@@ -113,6 +122,12 @@ public class FileLoaderPriorityQueue {
+                 }
+                 continue;
+             }
++            if (type == TYPE_SMALL && inu_largeQueue != null && inu_largeQueue.inu_hasActiveUserBoostedLarge && operation.getPriority() <= PRIORITY_VALUE_LOW) {
++                if (operation.wasStarted()) {
++                    operation.pause();
++                }
++                continue;
++            }
+             if (i > 0 && !pauseAllNextOperations) {
+                 if (type == TYPE_LARGE) {
+                     if (prevOperation != null && prevOperation.isStory && prevOperation.getPriority() >= PRIORITY_VALUE_MAX && operation.getPriority() <= PRIORITY_VALUE_LOW) {
+@@ -144,6 +159,15 @@ public class FileLoaderPriorityQueue {
+             }
+             lastPriority = operation.getPriority();
+         }
++        if (type == TYPE_LARGE) {
++            boolean boostedActive = desu.inugram.helpers.DownloadBoostHelper.hasActiveUserBoostedLarge(tmpListOperations);
++            if (boostedActive != inu_hasActiveUserBoostedLarge) {
++                inu_hasActiveUserBoostedLarge = boostedActive;
++                if (inu_smallQueue != null) {
++                    inu_smallQueue.checkLoadingOperations();
++                }
++            }
++        }
+         for (int i = 0; i < tmpListOperations.size(); i++) {
+             tmpListOperations.get(i).start();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -1576,6 +1576,7 @@ public class ConnectionsManager extends BaseController {
+                     if (operation != null) {
+                         updated = !operation.caughtPremiumFloodWait;
+                         operation.caughtPremiumFloodWait = true;
++                        operation.inu_onFloodWait();
+                     }
+                 }
+                 final boolean finalUpdated = updated;

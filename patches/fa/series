@@ -18,5 +18,6 @@ anti-disappearing-media.patch
 bypass-content-restrictions.patch
 bypass-channel-restrictions.patch
 chat-header-search-button.patch
+download-boost.patch
 quote-sqlite-linker-script.patch
 prebuild-path-spaces.patch

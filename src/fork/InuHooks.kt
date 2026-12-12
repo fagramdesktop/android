@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import desu.inugram.helpers.CrashReporter
+import desu.inugram.helpers.DownloadBoostHelper
 import desu.inugram.helpers.LoginHelper
 import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.SafeModeHelper
@@ -81,6 +82,7 @@ object InuHooks {
         ApkInstaller.dismissInstalledNotification()
         CloudSettingsHelper.attachAutoSyncListener()
         ProxyVpnHelper.init(context)
+        DownloadBoostHelper.registerDebugReceiver(context)
         // #if PLUGINS
         PluginManager.init(context)
         // #endif
